@@ -123,6 +123,8 @@ React 19 写的界面，运行在沙箱里。它把引擎的状态镜像到本�
 
 ## 设置页
 
+[风景主题](/zh/app/config#scenery)由渲染进程管理。`domains/scenery.ts` 独立保存这台 Mac 的风景偏好。新会话和已有会话共用 `Backdrop`。「远方」在 Web Worker 中绘制插画，「人间」读取安装包中的图片。选「默认」时，对话区不加载风景，也不启用气泡样式。
+
 设置在一页（`SettingsScreen`），路由标签按 `settingsTabs` 排列：`profiles`、`general`、`servers`、`environments`、`redaction`、`notifications`、`appearance`、`language`、`permissions`。模型和用量现在是 `Screen` 里的独立页面，不在 `settingsTabs` 中。
 
 ### 用量

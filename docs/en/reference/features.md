@@ -24,4 +24,5 @@
 - [How do I connect an always-on server?](/operate/server)
 - [Where is data kept and how do I back it up?](/app/config)
 - [Can I switch themes?](/app/config#appearance)
+- [How do I enable scenery or restore the plain background?](/app/config#scenery)
 - [Why is a task stuck, a connection failing or a model missing?](/app/troubleshooting)

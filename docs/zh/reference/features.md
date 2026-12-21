@@ -24,4 +24,5 @@
 - [如何连接一台常开的服务器？](/zh/operate/server)
 - [数据在哪里？怎么备份？](/zh/app/config)
 - [如何更换主题？](/zh/app/config#appearance)
+- [如何开启风景或恢复纯色背景？](/zh/app/config#scenery)
 - [任务卡住、连接失败或模型消失怎么办？](/zh/app/troubleshooting)
