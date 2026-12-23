@@ -5,6 +5,7 @@ import { ArrowDown, ArrowRight, Laptop, Smartphone, Globe, Menu, X, Plus, Clock3
 import { desktopRepo, github, download, releases, useProduct } from './site'
 import Demo from './Demo.vue'
 import LocalModel from './LocalModel.vue'
+import Concurrency from './Concurrency.vue'
 import './product.css'
 
 const { t, doc } = useProduct()
@@ -82,6 +83,7 @@ const questions = [
       <nav id="main-links" :class="{ open }" @click="open = false">
         <a href="#demo">{{ t('多端协作', 'Mac & iPhone') }}</a>
         <a href="#qwen4">{{ t('本地 Qwen4', 'Local Qwen4') }}</a>
+        <a href="#concurrency">{{ t('并发控制', 'Concurrency') }}</a>
         <a href="#features">{{ t('产品功能', 'Features') }}</a>
         <a href="#faq">{{ t('常见问题', 'FAQ') }}</a>
         <a :href="doc('app/')">{{ t('文档', 'Docs') }}</a>
@@ -155,6 +157,7 @@ const questions = [
       </section>
 
       <LocalModel />
+      <Concurrency />
 
       <section class="wrap features" id="features">
         <h2>{{ t('一次交代，按时跟进。', 'Give it a job to come back to.') }}</h2>

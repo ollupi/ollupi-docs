@@ -15,6 +15,16 @@ A Mac requests a file change. An iPhone approves it later. The clients can disco
 3. **The model proposes an action.** The engine assembles context and calls the model. For a file write, the permission policy allows the call, asks for approval or rejects it. [Context](/engine/context) · [Tool lifecycle](/engine/tools) · [Permission checks](/engine/permissions)
 4. **The execution environment reports the result.** The approved tool runs in the conversation’s selected environment. Both devices see the result. The file stays in that environment. See [workspaces](/engine/workspace) and [sandbox boundaries](/engine/sandbox).
 
+## How 10,000 conversations share one server {#concurrency}
+
+Ollupi stores conversation history and pending work in the database. A conversation waiting for your reply or approval uses no execution slot. When messages arrive together, three separate limits apply.
+
+- **Conversations.** The scheduler takes ready work as slots open. A conversation releases its slot while waiting for a model or foreground tool and resumes when the result arrives.
+- **Model calls.** Requests share a limit per model connection. With a limit of 32, the next request waits until one of the 32 in flight returns.
+- **Tools.** Foreground tools and background tasks share a separate pool so long commands can run without occupying conversation slots.
+
+These limits control bursts. If arrivals keep outpacing completions, queues and wait times still grow. [Plan capacity](/integrate/capacity) around provider quotas, storage and hardware, and see the [10,000-conversation benchmark](/benchmarks/#burst-10k).
+
 ## When does the Mac need to stay online?
 
 | Conversation state | Missing input | How work resumes |

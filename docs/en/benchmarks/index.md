@@ -2,6 +2,34 @@
 
 The experiments below cover connection capacity, scheduling, persistence and recovery. Hardware, simulated delays and concurrency limits vary between suites, so differences in throughput cannot be attributed to code changes alone.
 
+## A burst of 10,000 conversations {#burst-10k}
+
+**10,000 conversations submitted one message each. All 10,000 turns completed with zero failed turns.** This single run of the [v0.35.49 burst benchmark](https://github.com/0xfakeSpike/ollupi/blob/v0.35.49/bench/burst.go) used an Apple M6 with 32 GiB, macOS 27.2.1 and Go 1.27.5 arm64. The real scheduler, SQLite and HTTP model client used a local mock provider with 300 ± 50 ms response latency. The run excluded tools and the gateway.
+
+| Measurement | Result |
+| --- | --- |
+| Submission time | 3.88 seconds |
+| Time from release to last completion | 95.6 seconds, averaging 104.6 turns/s |
+| Conversation slots / model connection limit / provider limit | 32 / 32 / 32 |
+| Requests received by the mock provider | 10,004 with a momentary peak of 33 in flight |
+| HTTP 429 responses / failed turns | 3 / 0 |
+| Sampled peak resident memory | 85 MiB for the benchmark process, excluding model weights |
+
+The `-hold` flag delayed all model responses until submission finished. All 10,000 turns were outstanding together, while model requests went out as capacity became available. The mock provider records its peak before applying its limit and returns 429 for excess requests. Actual wait times depend on model latency, tools and arrival rate. This run provides no throughput guarantee for other deployments.
+
+The [homepage replay](/#concurrency) uses [samples](/examples/burst-10k.csv) taken roughly every 250 ms. The clock resets at release. Playback starts at the first sample after the reset and ends with the [run summary](/examples/burst-10k.txt). The summary captures a momentary peak between samples.
+
+### Reproduce the run
+
+From the engine repository at v0.35.49, run these commands. The harness uses a temporary database. Setting `-probe 1h` keeps extra probe conversations out of this short test.
+
+```sh
+go build -tags sqlite_fts5 -o runner ./bench
+./runner burst -n 10000 -slots 32 -calls 32 -limit 32 \
+  -rounds 0 -latency 300ms -jitter 50ms \
+  -hold -probe 1h -timeline burst-10k.csv
+```
+
 ## WebSocket connections on one shard · 18 December 2026 {#connections}
 
 **One shard held 85,000 idle WebSocket connections for 180 seconds with zero observed disconnects.** The driver and gateway shared an Apple M6 (12 logical cores, 32 GiB) running macOS arm64 and Go 1.27.5. The [tested code](https://github.com/0xfakeSpike/ollupi/commit/2ea605bb6bfa3d96ca0d439b5fac3c48bd23b32f) used default admission and heartbeat settings. The run excluded TLS and model inference.

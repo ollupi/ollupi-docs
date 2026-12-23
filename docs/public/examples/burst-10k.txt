@@ -1,0 +1,1 @@
+n=10000 slots=32 calls=32 limit=32 total_s=95.6 bound_s=93.8 efficiency=0.98 submit_s=3.88 turns_per_s=104.6 p50_s=49.9 p95_s=91.1 p99_s=94.7 per_s_p10=101 per_s_p50=105 per_s_p90=108 peak_in_flight=33 requests=10004 refused_429=3 failed_500=0 failed_turns=0 rss_peak_mb=85 cpu_ms_per_turn=9.96 probes_at_s:took_s=[]

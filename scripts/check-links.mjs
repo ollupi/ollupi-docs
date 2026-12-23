@@ -78,6 +78,11 @@ for (const file of await files(dist, '.html')) {
     if (!mast.includes('href="#qwen4"') || !local.includes('href="' + prefix + route + 'app/models#qwen4"')) {
       errors.add(route + ': expected the local Qwen4 section and its setup guide')
     }
+    const burst = html.match(/<section [^>]*id="concurrency"[^>]*>([\s\S]*?)<\/section>/)?.[1] ?? ''
+    if (!mast.includes('href="#concurrency"') || !['architecture/#concurrency', 'benchmarks/#burst-10k']
+      .every(path => burst.includes('href="' + prefix + route + path + '"'))) {
+      errors.add(route + ': expected the concurrency replay, design notes and benchmark report')
+    }
     const downloads = html.match(/id="downloads"[^>]*>([\s\S]*?)<\/div>/)?.[1] ?? ''
     const actions = [...downloads.matchAll(/<a [^>]*href="([^"]+)"[^>]*>/g)]
       .filter(m => m[0].includes('class="pill ')).map(m => m[1])
