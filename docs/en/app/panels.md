@@ -1,6 +1,10 @@
 # Browser, files, environment and terminal
 
-Each conversation keeps its own open panel and panel state. The header offers the Browser at any time, Files, Environment and Terminal for either a project checkout or an environment's scratch workspace, and Tasks and Context after the conversation starts. The hub also has Todos.
+A project conversation has a **Files** button at the top right. Open **…** (More conversation tools) next to it to choose **Browser**, **Environment** or **Terminal**. After a conversation starts, the menu also offers **Tasks**, **Context**, **Export as Markdown** and **Export all as JSON**. Super Agent has a dedicated **Todos** button.
+
+Choose the open panel again or click its close button to hide it. Returning to a conversation leaves Files, Environment and Terminal closed. Reopen Files to return to the last selected file. Drag the divider to resize a panel or double-click it to reset the width. The tree and preview remember separate widths.
+
+Open conversation permission rules from the approval policy menu below your message. For token totals over the last 7 or 30 days, open [Usage in the sidebar](/app/desktop#desktop-tools).
 
 A repository workspace is resolved together with its environment. Conversations in the same workspace and environment share the same tree, Git changes and terminal; the same repository in another environment has a different checkout.
 
@@ -14,7 +18,9 @@ Browser actions follow the conversation's approval policy. A website's requests 
 
 ## Files
 
-The Files panel is read-only and reads the selected environment's checkout through Ollupi.
+Files opens a read-only tree on the right. Selecting a file places its contents on the left and the same conversation on the right. The sidebar folds away. Click **Show sidebar** at the top left to bring the project list back during review. Returning to the directory or closing the preview restores the conversation layout.
+
+When you open a file from the tree, **Compare** shows its uncommitted Git changes in this checkout. When you follow a link from an approval card, **Compare** shows only that request’s proposed changes. Choose **File** to read the file itself.
 
 - Folders expand in a tree and files open in place.
 - Text is syntax-highlighted. Markdown renders by default and can show source; relative file links and images stay in the same checkout.
@@ -24,7 +30,7 @@ The Files panel is read-only and reads the selected environment's checkout throu
 
 ## Environment
 
-The Environment panel shows Git changes for the current checkout. It can stage or unstage files, discard changes after confirmation, inspect diffs and commit the staged files. An untracked file is moved to the provider's trash when that provider supports trash. The details identify the environment, resolved folder and branch or detached commit.
+Open **… → Environment** to review actual Git changes in the current checkout. Diffs stay on the right. You can stage or unstage files, discard changes after confirmation and commit staged files. An untracked file moves to the provider’s trash when supported. The details identify the environment, resolved folder and branch or detached commit.
 
 This panel is about Git state in the selected checkout; environments themselves are managed under **Settings → Environments**.
 

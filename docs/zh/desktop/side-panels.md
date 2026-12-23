@@ -1,10 +1,10 @@
 # 侧边面板
 
-侧边面板是会话右侧的一列：浏览器、工作区文件、环境（git 改动）、终端、计划与待办、上下文用量、会话权限。它和对话并排，占窗口右侧整列，标题栏与对话对齐。
+`PanelButtons` 根据当前会话选择标题栏主按钮。项目会话直接打开文件，Super Agent 打开待办。其他可用面板和导出入口在 **更多会话工具** 菜单里。文件树和 Git 差异都在右侧，只有打开具体文件后才切换为左侧预览、右侧对话。
 
 ## 面板跟着会话
 
-同一时间只显示一个面板，但**每个会话记着自己的那一个**：在 A 里开着文件面板，切到 B 时 B 露出 B 自己的（没有就收着），切回 A 原来那个还在原位，连打开的文件一起。
+同一时间只显示一个面板。每个会话单独保存面板状态，`panelsOnEntry` 在返回历史会话时收起文件、环境和终端，保留上次选中的文件，避免自动读取文件或启动 shell。
 
 `navigation` store 的 `panels` 是 `Record<string, PanelState>`，键是面板的归属：会话是会话 ID，草稿是 `DRAFT_BROWSER`（`shared/ipc.ts` 里的 `'draft'`）。
 
@@ -37,19 +37,17 @@ interface PanelState {
 | `tasks` | `TasksPanel` | `normal`，320px | 会话 |
 | `todos` | `TodosPanel` | `normal`，320px | Super Agent 的工作区 |
 | `context` | `ContextPanel` | `normal`，320px | 会话 |
-| `permissions` | `PermissionsPanel` | `normal`，320px | 会话，子 agent 会话没有；不占标题栏胶囊，从输入框的审批策略菜单进 |
+| `permissions` | `PermissionsPanel` | `normal`，320px | 从输入框的审批策略菜单进入，子 agent 会话只读 |
 
 草稿页总能打开浏览器；普通草稿即使显示“无工作区”，也已经解析为所选环境的 scratch workspace，所以文件、环境、终端仍能出现。**面板开关和当前文件按会话保存，资源则按工作区与环境一起解析**：`WorkspacePanel` 用 `${workspace.id}:${environmentId}` 做 React key，并把 `environmentId` 传给每个 gateway 调用。同一仓库在两个环境里是两份 checkout，不共享文件树、Git 改动或终端；只有同一用户、工作区和环境组合才会复用服务端终端。浏览器仍按会话 ID 分标签页，并由 Desktop 设备执行。
 
 ### 调整宽度
 
-面板左边缘是一个 `role="separator"` 的手柄。宽度夹在 `MIN_WIDTH`（260）和父容器宽度减 `CONVERSATION_ROOM`（360）之间，CSS 的 `max-w-[calc(100%-22.5rem)]` 在窗口变窄时也守住这条线。
+常规面板左边缘的 `role="separator"` 手柄可以拖动。面板最窄 260px，并排时给对话保留 520px。屏幕容器不足 768px 时，面板从右侧覆盖对话，至少留出 3rem。
 
-- **拖动**：用指针捕获，拖动时 `usePanelWidths.resizing` 为真。**方向键**一次移 `STEP`（24）：左键加宽，右键变窄。**双击**删掉记住的宽度，回到面板自己的默认值。
-- **持久化**：每个面板的宽度分别存在 `localStorage` 的 `ollupi.panelWidths`，读取时丢掉小于 `MIN_WIDTH` 的值。
-- 浏览器页面和 PDF 阅读器会抢指针：拖动时浏览器隐藏页面视图，PDF 的 `iframe` 加 `pointer-events-none`。主进程盖在面板上的内容从手柄右边开始（`CLEAR_OF_EDGE`，`ml-1.5`）。
+`FilesPanel` 先核对所选文件的工作区和环境，匹配后才传入 `review`。`SidePanel` 将预览排在左侧，手柄移到右边，给会话保留至少 320px。`DesktopShell` 根据 `data-file-review` 自动折叠侧栏，预览时可以手动展开。回到文件树或关闭预览后恢复普通布局。
 
-屏幕根（`@container/screen`）不到 768px 时，面板不再并排，改为从右边盖在对话上：绝对定位、左边 22px 圆角（`rounded-l-3xl`）、`shadow-lg`，最宽 `calc(100%-3rem)`，总给对话留出看得到的部分。
+方向键每次调整 24px，双击手柄恢复默认宽度。`ollupi.panelWidths` 记录各面板宽度，`review` 和 `files` 分开保存。拖动时浏览器隐藏页面，PDF 的 `iframe` 暂时忽略指针事件。
 
 ## 文件
 
@@ -87,7 +85,7 @@ PDF 字节转成 blob URL 放进 `iframe`，使用 Chromium 阅读器；图片�
 
 ## 待办
 
-只在 Super Agent 的工作区有：它没有项目文件，列的是分给各个会话的事。标题栏里它是第一个胶囊。
+Super Agent 的标题栏直接打开待办，列出分给各会话的事项。
 
 数据来自 `todo/list`（`LIMIT` = 2000；返回的 `more` 为真时面板说"待办比这里列出的更多"），之后跟着 `todo/changed`，哪条变了换哪行。读不出来时显示原因（`loadFailed`），不伪装成空列表。
 

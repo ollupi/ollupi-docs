@@ -6,14 +6,18 @@ React 19 写的界面，运行在沙箱里。它把引擎的状态镜像到本�
 
 ## 屏幕和路由
 
-没有 URL 路由。当前屏幕是 `navigation` 里的 `Screen`（`draft`、`thread`、`search`、`memory`、`cron`、`capabilities`、`models`、`usage`、`settings`），`App.tsx` 用 `switch` 选组件。`draft`（`DraftScreen`）是还没创建的会话，选环境、工作区和模型，发第一条消息才创建：仓库工作区可以保持项目不变并切换任一可用环境，`useCheckoutRoot` 按项目和环境解析 checkout；没选项目时使用所选环境的 scratch workspace；只有固定目录工作区切到别的环境时才会离开工作区。`thread`（`ConversationScreen`）是标题栏、时间线、输入框和侧边面板；`search` 是全局搜索，`memory`、`cron` 是记忆与定时任务，`capabilities` 是技能、MCP、内置工具，`models` 与 `usage` 是独立屏幕，`settings` 是设置页。`found` 是搜索带来的定位目标，列表就绪后滚到那一条并闪一下（`.found` 动画）。
+`App.tsx` 根据 `navigation` 里的 `Screen` 选择组件。首次同步完成后，`DesktopShell` 负责侧栏和当前页面。`draft` 等第一条消息发出后才创建会话，`thread` 显示已有会话。`search` 负责搜索，`found` 标识需要定位的项目。`radar` 打开 Radar 工作区。侧栏底部的六个入口分别对应 `models`、`usage`、`capabilities`、`memory`、`cron`、`settings`。
+
+`Sidebar` 折叠时保留挂载，工作区的展开状态和列表位置随之保留。**等我处理** 筛出 `useThreads` 中状态为 `waitingOnApproval` 或 `waitingOnUserInput` 的会话。只有一个时直接调用 `openThread`，多个时用 `Picker` 展示工作区和请求类型。文件预览期间的临时折叠见[侧边面板](/zh/desktop/side-panels)。
+
+`DraftScreen` 可以为仓库工作区选择环境。`useCheckoutRoot` 根据项目和环境解析 checkout。没有选择项目时使用该环境的 scratch workspace，绑定本地目录的工作区保留原环境。
 
 - 第一次同步完成前，或后端 `failed` 时，显示 `BackendScreen`；同步过一次之后，重连和重启期间界面保持原样，连接状态只在侧边栏底部。
 - 协议版本不一致时，窗口顶部加一条横幅。
 - `Toasts` 最多 3 条（`MAX_SHOWN`），新的挤掉最旧的；info 4 秒消失，错误 1 分钟后消失（`ERROR_TTL_MS`），都能手动关。提示画在输入框上方（`ToastHost`，`absolute right-4 bottom-4 w-90`）：输入框是后面的定位元素，放在列的最底就会被它盖住。
 - 对话框、菜单和 `Picker` 用 `createPortal` 画到根节点（带 `data-region`、`data-overlay`），在侧栏里打开的对话框因此不被遮罩和裁剪切掉；有对话框打开时（`useDialogOpen`），浏览器面板里的系统页面先让开。
 
-`navigation` 还放客户端自己的状态：`model`（换会话时清空）、`environment`、`approval`（草稿页选的审批策略）、`panels`（每个会话的面板，见[侧边面板](/zh/desktop/side-panels)）、`focus`（`{ threadId, itemId }`）。`go()` 把当前会话写进 `sessionStorage` 的 `ollupi.openThread`，重载后回到原处。
+`navigation` 保存当前环境、模型、草稿审批策略、各会话的 `panels` 和搜索目标 `focus`。从会话进入管理页时，`go()` 在 `previous` 暂存原屏幕和选择。`returnToConversation()` 显式返回时恢复它们，新建草稿另行初始化。当前会话 ID 写入 `sessionStorage` 的 `ollupi.openThread`，窗口重载后可重新打开。
 
 ## 状态管理
 
@@ -34,7 +38,7 @@ React 19 写的界面，运行在沙箱里。它把引擎的状态镜像到本�
 
 能力页的 MCP 和工具标签打开时才读取 `mcpServer/list`、`tool/list`。标签打开期间，`mcpServer/changed` 触发重新读取。
 
-同步按数组顺序串行执行，`workspaces` 必须在 `threads` 之前。工作区、定时任务和设置的写操作不直接改 store：结果不应用，等引擎的变更通知，所以别处发起的改动走同一条路径。用户动作包在 `run()` 里，失败变成一条 toast。用量不在域里，只读，设置页要用时自己问。
+同步按数组顺序串行执行，`workspaces` 先于 `threads`。工作区、定时任务和设置等写操作由引擎的变更通知更新 store，其他客户端发起的改动也走这条路径。用户动作包在 `run()` 里，失败时显示提示。`UsageScreen` 在打开时查询只读用量。
 
 ### 连接
 
@@ -79,15 +83,21 @@ React 19 写的界面，运行在沙箱里。它把引擎的状态镜像到本�
 
 `groupByTurn` 把条目挂到各自的轮次下（排队中的轮次用 `queuedTurns` 取）。`groupReads` 把相邻两个以上的 `read_file`、`glob`、`grep` 合成一行，等审批的调用不合并。`ItemView` 按 `item.type` 分派并 `memo` 包住。`callOf` 分 `command`、`file`、`read`、`glob`、`grep`、`plan`、`question`、`subagent`、`tool`，`views` 按种类穷举。
 
-`run_command`、`edit_file`、`write_file` 读的是 `preparedExecution`（审批前冻结的内容），那才是实际执行的。每轮结果由 `TurnOutcome` 画：失败红字，停止灰字，完成时一行写模型、耗时和用量。
+`TurnSection` 把已结束轮次的回复和产物放在折叠的过程之前。用户中途插话时保留原顺序。`TurnOutcome` 显示结果、耗时与用量。
+
+`scheduledRuns` 只在显示时合并相邻的重复定时轮次。它检查会话、任务、agent、模型、指令、工具参数、完整读取结果和回复。审批、提问、错误、附件和新产物会打断合并。`TimelineRun` 默认保留最新一次，搜索定位到早期条目时展开原记录。
 
 ### 审批和提问
 
 `requests` 域按条目 ID 存待处理请求，每项持有 JSON-RPC 请求的 `resolve`；工具调用的行用 `usePendingRequest(item.id)` 找到它，卡片画在行下面，`item/changed` 带来的条目不再等审批或回答时把它移除。子 agent 的请求画在父会话的 `Agent` 调用下面，子 agent 的会话只读。
 
-需要全权（full access）的调用是危险级别（`fullAccess` 取自冻结执行里的 `escalated`）：不提供临时的“这件事里都可以”，一次性主按钮是“允许完全访问”，回车也不会替人确认这一下。若请求带 `suggestedRules`，展开细节还能选 `acceptAlways`；引擎会把这些规则写进工作区或父会话的 `escalate` 层。
+`ApprovalDiff` 展示冻结请求里的 `change.diff`，默认显示前 12 行。点击可用的路径会打开当前文件供核对，文件内容不会替换审批差异。`run_command`、`edit_file` 和 `write_file` 的执行依据是 `preparedExecution`。
+
+需要全权（full access）的命令以冻结请求中的 `escalated` 为准。`ApprovalCard` 的一次允许和保存长期规则都需要二次确认，无法临时放行整个会话。断开连接时不能提交决定。带 `suggestedRules` 的请求可以选择 `acceptAlways`，引擎将规则写入对应层的 `escalate`。
 
 ### 发送消息
+
+`ModelPicker` 和 `ApprovalPicker` 使用贴近输入框控件的 `Picker`。模型菜单按提供方分组，超过 8 个模型时可筛选，**管理模型** 打开 `models` 页。会话中的策略改动保留已有的规则，规则编辑入口打开 `permissions` 面板。
 
 空闲时 Enter 和 ⌥Enter 都是 `turn/start`；运行中 Enter 是 `turn/steer`（插话），⌥Enter 是 `turn/start`（排队）；插话输给轮次结束时（`noActiveTurn`、`turnMismatch`）改发 `turn/start`。
 
@@ -123,17 +133,15 @@ React 19 写的界面，运行在沙箱里。它把引擎的状态镜像到本�
 
 ## 设置页
 
-[风景主题](/zh/app/config#scenery)由渲染进程管理。`domains/scenery.ts` 独立保存这台 Mac 的风景偏好。新会话和已有会话共用 `Backdrop`。「远方」在 Web Worker 中绘制插画，「人间」读取安装包中的图片。选「默认」时，对话区不加载风景，也不启用气泡样式。
+`SettingsScreen` 按 `settingsTabs` 显示九个分区，依次是 `profiles`、`general`、`servers`、`environments`、`redaction`、`notifications`、`appearance`、`language`、`permissions`。模型和用量各有独立入口。
 
-设置在一页（`SettingsScreen`），路由标签按 `settingsTabs` 排列：`profiles`、`general`、`servers`、`environments`、`redaction`、`notifications`、`appearance`、`language`、`permissions`。模型和用量现在是 `Screen` 里的独立页面，不在 `settingsTabs` 中。
+`domains/appearance.ts` 仍把默认主题记为 `dusk`，沿用已有偏好和 Dock 图标。界面名称为「专注」。主题通过 `data-theme` 切换，窗口配色和明暗独立生效。
 
 ### 用量
 
-`UsageSection` 只读引擎记下的用量，不写库也不缓存。`useUsage` 用同一段时间连发三次 `usage/query`，`groupBy` 分别是 `day`、`workspace`、`model`，三次覆盖同样的行，合计对得上。范围只有 7 天和 30 天（`periods`，默认 `d7`），今天算在内，按本地日期切（`offsetMinutes` 取 `-now.getTimezoneOffset()`）。
+`UsageScreen` 通过 `useUsage` 并行请求四次 `usage/query`。四个请求使用同一日期范围，`groupBy` 分别为 `day`、`workspace`、`provider` 和 `model`。周期为近 7 天或近 30 天，包含今天，按本地日期计算 `offsetMinutes`。
 
-- 总量是一条四段条：缓存输入（`bg-chart-1/45`）、写入缓存的输入（`bg-chart-1/70`）、未缓存的输入（`bg-chart-1`）、输出（`bg-chart-2`）；`tokensOf` 只加输入和输出，缓存已算在 `inputTokens` 里。
-- 每日柱按最忙的一天定高，输入在下、输出在上，最后一天标"今天"；30 天视图每 5 天标一次日期。按工作区、按模型两个列表按用量降序，空 key 表示没记下。
-- 没有记录是空状态；后端没运行是离线提示加重启；查询失败可重试。
+总量为输入加输出。命中缓存和写入缓存的 token 都已计入输入。默认按工作区显示，还能切换到 API、模型或日期。每日记录按时间倒序，每页最多 7 天，同一周期的各页共用量程。
 
 字段和错误码见 [用量协议](https://github.com/0xfakeSpike/ollupi/blob/v0.35.39/gateway/protocol.go)。
 

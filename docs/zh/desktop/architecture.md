@@ -53,7 +53,7 @@ Renderer 的网关流量不经过主进程。主进程只解析当前服务器�
 | 身份、会话、记忆、待办、用户设置、运行状态 | `<OLLUPI_HOME>/data/store.sqlite` |
 | 模型目录、API key、Sandbox endpoint 与 token | `<OLLUPI_HOME>/data/deployment.sqlite` |
 | 服务器列表、当前服务器、远端凭据、设备 id | Electron `userData/settings.sqlite` |
-| 主题、语言、面板状态 | Renderer `localStorage` |
+| 主题、语言、面板宽度 | Renderer `localStorage`。每个会话打开的面板和文件路径只存内存 |
 | 浏览器登录态 | Electron 的 `persist:browser` partition |
 
 `OLLUPI_HOME` 默认 `~/.ollupi`。`deployment.sqlite` 是运行时部署配置，Desktop 与独立 `ollupi serve` 共用；其中凭据是明文，文件必须为私有的 `0600`。
@@ -78,4 +78,4 @@ Renderer 的网关流量不经过主进程。主进程只解析当前服务器�
 | Ollupi `cmd/ollupi`、`server/` | 网关与运行时装配 |
 | Mac runner `main.go` | 外部工作区、命令、文件和终端服务 |
 
-界面组件与品牌用法见 Desktop 仓库的[设计规范](https://github.com/0xfakeSpike/ollupi-desktop/blob/v0.8.52/packages/ui/DESIGN.md)。
+窗口布局、会话切换和审批见[渲染进程](/zh/desktop/renderer)，文件预览和 Git 数据来源见[侧边面板](/zh/desktop/side-panels)。

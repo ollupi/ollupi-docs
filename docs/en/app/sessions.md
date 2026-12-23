@@ -4,13 +4,13 @@ A workspace groups conversations, instructions, permissions, memories and schedu
 
 ## Reading conversation status
 
-The sidebar and Super Agent’s todo panel use the same indicators. Open a conversation marked **Waiting** to approve an action or answer a question. A pulsing dot means work is in progress. With Reduce Motion on, a ring around the dot replaces the pulse. A small solid dot marks an unread reply.
+The count next to **Needs attention** at the top of the sidebar shows how many conversations need approval or a reply. Click it to open the only waiting conversation or choose from a list showing the project and reason. A collapsed workspace also shows its own count.
 
-A red exclamation mark means the latest turn failed. Open the conversation to see why. Stopping a turn yourself leaves no error marker. When none of these indicators apply, the sidebar shows the last update time.
+An accent-colored dot marks a pending request, a dashed ring marks work in progress and a dot in the text color marks an unread reply. A red exclamation mark means the latest turn failed. Open the conversation to see why. Stopping a turn yourself leaves no error marker. Hover over a conversation for its full title and last update time.
 
 ## Repository workspaces
 
-Choose **Add workspace** and enter a GitHub SSH or HTTPS URL.
+Click **+** (Add workspace) next to **Workspaces** in the sidebar and enter a GitHub SSH or HTTPS URL. Hover over a project to reveal its own **+** for a new conversation and a **More** menu.
 
 The sidebar and archived workspace list show the repository owner’s GitHub handle, such as `@my-org`, beside the project name. A folder shows **Local** until you link it to a GitHub repository.
 
@@ -46,9 +46,17 @@ The sidebar groups conversations by repository workspace or environment scratch 
 - Rename it from the sidebar or title bar.
 - An archived conversation accepts no new messages and its scheduled tasks are skipped until it is restored.
 - Deleting it also deletes its attachments, reporting-subagent conversations and scheduled tasks, but not files in its checkout.
-- A started conversation can be exported as Markdown or full JSON.
+- Open **…** (More conversation tools) at the top right to export a conversation as Markdown or full JSON.
+
+## Switch models and approval policies {#conversation-controls}
+
+Click the model name below your message to choose a model for the next turn. **Manage models** at the bottom of the menu opens the catalog. To change this profile’s default for new conversations, open **Models** in the sidebar.
+
+Click the policy beside the shield to choose an [approval policy](/app/permissions). Changes apply to subsequent tool calls. Any approval card already on screen still needs a separate answer. Press Esc to close either menu and keep your draft.
 
 While the agent is working, Enter interrupts it with the new message, ⌥Enter queues a message for the next turn, and the square button stops the current turn.
+
+Hover over a completed reply or focus a control in that turn to see the model, duration and reported token usage. Open **Usage** at the bottom of the sidebar to compare several days.
 
 ## Attachments and workspace files
 

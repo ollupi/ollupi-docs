@@ -10,6 +10,8 @@ In the [practice conversation](/app/review), first send this manually.
 
 Open **Schedule**, select that workspace and conversation and schedule one occurrence a few minutes ahead. Check the next delivery time. Look for a new message and a report in the conversation. A message alone may still be queued or waiting for approval. Once verified, create a weekly schedule.
 
+When consecutive runs of the same task have identical instructions, read results and replies with no pending requests, Desktop may show just the latest run. Click the count of identical runs to expand the originals and **View instructions** to check the scheduled message. Each turn remains searchable and exportable.
+
 Use memory for preferences like date formatting. Put filenames, recipients and restrictions in the scheduled message so each run receives them.
 
 ## Scheduled tasks

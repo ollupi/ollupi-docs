@@ -7,10 +7,12 @@ Configuration is split by owner:
 | `<OLLUPI_HOME>/data/store.sqlite` | Identities, conversations, memories, todos, per-user settings and runtime state |
 | `<OLLUPI_HOME>/data/deployment.sqlite` | Shared model catalog and `sandbox_endpoints`, including plaintext API keys and Sandbox tokens |
 | Electron `userData/settings.sqlite` | Saved Ollupi servers, the active server, server credentials and this Mac's device id |
-| Electron `localStorage` and JSON files | Theme, language, panel state, browser permissions, bookmarks and history |
+| Electron `localStorage` and JSON files | Theme, language, panel widths, browser permissions, bookmarks and history |
 
 `OLLUPI_HOME` defaults to `~/.ollupi`. `deployment.sqlite` must be a private regular file with mode `0600`; its parent is private as well. Older `sandbox-settings.sqlite` endpoints are imported once and the source file is retained.
 
 The local Mac runner's `mac-managed` row records its loopback URL, token and base directory. Standalone Ollupi uses provider rows such as `mac` and `cloudflare`. Saving the local Mac settings applies on the next local start; saving Cloudflare settings restarts the Desktop-managed Ollupi.
+
+`ModelsScreen` lets operator connections add providers and edit the shared catalog. Other connections choose from the available models. **Set as default** writes `model` for the current profile through `settings/update`, leaving the shared catalog unchanged.
 
 The gateway protocol is generated from Ollupi's `gateway/protocol.schema.json`. `pnpm protocol:check` must pass against the same engine checkout used to build the bundled `ollupi` binary.

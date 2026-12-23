@@ -6,7 +6,7 @@ Bring an Apple silicon Mac running macOS 12 or later, a model provider API key a
 
 1. Download the arm64 DMG from [Desktop releases](https://github.com/0xfakeSpike/ollupi-desktop/releases/latest). Drag Ollupi to Applications and launch it there. If macOS blocks the unnotarized app, verify the source before choosing **Open Anyway** in **System Settings → Privacy & Security**.
 2. Choose **Start on this Mac**. Desktop starts the local Sandbox and Ollupi services. Already have a server? [Connect to it instead](/operate/server).
-3. Open **Models → Add provider**. Select the service that issued your key, enter the key, choose a model, check its context and output limits and save. If discovery fails, enter the provider’s model ID manually. Star a default for this profile.
+3. Choose **Models → Add provider** at the bottom of the sidebar. Select the service that issued your key, enter the key, choose a model, check its context and output limits and save. If discovery fails, enter the provider’s model ID manually. Expand the provider and click **Set as default** beside a model to use it for this profile’s new conversations.
 
 The connected server stores the key and shares the model catalog across profiles. Calls may incur charges. Use sample data and keep keys out of chat.
 
