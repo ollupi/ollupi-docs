@@ -105,7 +105,7 @@ const questions = [
         <div class="landscape" aria-hidden="true">
           <img :src="withBase('/dusk.webp')" alt="" fetchpriority="high">
         </div>
-        <h1>{{ t('交给它，', 'Hand it over. ') }}<em>{{ t('你走开。', 'Walk away.') }}</em></h1>
+        <h1>{{ t('不在电脑前，', 'Hand it over. ') }}<em>{{ t('也在掌控中。', 'Walk away.') }}</em></h1>
         <p>{{ t('在 Mac 上把任务交给你的 AI 助手。', 'Give your AI assistant a task on Mac.') }}<br>
           {{ t('也可自建服务器，在 iPhone 上跟进和审批。', 'Add your own server to follow up and approve work on iPhone.') }}</p>
         <div id="downloads" class="actions">

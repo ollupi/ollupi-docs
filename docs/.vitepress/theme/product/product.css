@@ -54,8 +54,8 @@
 .product h1,.product h2 { font-family: var(--display); font-weight: 400; text-wrap: balance; }
 .product h1 { font-size: clamp(46px,5.5vw,105px); letter-spacing: -.055em; line-height: 1.12; }
 .product h1 em { font-weight: 400; color: #4a3768; }
-.product.cn h1 { font-size: clamp(60px,5.9vw,102px); font-weight: 700; letter-spacing: -.045em; text-indent: .7em; }
-.product.cn h1 em { font-weight: 700; font-style: normal; }
+.product.cn h1 { font-size: clamp(42px,5.25vw,102px); font-weight: 700; letter-spacing: -.045em; text-indent: .7em; }
+.product.cn h1 em { font-weight: 700; font-style: italic; }
 .product .hero p { margin: 20px auto 0; font-size: clamp(17px,1.3vw,21px); line-height: 1.65; color: #44354e; text-wrap: balance; }
 .product .actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 14px; max-width: 420px; margin: 30px auto 0; scroll-margin-top: 40vh; }
 .product .actions .pill { padding-inline: 10px; }
@@ -139,8 +139,8 @@
   .product .pill.small { font-size: 12px; min-height: 34px; padding-inline: 13px; }
   .product .hero { padding: 38px 12px 185px; }
   .product h1 { font-size: clamp(52px,11.3vw,67px); line-height: .99; }
-  .product.en h1 em { display: block; }
-  .product.cn h1 { font-size: clamp(32px,9.8vw,55px); line-height: 1.3; }
+  .product h1 em { display: block; }
+  .product.cn h1 { font-size: clamp(36px,11.5vw,50px); line-height: 1.3; }
   .product .hero p { font-size: 15px; line-height: 1.65; max-width: 25em; margin-top: 22px; }
   .product.en .hero br { display: none; }
   .product .actions { gap: 9px; margin: 23px auto 0; max-width: 360px; }
