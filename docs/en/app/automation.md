@@ -8,15 +8,15 @@ In the [practice conversation](/app/review), first send this manually.
 
 > Reread meeting.txt and progress.txt. Quote the outstanding conditions for delivery and highlight changes since the last check. Reply here only. Do not edit files, go online or send anything.
 
-Open **Schedule**, select that workspace and conversation and schedule one occurrence a few minutes ahead. Check the next delivery time. Look for a new message and a report in the conversation. A message alone may still be queued or waiting for approval. Once verified, create a weekly schedule.
+Open **Schedule**, click **New task**, select that workspace and conversation and schedule one occurrence a few minutes ahead. Check the next delivery time. Look for a new message and a report in the conversation. A message alone may still be queued or waiting for approval. Once verified, create a weekly schedule.
 
 Use memory for preferences like date formatting. Put filenames, recipients and restrictions in the scheduled message so each run receives them.
 
 ## Scheduled tasks
 
-Open **Schedule** in the sidebar. Tasks are grouped by repository workspace and by each environment's default scratch workspace.
+Open **Schedule** in the sidebar. Use the workspace menu above the list to filter tasks.
 
-To create one, choose an active workspace and one of its top-level conversations, then enter a unique name, schedule, optional run limit and message. The picker supports once, hourly, daily, weekdays, weekly and monthly schedules. The target conversation keeps its history, model, environment and permissions; if it is busy, the scheduled message queues behind the active turn.
+Click **New task** at the top right. Enter the name and message, choose the workspace and conversation, then set a schedule and optional run limit. The picker supports once, hourly, daily, weekdays, weekly and monthly schedules. The target conversation keeps its history, model, environment and permissions; if it is busy, the scheduled message queues behind the active turn.
 
 Cron expressions are interpreted in the local time zone of the `ollupi serve` process. For a remote deployment, keep the server and Desktop display time zones aligned if you expect a selected wall-clock time to match on both machines.
 
@@ -39,7 +39,7 @@ A conversation shown as **Default workspace** uses the selected environment's sc
 
 Open **Memory** to search, edit or forget entries. A local entry can be moved to the profile-wide scope and moved back to its origin. Manual edits and forgotten entries are protected from being silently recreated by later extraction.
 
-The global tab also controls whether memory is used, whether completed turns are learned from, and which model performs extraction. With no extraction model selected, existing memories can still be used but new ones are not learned. The status view shows active memories, pending turns, failures and the next retry.
+Open **Memory settings** at the top right of any scope to control memory, learning and the extraction model for this profile. With no extraction model selected, existing memories can still be used but new ones are not learned. The status view shows active memories, pending turns, failures and the next retry.
 
 ## Read X with Radar {#radar}
 

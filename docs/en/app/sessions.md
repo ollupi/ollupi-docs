@@ -48,7 +48,9 @@ The sidebar groups conversations by repository workspace or environment scratch 
 - To work in a particular folder, click + beside its workspace or use **Default workspace** below the message box to select or add a workspace. If you have multiple environments, you can choose one. For work across workspaces, open [Super Agent](/app/delegate).
 - Look for the GitHub owner or **Local** beside the workspace name. Click a suggestion on the empty page to fill the message box. You can edit the text before sending it.
 - Each workspace keeps its own draft and attachments. Switching workspaces restores the destination's approval policy. A fresh draft keeps your current model selection. An existing draft keeps its own choice. Reattach files after a window reload.
-- Operators can choose **Add provider** at the top right of **Models** or add a model under an existing provider. After checking usage or settings, click the back arrow or press Esc to return to the conversation with your pending model choice.
+- Operators can choose **Add provider** at the top right of **Models** or click **Add model** beside a provider. After checking usage or settings, click the back arrow or press Esc to return to the conversation with your pending model choice.
+- Open **Usage** and choose a date range to see the token total, its composition and daily usage. Switch between **By workspace**, **By model** and **By API** below for call counts and token usage.
+- In **Settings**, choose a category on the left or use the menu at the top in a narrow window.
 - Rename it from the sidebar or title bar.
 - An archived conversation accepts no new messages and its scheduled tasks are skipped until it is restored.
 - Deleting it also deletes its attachments, reporting-subagent conversations and scheduled tasks, but not files in its checkout.
