@@ -112,6 +112,7 @@ export default defineConfig({
     zh: {
       lang: 'zh-CN',
       label: '简体中文',
+      title: 'Ollupi 欧噜比',
       description: '面向大规模云端 Agent 服务的 Go 运行时。会话持久化、执行资源池化、按用户限流与分片恢复。',
       themeConfig: {
         ...navigation('zh'),

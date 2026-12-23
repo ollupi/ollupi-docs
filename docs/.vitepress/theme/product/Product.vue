@@ -1,12 +1,13 @@
 <script setup lang="ts">
 import { ref } from 'vue'
-import { withBase } from 'vitepress'
+import { useData, withBase } from 'vitepress'
 import { ArrowDown, ArrowRight, ArrowUpRight, Globe, Menu, X, Plus, Clock3, FolderOpen, ShieldCheck } from '@lucide/vue'
 import { desktopRepo, github, download, releases, useProduct } from './site'
 import Demo from './Demo.vue'
 import './product.css'
 
 const { t, doc } = useProduct()
+const { lang, site } = useData()
 const open = ref(false)
 const menuButton = ref<HTMLButtonElement>()
 const questions = [
@@ -59,9 +60,10 @@ const questions = [
   <div class="product" :class="t('cn', 'en')">
     <a class="skip" href="#intro">{{ t('跳至主要内容', 'Skip to content') }}</a>
     <header class="mast" @keydown.esc="open = false; menuButton?.focus()">
-      <a class="brand" :href="doc('')" aria-label="Ollupi">
+      <a class="brand" :href="doc('')" :aria-label="site.title">
         <img :src="withBase('/logo/mark-dusk.svg')" alt="">
         <img :src="withBase('/logo/wordmark.svg')" alt="">
+        <span v-if="lang.startsWith('zh')" class="brand-zh">欧噜比</span>
       </a>
       <nav id="main-links" :class="{ open }" @click="open = false">
         <a href="#iphone">{{ t('多端协作', 'Mac & iPhone') }}</a>

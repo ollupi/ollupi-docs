@@ -48,6 +48,20 @@
   height: 35px;
 }
 
+.brand-zh {
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: .06em;
+  white-space: nowrap;
+}
+.VPNavBarTitle .brand-zh { margin-left: 9px; }
+@media (max-width: 700px) {
+  .brand-zh { font-size: 13px; }
+}
+@media (min-width: 768px) and (max-width: 959px) {
+  .VPNavBar:lang(zh) .VPNavBarMenuLink { padding-inline: 7px; }
+}
+
 .vp-doc table {
   display: block;
   max-width: 100%;

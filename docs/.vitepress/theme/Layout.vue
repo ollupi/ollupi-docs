@@ -5,7 +5,7 @@ import Theme from 'vitepress/theme'
 import { sections } from '../navigation'
 import EngineVersion from './EngineVersion.vue'
 
-const { page, theme } = useData<DefaultTheme.Config>()
+const { lang, page, theme } = useData<DefaultTheme.Config>()
 const section = computed(() => theme.value.nav?.find(
   (item): item is DefaultTheme.NavItemWithLink =>
     'link' in item && !!item.activeMatch && new RegExp(item.activeMatch).test('/' + page.value.relativePath),
@@ -36,6 +36,9 @@ onContentUpdated(async () => {
 <template>
   <Content v-if="page.frontmatter.layout === 'product'" />
   <Theme.Layout v-else>
+    <template #nav-bar-title-after>
+      <span v-if="lang.startsWith('zh')" class="brand-zh">欧噜比</span>
+    </template>
     <template #nav-bar-content-before>
       <a v-if="section" class="mobile-section" :href="withBase(section.link)">
         {{ section.text }}
@@ -70,5 +73,8 @@ onContentUpdated(async () => {
 }
 @media (min-width: 768px) {
   .mobile-section { display: none; }
+}
+@media (max-width: 399px) {
+  :lang(zh).mobile-section { display: none; }
 }
 </style>
