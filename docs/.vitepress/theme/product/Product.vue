@@ -4,6 +4,7 @@ import { useData, withBase } from 'vitepress'
 import { ArrowDown, ArrowRight, Laptop, Smartphone, Globe, Menu, X, Plus, Clock3, FolderOpen, ShieldCheck } from '@lucide/vue'
 import { desktopRepo, github, download, releases, useProduct } from './site'
 import Demo from './Demo.vue'
+import LocalModel from './LocalModel.vue'
 import './product.css'
 
 const { t, doc } = useProduct()
@@ -80,6 +81,7 @@ const questions = [
       </a>
       <nav id="main-links" :class="{ open }" @click="open = false">
         <a href="#demo">{{ t('多端协作', 'Mac & iPhone') }}</a>
+        <a href="#qwen4">{{ t('本地 Qwen4', 'Local Qwen4') }}</a>
         <a href="#features">{{ t('产品功能', 'Features') }}</a>
         <a href="#faq">{{ t('常见问题', 'FAQ') }}</a>
         <a :href="doc('app/')">{{ t('文档', 'Docs') }}</a>
@@ -114,7 +116,7 @@ const questions = [
         <h1>{{ t('不在电脑前，', 'Hand it over. ') }}<em>{{ t('也在掌控中。', 'Walk away.') }}</em></h1>
         <p>{{ t('在 Mac 上把任务交给你的 AI 助手。', 'Give your AI assistant a task on Mac.') }}<br>
           {{ t('也可自建服务器，在 iPhone 上跟进和审批。', 'Add your own server to follow up and approve work on iPhone.') }}</p>
-        <a class="local-model" :href="doc('app/models#qwen4')">
+        <a class="local-model" href="#qwen4">
           {{ t('接入本地 Qwen4，无需购买 Token', 'Use local Qwen4 with no per-token fees') }}
           <ArrowRight :size="17" aria-hidden="true" />
         </a>
@@ -151,6 +153,8 @@ const questions = [
         </div>
         <a class="device" :href="doc('iphone/inbox')"><img src="./iphone.jpg" loading="lazy" :alt="t('查看 iPhone 上的待办和审批流程', 'Explore the Ollupi inbox and approvals on iPhone')"></a>
       </section>
+
+      <LocalModel />
 
       <section class="wrap features" id="features">
         <h2>{{ t('一次交代，按时跟进。', 'Give it a job to come back to.') }}</h2>
