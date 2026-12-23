@@ -1,11 +1,9 @@
 // Optional offline check for reviewers with both source repositories and full history.
 import { execFileSync } from 'node:child_process'
 import { readFileSync, readdirSync } from 'node:fs'
-import { resolve, join } from 'node:path'
-import { fileURLToPath } from 'node:url'
+import { join } from 'node:path'
+import { root, sources } from './sources.mjs'
 
-const root = fileURLToPath(new URL('../', import.meta.url))
-const sources = resolve(root, process.env.OLLUPI_SOURCES ?? '..')
 const read = name => readFileSync(join(root, 'docs', name), 'utf8')
 const refs = new Set()
 const tests = new Set()

@@ -2,11 +2,11 @@
 
 工具是模型能调用的动作。`tool` 包是运行时端口：`tool.Set` 为一个用户描述一组工具——给权限判定提供内容、冻结要执行的内容、执行；`tool/kit` 是写工具的方式，提供者列出并执行自己的工具，注册表把它们合成 `tool.Set`。内置工具在 `tool/builtin/*`，MCP 服务器的工具在 `tool/mcp`。
 
-一次调用是一个条目（item），由日志里的调用、审批、开始、结果几条记录折叠而成，重启后每个阶段都能读回来，见[执行模型](/zh/engine/execution)与[持久化](/zh/engine/persistence)。
+一次调用是一个条目（item），保存调用、审批、开始和结果信息，重启后可以判断调用进度，见[执行模型](/zh/engine/execution)与[持久化](/zh/engine/persistence)。
 
 ## 为什么这样设计
 
-- **工具只给模型用。** 协议有 `tool/list`，没有直接调用工具的方法；界面要做的事走专门方法（如 `cron/list`），工具层也没有跳过权限的直调路径。见[网关协议](https://github.com/0xfakeSpike/ollupi/blob/v0.35.39/gateway/protocol.go)。
+- **工具只给模型用。** 协议有 `tool/list`，没有直接调用工具的方法；界面要做的事走专门方法（如 `cron/list`），工具层也没有跳过权限的直调路径。见[网关协议](https://github.com/0xfakeSpike/ollupi/blob/v0.35.49/gateway/protocol.go)。
 - **审批绑定执行内容。** 两段式工具先 `Prepare` 冻结要执行的内容再判定，批准的就是这一份。见[审批流程](/zh/engine/permissions#审批流程)。
 - **失败交还模型。** 参数无效、被规则拒绝、执行出错都变成工具结果；panic 由注册表接住，只让这次调用失败。
 - **只读并行，其余按顺序。** 最多 8 个，只看 `ReadOnlyHint`，不看参数；MCP 服务器自己声明的只读不采信。
@@ -27,7 +27,7 @@
 | `Serial` | 只读也不并行，桌面端的浏览器工具用它 |
 | `Background` | `BackgroundNever`（零值）、`BackgroundOptional`、`BackgroundAlways`，见[后台调用](#后台调用) |
 
-`tool.Call` 带参数、冻结内容与 `tool.Caller`（`User`、`Thread`、`Workspace`、`Environment`、`Root`、`Subagent`、`Role`、`Item`、`Deferred`）。`kit.Result` 的 `Output` 编码成 JSON 写进日志，`Artifacts` 放内容进上下文，`Ask` 要问用户，`Launch` 启动子 agent。
+`tool.Call` 带参数、冻结内容与 `tool.Caller`（`User`、`Thread`、`Workspace`、`Environment`、`Root`、`Subagent`、`Role`、`Item`、`Deferred`）。`kit.Result` 的 `Output` 编码成 JSON 写进条目，`Artifacts` 放内容进上下文，`Ask` 要问用户，`Launch` 启动子 agent。
 
 ## 后台调用
 
@@ -61,7 +61,7 @@
 | `workspace` | `read_file`、`glob`、`grep` | 是 | 见[读文件和搜索](#读文件和搜索) |
 | `web` | `web_fetch` | 否 | 见[网页](#网页) |
 | `plan` | `update_plan` | 是 | `explanation`（≤500）、`plan[]`（1 到 12 步） |
-| `user_input` | `request_user_input` | 是 | 1 到 4 个问题，见[提问的请求与类型](https://github.com/0xfakeSpike/ollupi/blob/v0.35.39/gateway/protocol.go) |
+| `user_input` | `request_user_input` | 是 | 1 到 4 个问题，见[提问的请求与类型](https://github.com/0xfakeSpike/ollupi/blob/v0.35.49/gateway/protocol.go) |
 | `subagents` | `general-sub-agent`、`explore-sub-agent`、`verify-sub-agent` | 是 | `description`（1 到 80）、`prompt`（1 到 20000） |
 | `context` | `read_tool_output` | 是 | `output_id`、`offset`、`length`（默认 8000，上限 20000） |
 | `deferred_tools` | `load_tools` | 是 | `names[]`，见[延迟加载](#延迟加载) |
@@ -90,13 +90,13 @@
 
 工具的输出原样进入提示词：`prompt.OutputText` 把字符串去掉首尾空白后照原样给出，其他 JSON 缩进排版后给出，不加引号与围栏。
 
-写进日志的结果在渲染给模型时可能进一步裁剪，见[工具输出裁剪](/zh/engine/context#工具输出裁剪)。截断提示示例：
+写进条目的结果在渲染给模型时可能进一步裁剪，见[工具输出裁剪](/zh/engine/context#工具输出裁剪)。截断提示示例：
 
 ```text
 [... characters 8000-52000 of this output omitted; call read_tool_output with output_id "<条目 ID>" and offset 8000 to read them ...]
 ```
 
-日志里的内容不变，同一个结果下次可以显示得更长；`read_tool_output` 按字符读完整结果，只接受当前会话的工具调用和子 agent 报告。切点怎么避开脱敏范围见[上下文管理](/zh/engine/context#工具输出裁剪)。工具层也截一次：命令的 stdout、stderr 各认 沙箱的 `MaxOutputBytes`（默认 1 MiB），保留头尾，中间换成 `[… N bytes omitted …]`。
+条目里的内容不变，同一个结果下次可以显示得更长；`read_tool_output` 按字符读完整结果，只接受当前会话的工具调用和子 agent 报告。切点怎么避开脱敏范围见[上下文管理](/zh/engine/context#工具输出裁剪)。工具层也截一次：命令的 stdout、stderr 各认 沙箱的 `MaxOutputBytes`（默认 1 MiB），保留头尾，中间换成 `[… N bytes omitted …]`。
 
 ## 延迟加载
 

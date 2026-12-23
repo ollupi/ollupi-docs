@@ -1,11 +1,12 @@
 // Run after VitePress has applied the English and article URL rewrites.
+import { site } from './site.mjs'
 import { access, readdir, readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const root = fileURLToPath(new URL('../docs/', import.meta.url))
 const dist = join(root, '.vitepress/dist')
-const base = 'https://0xfakespike.github.io/ollupi-docs/'
+const base = site.href
 const prefix = new URL(base).pathname
 const errors = new Set()
 
@@ -28,10 +29,6 @@ function checkNavigation(route, html) {
   const tab = tabs[0][1]
   owner.set(prefix + route, tab)
   const sidebar = html.match(/<nav [^>]*id="VPSidebarNav"[^>]*>([\s\S]*?)<\/nav>/)?.[1]
-  if (route === 'benchmarks/' || route === 'zh/benchmarks/') {
-    if (sidebar) errors.add(route + ': single report should have no sidebar')
-    return
-  }
   const items = [...(sidebar ?? '').matchAll(/<a [^>]*href="([^"]+)"/g)].map(m => m[1])
   if (!items.includes(prefix + route) || new Set(items).size !== items.length) {
     errors.add(route + ': missing article or duplicate sidebar entries')
@@ -50,17 +47,52 @@ for (const file of await files(dist, '.html')) {
   const links = [...html.matchAll(/<a\s[^>]*?href="([^"]+)"/g)].map(m => m[1])
   pages.set(route, { ids, links })
 }
-if (owner.size !== 2 * (en.size - 1)) errors.add('Expected one section for every article in both languages')
+const articles = [...en].filter(name => !['index.md', 'runtime.md', 'app/index.md'].includes(name))
+if (owner.size !== 2 * articles.length) errors.add('Expected one section for every article in both languages')
 for (const [tab, items] of menus) {
   for (const item of items) {
     if (owner.get(item) !== tab) errors.add(tab + ': cross-section sidebar link ' + item)
   }
 }
 if (!pages.has('') || !pages.has('zh/')) throw Error('Build both home pages first')
+// The guide hub replaces the article sidebar. Check both entry points and
+// ensure every topic remains reachable when the sidebar groups change.
+const { desktop } = JSON.parse(await readFile(join(root, '.vitepress/engine.json'), 'utf8'))
+const installer = `https://github.com/ollupi/ollupi-desktop/releases/download/${desktop}/Ollupi-${desktop.slice(1)}-arm64.dmg`
+for (const locale of ['', 'zh/']) {
+  for (const path of ['', 'app/', 'app/install']) {
+    if (!pages.get(locale + path)?.links.includes(installer)) {
+      errors.add(locale + path + ': missing direct Mac download')
+    }
+  }
+  for (const path of ['app/clients', 'operate/server', 'iphone/']) {
+    if (!pages.get(locale)?.links.includes(prefix + locale + path)) errors.add(locale + ': missing home link to ' + path)
+  }
+  for (const retired of ['app/review', 'app/desktop']) {
+    const target = prefix + locale + 'app/install'
+    const html = await readFile(join(dist, locale, retired + '.html'), 'utf8')
+    if (!html.includes(`http-equiv="refresh" content="0;url=${target}"`)) {
+      errors.add(locale + retired + ': missing install redirect')
+    }
+  }
+  const route = locale + 'app/'
+  const hub = prefix + route
+  if (!pages.get(locale)?.links.includes(hub)) errors.add(locale + ': missing link to guides')
+  const links = new Set(pages.get(route)?.links)
+  const topics = menus.get(hub)
+  if (!topics) errors.add(route + ': missing guide section')
+  for (const item of [...(topics ?? []), prefix + locale + 'iphone/', prefix + locale + 'integrate/']) {
+    if (!links.has(item)) errors.add(route + ': missing guide link ' + item)
+  }
+}
 for (const [route, { links }] of pages) {
   for (const href of links) {
     const url = new URL(href, base + route)
-    if (!url.href.startsWith(base)) continue
+    if (url.origin !== site.origin) continue
+    if (!url.href.startsWith(base)) {
+      errors.add(route + ': link outside site base ' + href)
+      continue
+    }
     const dest = decodeURIComponent(url.pathname.slice(prefix.length)).replace(/\.html$/, '')
     if (/\.[a-z0-9]+$/i.test(dest)) {
       if (dest.startsWith('examples/')) {

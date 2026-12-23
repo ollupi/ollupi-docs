@@ -1,7 +1,33 @@
 # Persistence and recovery
 
-Each session is stored as an append-only log: records are never changed once written, and turns, items, what the session is waiting on and whether it can run are folded from the log. User and runtime state live in `data/store.sqlite`; model providers and their credentials live in the attached, mode-`0600` `data/deployment.sqlite`. The standalone launcher also keeps saved Cloudflare/Mac endpoint credentials in that private deployment database, outside the conversation feed. Catalog revisions keep model-catalog reads across the two WAL databases coherent.
+A tool starts writing to an external system and the process exits before receiving a reply. Ollupi can establish that the call started. The operator still needs to check whether the external write succeeded before retrying.
 
-Writes pass through one serialized writer connection. Snapshot reads use a separate read-only pool of four connections, so ordinary reads do not queue behind the in-process writer. After a commit, a bounded feed queue sends events through one dispatcher in commit order. Subscriber callbacks run serially on that dispatcher and must still return quickly. Every executable step is recorded before it runs; after a restart, the scheduler reads durable state and marks a call that had already started as stranded instead of silently replaying it. For scheduling, see [Execution model](/engine/execution).
+## Four tables hold conversation state
 
-[Full guide in Chinese](/zh/engine/persistence)
+Starting with v0.35.49, execution reads open turns and the previous turn header. History pages load items and fetch response details by turn.
+
+| Table | Durable data | Write point |
+|---|---|---|
+| `threads` | Ownership, head sequence, waiting state and runnable time | Thread change or sequence advance |
+| `turns` | Turn order, model, outcome and cumulative usage | Queue, usage change or completion |
+| `items` | Messages, tools, approvals, results and pending background work | Item creation or update |
+| `responses` | Model response, turn, sequence, timestamp, usage and context | Every committed response, including compaction and usage-only responses |
+
+## Commit before acting
+
+Inside `store.Update`, `Tx.Append` assigns sequence numbers. `conversation.Check` validates each transition and `View.Apply` computes the next state. Failed transactions roll back the entire batch. Entries also drive notifications. The database retains current item state and response history. It cannot replay every intermediate tool event.
+
+The serialized writer and four read connections use SQLite snapshots. The user store lives in `data/store.sqlite`. An attached `data/deployment.sqlite` holds shared provider settings and credentials. Catalog revisions keep reads coherent across the two WAL databases.
+
+## What survives a restart?
+
+- Committed messages return to the [scheduler](/engine/execution). Waiting approvals, questions and device responses stay pending.
+- A tool with no start record can proceed under its committed permissions. A started local tool without a result reports interruption. Check external effects before retrying.
+- Unfinished background work lives on its launching item. `TaskLaunched` queues it and `TaskReported` returns its result to the originating turn. The same interruption rule applies.
+- Feed notifications and uncommitted streaming fragments are transient. Reconnect by reading committed state.
+
+## Upgrade to schema 48 {#migration}
+
+Stop the service and [back up its data](/app/config) first. Migration 0047 checks old responses against events by thread and sequence and preserves timestamps and usage keys. Missing records cause rollback. Upgraded databases keep old events in `legacy_entries` until thread deletion. New databases omit that table. Migration 0048 moves the active hub thread selection to `workspace_thread_selection`.
+
+Older versions cannot open the upgraded store. Restore your pre-upgrade backup to roll back. See the [migrations](https://github.com/0xfakeSpike/ollupi/tree/v0.35.49/store/sqlite/migrations) and [recovery experiment](/journal/recovery).

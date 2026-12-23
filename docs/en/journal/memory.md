@@ -22,7 +22,7 @@ Checking the timestamp and manual edit flag at commit protects step two. Forgett
 
 Selection follows the latest user request. A matching project note can supersede a global note on the same topic. Stable preferences get at most 400 tokens and at most one fifth of the memory budget. A long tool response does not immediately redirect selection.
 
-When a preference seems missing, check [Memory](/app/automation), then inspect the turn’s snapshot. A saved note may have missed selection.
+When a preference seems missing, check [Memory](/app/memory), then inspect the turn’s snapshot. A saved note may have missed selection.
 
 ## Verify selection and queue progress
 

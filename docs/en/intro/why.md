@@ -6,12 +6,12 @@ Suppose 1,000 conversations become runnable on a shard with 32 slots. Ollupi run
 
 ## Follow a task through an approval
 
-1. **Submit.** The engine appends input to the conversation log and updates readiness in one transaction. If the process exits before notification, a startup scan can still find the committed work.
+1. **Submit.** The engine saves the input and updates readiness in one transaction. If the process exits before notification, a startup scan can still find the committed work.
 2. **Run.** The scheduler checks global and per-user occupancy. Once admitted, the runner reads the conversation state and determines the next action.
 3. **Wait.** A tool needs approval. The engine records the request and releases the conversation slot. The pending decision can outlive deployments and process restarts.
-4. **Resume.** The decision enters the log. When the conversation is runnable again, it can obtain another slot. The engine proceeds with the action or skips it according to the decision.
+4. **Resume.** The decision is stored. When the conversation is runnable again, it can obtain another slot. The engine proceeds with the action or skips it according to the decision.
 
-[Execution model](/engine/execution) · [Conversation log and recovery](/engine/persistence)
+[Execution model](/engine/execution) · [State and recovery](/engine/persistence)
 
 ## Test the idea with a parallel review
 
@@ -43,7 +43,7 @@ Files and commands need a different boundary. The loop shares a process. Tools e
 
 ## How the runtime decides what comes next
 
-Each conversation has an append-only log. The engine derives the active turn, waiting conditions and next action. Queryable state updates in the same write transaction. Events wake the scheduler. The runnable set can always be read again.
+Four tables store threads, turns, items and model responses. The engine uses committed state to decide what to do next. After a missed notification it can rebuild the ready queue from storage.
 
 ![Scheduling, durable state, sandbox and side effects](./why-fig-4-anatomy.svg)
 

@@ -2,8 +2,9 @@ import { mkdir, writeFile } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
 import { defineConfig, type MarkdownRenderer } from 'vitepress'
 import { navigation } from './navigation'
+import { site as siteUrl } from '../../scripts/site.mjs'
 
-const base = '/ollupi-docs/'
+const base = siteUrl.pathname
 const repository = 'https://github.com/0xfakeSpike/ollupi'
 
 // Runs in the build and in the browser, so it must not use anything from this
@@ -29,7 +30,7 @@ export default defineConfig({
   title: 'Ollupi',
   cleanUrls: true,
   lastUpdated: true,
-  sitemap: { hostname: `https://0xfakespike.github.io${base}` },
+  sitemap: { hostname: siteUrl.href },
   head: [['link', { rel: 'icon', href: `${base}logo/favicon.svg` }]],
   // Link previews on X, LinkedIn, Slack and the like. A page can set `image`
   // in its frontmatter to a file in docs/public; it needs a fixed URL, so it
@@ -39,13 +40,18 @@ export default defineConfig({
     const title = fm.title ?? pageData.title
     const description = fm.description ?? pageData.description
     const path = pageData.relativePath.replace(/(^|\/)index\.md$/, '$1').replace(/\.md$/, '')
-    const site = `https://0xfakespike.github.io${base}`
+    const site = siteUrl.href
     const tags: [string, Record<string, string>][] = [
       ['meta', { property: 'og:type', content: path.includes('articles/') ? 'article' : 'website' }],
       ['meta', { property: 'og:url', content: site + path }],
       ['meta', { property: 'og:title', content: title }],
       ['meta', { name: 'twitter:title', content: title }],
     ]
+    if (!pageData.isNotFound) tags.push(['link', { rel: 'canonical', href: site + path }])
+    if (fm.layout === 'product') {
+      tags.push(['link', { rel: 'alternate', hreflang: 'en', href: site }])
+      tags.push(['link', { rel: 'alternate', hreflang: 'zh-CN', href: site + 'zh/' }])
+    }
     if (description) {
       tags.push(['meta', { property: 'og:description', content: description }])
       tags.push(['meta', { name: 'twitter:description', content: description }])
@@ -75,6 +81,8 @@ export default defineConfig({
     for (const lang of ['en', 'zh']) {
       const prefix = lang === 'en' ? '' : 'zh/'
       const redirects: Record<string, string> = {
+        'app/desktop': base + prefix + 'app/install',
+        'app/review': base + prefix + 'app/install',
         'desktop/release': 'https://github.com/0xfakeSpike/ollupi-desktop/blob/main/docs/releases.md',
         'desktop/brand': 'https://github.com/0xfakeSpike/ollupi-desktop/tree/v0.8.52/assets/brand',
         'desktop/design': 'https://github.com/0xfakeSpike/ollupi-desktop/blob/v0.8.52/packages/ui/DESIGN.md',
@@ -111,7 +119,7 @@ export default defineConfig({
         docFooter: { prev: '上一页', next: '下一页' },
         lastUpdated: { text: '最后更新' },
         editLink: {
-          pattern: 'https://github.com/0xfakeSpike/ollupi-docs/edit/main/docs/:path',
+          pattern: 'https://github.com/ollupi/ollupi-docs/edit/main/docs/:path',
           text: '修改这一页',
         },
         darkModeSwitchLabel: '外观',
@@ -124,13 +132,14 @@ export default defineConfig({
     },
   },
   themeConfig: {
-    logo: { light: '/logo/mark.svg', dark: '/logo/mark.svg', alt: '' },
+    logo: { light: '/logo/mark-dusk.svg', dark: '/logo/mark-dusk.svg', alt: '' },
+    siteTitle: 'ollupi',
     socialLinks: [{ icon: 'github', link: repository }],
     footer: { message: 'MIT License' },
     sidebarMenuLabel: 'Section menu',
     outline: { label: 'On this page', level: [2, 3] },
     editLink: {
-      pattern: 'https://github.com/0xfakeSpike/ollupi-docs/edit/main/docs/:path',
+      pattern: 'https://github.com/ollupi/ollupi-docs/edit/main/docs/:path',
       text: 'Edit this page',
     },
     search: {
@@ -138,7 +147,12 @@ export default defineConfig({
       options: {
         miniSearch: {
           options: { tokenize },
-          searchOptions: { combineWith: 'AND', prefix: true },
+          searchOptions: {
+            combineWith: 'AND',
+            prefix: true,
+            // Favor practical guides for terms shared by product and engine pages.
+            boostDocument: (id: string) => /\/(app|iphone)\//.test(id) ? 1.8 : 1,
+          },
         },
         locales: {
           zh: {
@@ -157,5 +171,5 @@ export default defineConfig({
     },
   },
   markdown: { config: renderMermaidFences },
-  vite: { optimizeDeps: { include: ['mermaid'] } },
+  vite: { optimizeDeps: { include: ['mermaid', '@lucide/vue'] } },
 })

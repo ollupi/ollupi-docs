@@ -1,11 +1,12 @@
 ---
-layout: page
-title: 面向大规模云服务的 Agent 运行时
-description: Ollupi 用 Go 实现多用户 Agent 调度。了解长期会话如何共享执行池，以及如何验证限流、故障恢复和分片扩展。
+layout: product
+title: 交给它，你走开。
+description: 在 Mac 上安排任务，让自己部署的 Ollupi 服务器持续运行，在 iPhone 上跟进进度、回答问题、审批改动。也可只在 Mac 本机使用。
+image: /dusk.webp
 ---
 
 <script setup>
-import Landing from '../.vitepress/theme/Landing.vue'
+import Product from '../.vitepress/theme/product/Product.vue'
 </script>
 
-<Landing />
+<Product />

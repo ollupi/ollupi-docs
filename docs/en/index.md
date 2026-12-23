@@ -1,11 +1,12 @@
 ---
-layout: page
-title: A cloud runtime for agents at scale
-description: Ollupi is a Go runtime for multi-user agent services. Explore pooled execution, durable conversations, shard takeover and reproducible benchmarks.
+layout: product
+title: Hand it over. Walk away.
+description: Start work on Mac, keep tasks running on your own Ollupi server and approve changes on iPhone. You can also run Ollupi locally on Mac.
+image: /dusk.webp
 ---
 
 <script setup>
-import Landing from '../.vitepress/theme/Landing.vue'
+import Product from '../.vitepress/theme/product/Product.vue'
 </script>
 
-<Landing />
+<Product />

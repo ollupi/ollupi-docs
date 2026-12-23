@@ -1,21 +1,25 @@
-# Install Ollupi and choose a model
+<script setup>
+import MacDownload from '../../.vitepress/theme/MacDownload.vue'
+</script>
 
-Bring an Apple silicon Mac running macOS 12 or later, a model provider API key and an empty folder. This exercise uses fictional meeting notes and needs no Git or Go.
+# Install Ollupi on Mac
 
-## Start on this Mac
+Requires an Apple silicon Mac running macOS 12 or later.
 
-1. Download the arm64 DMG from [Desktop releases](https://github.com/0xfakeSpike/ollupi-desktop/releases/latest). Drag Ollupi to Applications and launch it there. If macOS blocks the unnotarized app, verify the source before choosing **Open Anyway** in **System Settings → Privacy & Security**.
-2. Choose **Start on this Mac**. Desktop starts the local Sandbox and Ollupi services. Already have a server? [Connect to it instead](/operate/server).
-3. Open **Models → Add provider**. Select the service that issued your key, enter the key, choose a model, check its context and output limits and save. If discovery fails, enter the provider’s model ID manually. Star a default for this profile.
+<MacDownload />
 
-The connected server stores the key and shares the model catalog across profiles. Calls may incur charges. Use sample data and keep keys out of chat.
+## Install and open
 
-## Ready to try it?
+1. Open the downloaded DMG and drag **Ollupi** to **Applications**.
+2. Open Ollupi from **Applications**. This build is not notarized by Apple. If macOS blocks it, verify the source before choosing **Open Anyway** under **System Settings → Privacy & Security**.
+3. Select **Start on this Mac**. Ollupi starts the local services automatically. Already have a server? [Connect to it](/operate/server).
 
-Check that a default model is selected. [Download two sample files and review a delivery promise](/app/review). Your first project gives the conversation access to its files.
+## Start a conversation
 
-If the model is missing, check the active profile and server, then [troubleshoot](/app/troubleshooting).
+Open **Models → Add provider**, enter your provider’s API key, select a model and save. [See model settings](/app/models).
+
+Open **New conversation** and describe what you need. To work with files on your Mac, choose **Add workspace → Local folder** and select your [working directory](/app/workspaces).
 
 ## Updates
 
-Launch from Applications and check **Settings → General**. The sidebar offers stable downloads and a restart to install. See [all releases](https://github.com/0xfakeSpike/ollupi-desktop/releases) for previews. Review [data and backups](/app/config) before upgrading.
+Launch Ollupi from Applications and check **Settings → General**. When the sidebar offers a stable update, download it and restart to install. [All releases](https://github.com/0xfakeSpike/ollupi-desktop/releases) · [Data and backups](/app/config)

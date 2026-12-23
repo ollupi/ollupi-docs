@@ -21,7 +21,7 @@ type Client interface {
 - **连接只发自己的密钥和地址。** 三个 SDK 默认会读进程的环境变量；客户端把这些默认关掉，连接没填密钥时不会把服务自己的凭据发到别人的地址。
 - **错误只留状态码。** 服务商的错误响应正文可能复述提示词，`safeRequestError` 只保留 HTTP 状态码，不把正文带进返回的错误。
 
-代价：三个客户端在思考、缓存、回答上限、结束原因上的行为要各自对齐和测试；原始消息随每次回答存进日志，体积大；用户必须自己填每个模型的上限；重试期间调用一直占着名额和槽位。
+代价：三个客户端在思考、缓存、回答上限、结束原因上的行为要各自对齐和测试；原始消息随每次回答存进响应表，体积大；实际窗口可能需要手动校正；重试期间调用仍占用模型名额。
 
 ## 三种客户端
 
@@ -104,7 +104,7 @@ flowchart LR
 
 Gemini 的 SDK 默认只发一次，不配 `RetryOptions` 就没有重试，所以 Gemini 客户端显式配了它。
 
-重试只发生在拿到响应之前。流已经开始之后断开，`Chat` 返回错误，`run` 不重发，这一轮失败，已经写进日志的记录保留。
+重试只发生在拿到响应之前。流已经开始之后断开，`Chat` 返回错误，`run` 不重发，这一轮失败，已经提交的记录保留。
 
 ## 思考内容和签名回放
 
@@ -155,9 +155,9 @@ OpenAI 兼容接口和 Gemini 用服务商的隐式前缀缓存，客户端不�
 
 ### 上报
 
-`Usage` 把三种服务商的字段归一，`run` 再换成日志里的 `conversation.Usage`：
+`Usage` 把三种服务商的字段归一，`run` 再换成会话中的 `conversation.Usage`：
 
-| `llm.Usage` | 日志与协议 | OpenAI | Anthropic | Gemini |
+| `llm.Usage` | 存储与协议 | OpenAI | Anthropic | Gemini |
 | --- | --- | --- | --- | --- |
 | `PromptTokens` | `inputTokens` | `prompt_tokens` | `input + cache_read + cache_creation` | `PromptTokenCount` |
 | `CachedPromptTokens` | `cachedInputTokens` | `prompt_tokens_details.cached_tokens` | `cache_read_input_tokens` | `CachedContentTokenCount` |
@@ -168,11 +168,11 @@ OpenAI 兼容接口和 Gemini 用服务商的隐式前缀缓存，客户端不�
 
 ## 用量
 
-用量表（`usage`）是会话日志的派生结果，不是写入时顺手记的：后台的记录器（`usage.Recorder`）从 `ModelResponded` 条目补出 `usage` 表里缺的行，一次模型回复一行。写得晚、写失败或重启过，下一次扫描都会补齐，日志始终是唯一的事实。
+`usage.Recorder` 从 `responses` 补齐缺失的用量行。一次模型响应对应一行。重启后可以按原序号和响应时间恢复记录。
 
 ### 记录器怎么工作
 
-记录器在宿主启动时创建（`host/host.go`），在同一个 errgroup 里跑 `Run`，日志里出现 `ModelResponded` 时被唤醒：
+记录器在宿主启动时创建（`host/host.go`），在同一个 errgroup 里跑 `Run`，收到 `ModelResponded` 时被唤醒：
 
 - 订阅存储的变更事件（`Feed().SubscribeAll`），事件里带新的 `ModelResponded` 就把这个会话标脏并唤醒循环。回调由 feed 的单一 dispatcher 串行调用，所以仍只做记名和唤醒，不做阻塞 I/O。
 - 循环按会话补齐：一页 `batchSize` = 256 条，位置是 `(thread, seq)` 键而不是 rowid（删掉末行后 SQLite 会复用 rowid，会跳过条目）。
@@ -188,11 +188,11 @@ OpenAI 兼容接口和 Gemini 用服务商的隐式前缀缓存，客户端不�
 | `model` | 这次回答的 `Stats.Model` |
 | `input_tokens`、`cached_input_tokens`、`cache_write_input_tokens`、`output_tokens` | `ModelResponded.Usage`，四种 token 的归一见[上报](#上报) |
 
-`usage_at`、`usage_user_at` 上的索引支撑按时间查；`entries_model_responded` 是 `entries(thread_id, seq)` 上 `kind = 'modelResponded'` 的部分索引，记录器靠它找缺行的条目。
+`usage_at`、`usage_user_at` 上的索引支撑按时间查询。
 
 记忆提炼的调用不写 `ModelResponded`，所以不进这张表；它的花费只在服务商的账单里。
 
-`usage/query` 按 `from`（含）、`to`（不含）查当前用户的行，可按 `day`、`workspace`、`provider`、`connection`、`model` 五种方式分组，`offsetMinutes` 决定按天分组时的时区。`connection` 用 provider 加模型名区分同名模型，`model` 会跨 provider 合并同名模型。行永不删除：删掉会话之后，它的用量仍然计入。参数和返回格式见[用量查询](https://github.com/0xfakeSpike/ollupi/blob/v0.35.39/gateway/protocol.go)。
+`usage/query` 按 `from`（含）、`to`（不含）查当前用户的行，可按 `day`、`workspace`、`provider`、`connection`、`model` 五种方式分组，`offsetMinutes` 决定按天分组时的时区。`connection` 用 provider 加模型名区分同名模型，`model` 会跨 provider 合并同名模型。行永不删除：删掉会话之后，它的用量仍然计入。参数和返回格式见[用量查询](https://github.com/0xfakeSpike/ollupi/blob/v0.35.49/gateway/protocol.go)。
 
 ::: info 演进
 来自 `d2e0f0c`：以前用量只存在于每次回答的 `ModelResponded` 条目里，统计要自己扫日志求和；迁移 `0011_usage.sql` 加了 `usage` 表和三个索引，由后台记录器派生。
@@ -206,11 +206,11 @@ OpenAI 兼容接口和 Gemini 用服务商的隐式前缀缓存，客户端不�
 | `Calls` | `account.ProviderModel` | 这个 provider/model 的并发调用数 | 0，客户端取 4 |
 | `Thinking` | `account.ProviderModel` | `*bool`，思考开关 | 空，见上表 |
 | `Images` | `account.ProviderModel` | 是否接受图片 | `false` |
-| `Context` | `ProviderModel.Limits` | 上下文窗口 | 必填，须为正 |
-| `Output` | `ProviderModel.Limits` | 回答上限 | 必填，须为正 |
+| `Context` | `ProviderModel.Limits` | 上下文窗口 | 未指定且服务未报告时取 128,000 |
+| `Output` | `ProviderModel.Limits` | 回答上限 | 0 表示自动分配 |
 | `MaxInput` | `ProviderModel.Limits` | 模型自己的输入上限，JSON 名 `input` | 0，表示没有 |
 
-provider 还保存 `ID`、`API`、`BaseURL`、`APIKey`。`APIKey` 以明文保存在权限不宽于 `0600` 的 `deployment.sqlite`，备份与日志都要按密钥处理。引擎不内置模型窗口表；桌面端怎么填见[配置](/zh/app/config)，嵌入方见[配置项](/zh/integrate/config)。
+provider 还保存 `ID`、`API`、`BaseURL`、`APIKey`。`APIKey` 以明文保存在权限不宽于 `0600` 的 `deployment.sqlite`，备份与日志都要按密钥处理。引擎不内置模型窗口表；桌面端怎么填见[连接模型](/zh/app/models)，嵌入方见[配置项](/zh/integrate/config)。
 
 ### 窗口怎么分
 
@@ -226,7 +226,7 @@ provider 还保存 `ID`、`API`、`BaseURL`、`APIKey`。`APIKey` 以明文保�
 
 ## 附件
 
-用户消息可以带图片和文本文件。它们的内容不进日志，存在附件存储里，条目上只有元数据，存储方式和大小限制见[持久化](/zh/engine/persistence)。这里只讲它们怎样到达模型。
+用户消息可以带图片和文本文件。它们的内容不进数据库，存在附件存储里，条目上只有元数据，存储方式和大小限制见[持久化](/zh/engine/persistence)。这里只讲它们怎样到达模型。
 
 Token 估算在加附件时算好，记在附件的 `Tokens` 上（`app/attachments.go`）：图片按长边缩到 1568 后每 750 像素 1 个 token，最少 85；读不出尺寸的图片直接拒绝。文本文件按 `EstimateTokens` 算内容和文件名，再加 8。
 
@@ -234,9 +234,9 @@ Token 估算在加附件时算好，记在附件的 `Tokens` 上（`app/attachme
 
 ## 边界与已知问题
 
-- **用量行滞后于日志。** 记录器异步补行，还在跑的轮次要等它的条目提交、记录器扫到之后才出现在 `usage` 里；记忆提炼的调用不写 `ModelResponded`，不计入用量。
+- **用量行滞后于响应。** 记录器异步补行，还在跑的轮次要等它的条目提交、记录器扫到之后才出现在 `usage` 里；记忆提炼的调用不写 `ModelResponded`，不计入用量。
 - **流开始之后断开不重试。** 重试只覆盖拿到响应之前；流中途断开时这一轮失败，见[重试](#重试)。
-- **重试期间一直占着名额和槽位。** 等待全部算上约 40 秒，每次尝试最多再等 3 分钟空闲，同一连接上的其他调用要排队等。
+- **重试期间仍占用模型名额。** 等待全部算上约 40 秒，每次尝试最多再等 3 分钟空闲，同一连接上的其他调用要排队等。
 - **会话中途换服务商会丢掉签名。** 旧的原始消息被忽略，按 `Content` 和 `ToolCalls` 重建，思考内容的签名不再回放，见[思考内容和签名回放](#思考内容和签名回放)。
 - **OpenAI 兼容接口会声明回答上限。** 遇到输出上限相关的拒绝，先核对模型目录里的 Output 和服务端支持的参数。
 - **用户自己的客户端仍按部署目录算窗口。** `ClientFor` 换的是请求去处，输入预算、图片能力和回答上限仍取 `ProviderModel`。

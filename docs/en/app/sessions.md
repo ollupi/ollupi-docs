@@ -1,6 +1,6 @@
-# Workspaces and sessions
+# Start or continue a conversation
 
-A workspace groups conversations, instructions, permissions, memories and scheduled tasks. An environment decides which Sandbox actually holds its files and runs its commands.
+Press **⌘N** to start a conversation or **⌘K** to find an earlier message. Check the [workspace and environment](/app/workspaces) before sending so Ollupi works on the right files.
 
 ## Reading conversation status
 
@@ -9,36 +9,6 @@ The sidebar and Super Agent’s todo panel use the same indicators. Open a conve
 Answer or approve directly in the open conversation. If you scroll past a question, click the reminder above the message box to return to it. Other conversations show **Waiting** in the sidebar. Collapsing a workspace shows the total waiting there.
 
 A red exclamation mark means the latest turn failed. Open the conversation to see why. Stopping a turn yourself leaves no error marker. When none of these indicators apply, the sidebar shows the last update time.
-
-## Repository workspaces
-
-Choose **Add workspace** and enter a GitHub SSH or HTTPS URL.
-
-The sidebar and archived workspace list show the repository owner’s GitHub handle, such as `@my-org`, beside the project name. A folder shows **Local** until you link it to a GitHub repository.
-
-- One repository is one logical workspace, shared by its conversations and settings.
-- A new conversation can use any available environment. Ollupi prepares a separate checkout of that repository in each environment when it is first needed.
-- Files and the terminal refer to the checkout in the conversation's selected environment. Uncommitted changes in two environments are independent.
-- Workspace settings hold its name, instructions and permissions. An unlinked folder project shows its original folder and a **Link GitHub repository** action.
-- Archiving hides a project and its conversations until it is restored.
-
-## Local folders
-
-With the Desktop-managed local server running, choose **Add workspace → Local folder** and select an existing directory. The session uses that folder in place on this Mac. No GitHub repository is required.
-
-## Scratch workspaces
-
-**Default workspace** in the new-conversation picker means “no project selected,” not “no filesystem.” Every environment has a built-in scratch workspace with its own folder, conversations, memories and scheduled tasks. Its Files and Terminal panels work like those of a project. Choosing another environment chooses another scratch workspace.
-
-## Environments
-
-An environment is an execution location supplied by an Ollupi Sandbox provider. It may be on this Mac, another Mac, or a cloud Sandbox; it is not necessarily a local Desktop folder.
-
-- Choose the environment before sending the first message. If none is selected, Ollupi uses the profile's first available environment.
-- A repository workspace resolves its checkout in that environment.
-- A conversation keeps the environment in which it started, and its subagents use the same workspace and environment.
-- Manage environments under **Settings → Environments**. Provider configuration controls whether terminals and full-access commands are available.
-- A folder project stays in its original environment until linked to a repository.
 
 ## Conversations
 
@@ -64,20 +34,15 @@ You can paste, drop or select images and UTF-8 text files, up to ten per message
 
 Sent attachments are read back through the authenticated attachment route. Workspace files remain in the selected environment: directory and text metadata use gateway RPC, while complete images, PDFs and Markdown images use the authenticated `workspaceFile` HTTP route with both the workspace and environment. A file link in an agent reply opens the **Files** panel; a remote workspace file is not assumed to have a local default application.
 
-## Subagents
+## Keyboard shortcuts
 
-The main agent can launch three reporting subagents:
-
-| Subagent | Purpose |
+| Shortcut | Action |
 |---|---|
-| General | Completes an independent task that may make changes, such as code, writing or browser work |
-| Explore | Read-only investigation of code, files, the web or browser content, with path or URL evidence |
-| Verify | Builds, tests and tries finished work, then reports a verdict without fixing it |
+| ⌘N | Start a conversation |
+| ⌘K | Search conversations, memories and schedules |
+| Shift+Enter | Insert a new line |
+| Enter | Send a message or steer the current turn |
+| ⌥Enter | Queue a message for the next turn |
+| ⌘Q | Quit Desktop and stop its managed local services |
 
-They use the parent's workspace and environment and cannot launch more subagents. Their conversations are view-only; send follow-up instructions in the parent conversation.
-
-## The browser is a Desktop device tool
-
-The built-in browser does not run in the project Sandbox. Desktop registers this Mac's browser as device tools with the connected Ollupi server, and a local or remote server dispatches browser calls back to that connected Desktop device. Tabs belong to the conversation; changing environments does not move them to the environment host. The matching Desktop device must be connected for the agent to use its browser.
-
-On macOS, closing the window only hides it, so Desktop and its managed local server keep running. ⌘Q exits Desktop and stops the local Ollupi and Mac Sandbox runner that it manages. A separately operated remote `ollupi serve` continues independently.
+[Where work runs](/intro/overview) · [Approvals](/app/permissions)

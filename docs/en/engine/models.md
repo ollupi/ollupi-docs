@@ -32,3 +32,6 @@ The full page covers:
 - Per-model settings
 - Attachments
 - Limits and known issues
+
+
+When the catalog output limit is zero the client resolves it automatically. Without provider limits, `Limits.WithDefaults()` uses a context of 128,000 if unspecified and an output budget of `max(1, min(8192, Context/4))` when output is unspecified. See [Connect a model](/app/models).

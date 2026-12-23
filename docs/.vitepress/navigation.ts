@@ -3,7 +3,7 @@ import type { DefaultTheme } from 'vitepress'
 type Label = { en: string; zh: string }
 type Article = Label & { link: string }
 type Group = Label & { items: Article[]; collapsed?: boolean }
-type Section = Label & { paths: string[]; groups: Group[] }
+type Section = Label & { groups: Group[]; home?: string }
 
 // Public routes can span several source directories. The same section owns the
 // top tab, its first article, the local reading order and the mobile label.
@@ -14,6 +14,7 @@ const runtime: Group[] = [
       { en: 'Why pool agents?', zh: '为什么要池化 Agent', link: 'intro/why' },
       { en: 'Core concepts', zh: '核心概念', link: 'intro/concepts' },
       { en: 'Engine architecture', zh: '引擎架构', link: 'engine/architecture' },
+      { en: 'Performance benchmarks', zh: '性能基准', link: 'benchmarks/' },
       { en: 'Glossary', zh: '术语表', link: 'reference/glossary' },
     ],
   },
@@ -56,17 +57,74 @@ const runtime: Group[] = [
   },
 ]
 
-const handbook: Group[] = [
+const mac: Group[] = [
   {
-    en: 'Get started', zh: '开始使用',
+    en: 'Start on Mac', zh: '开始使用',
     items: [
-      { en: 'Choose a path', zh: '选择上手路径', link: 'app/' },
-      { en: 'Multi-user lab', zh: '无密钥跑多用户实验', link: 'app/experiment' },
-      { en: 'Desktop and iOS examples', zh: '应用案例 · Desktop 与 iOS', link: 'app/clients' },
+      { en: 'Install Ollupi', zh: '安装与更新', link: 'app/install' },
+      { en: 'Connect a model', zh: '连接模型', link: 'app/models' },
+      { en: 'Folders and workspaces', zh: '文件夹与工作区', link: 'app/workspaces' },
     ],
   },
   {
-    en: 'Host in Go', zh: '集成到 Go 服务',
+    en: 'Everyday work', zh: '日常工作',
+    items: [
+      { en: 'Conversations and shortcuts', zh: '对话与快捷键', link: 'app/sessions' },
+      { en: 'Review files and changes', zh: '查看文件与改动', link: 'app/panels' },
+      { en: 'Browse together', zh: '使用内置浏览器', link: 'app/browser' },
+      { en: 'Approvals and permissions', zh: '审批与权限', link: 'app/permissions' },
+    ],
+  },
+  {
+    en: 'Ongoing tasks', zh: '持续跟进',
+    items: [
+      { en: 'Super Agent', zh: '跨项目协作 · Super Agent', link: 'app/delegate' },
+      { en: 'Schedule a follow-up', zh: '定时任务', link: 'app/automation' },
+      { en: 'Manage memory', zh: '管理记忆', link: 'app/memory' },
+      { en: 'Monitor X with Radar', zh: '用 Radar 跟踪 X', link: 'app/radar' },
+    ],
+  },
+  {
+    en: 'Customize Ollupi', zh: '个性化与扩展',
+    items: [
+      { en: 'Themes and scenery', zh: '主题与风景', link: 'app/appearance' },
+      { en: 'Skills and built-in tools', zh: '技能与内置工具', link: 'app/capabilities' },
+      { en: 'Connect MCP tools', zh: '接入 MCP 工具', link: 'app/mcp' },
+    ],
+  },
+  {
+    en: 'Data and help', zh: '数据与帮助',
+    items: [
+      { en: 'Local or remote?', zh: '本机与远端', link: 'intro/overview' },
+      { en: 'Data and backups', zh: '数据与备份', link: 'app/config' },
+      { en: 'Troubleshooting', zh: '常见故障', link: 'app/troubleshooting' },
+      { en: 'Find a task', zh: '按问题查找', link: 'reference/features' },
+    ],
+  },
+]
+
+const iphone: Group[] = [
+  {
+    en: 'Ollupi on iPhone', zh: '在 iPhone 上使用',
+    items: [
+      { en: 'Install and connect', zh: '安装与连接', link: 'iphone/' },
+      { en: 'Mac and iPhone setup', zh: '配置多端访问', link: 'app/clients' },
+      { en: 'Inbox and approvals', zh: '收件箱与审批', link: 'iphone/inbox' },
+      { en: 'Offline access and sign-out', zh: '离线阅读与退出', link: 'iphone/offline' },
+    ],
+  },
+]
+
+const developers: Group[] = [
+  {
+    en: 'Get started', zh: '开始开发',
+    items: [
+      { en: 'Choose an integration', zh: '选择接入方式', link: 'integrate/' },
+      { en: 'Local scheduling lab', zh: '本机调度实验', link: 'app/experiment' },
+    ],
+  },
+  {
+    en: 'Embed in Go', zh: '集成到 Go 服务',
     items: [
       { en: 'Embed the engine', zh: '嵌入引擎', link: 'integrate/embed' },
       { en: 'Extension points', zh: '扩展点', link: 'integrate/extend' },
@@ -74,7 +132,7 @@ const handbook: Group[] = [
     ],
   },
   {
-    en: 'Deployment', zh: '部署与运维',
+    en: 'Deploy and operate', zh: '部署与运维',
     items: [
       { en: 'Standalone service', zh: '独立部署', link: 'operate/server' },
       { en: 'Capacity and limits', zh: '容量与限流', link: 'integrate/capacity' },
@@ -83,31 +141,15 @@ const handbook: Group[] = [
     ],
   },
   {
-    en: 'Try Desktop', zh: '体验 Desktop',
+    en: 'Inside Desktop', zh: 'Desktop 实现笔记', collapsed: true,
     items: [
-      { en: 'Desktop walkthrough', zh: '第一次用 Desktop', link: 'app/desktop' },
-      { en: 'Install and connect a model', zh: '安装并选好模型', link: 'app/install' },
-      { en: 'Check a delivery promise', zh: '实战 · 核对交付承诺', link: 'app/review' },
-      { en: 'Approvals', zh: '什么操作要先问我', link: 'app/permissions' },
-    ],
-  },
-  {
-    en: 'Desktop tasks', zh: 'Desktop 日常操作', collapsed: true,
-    items: [
-      { en: 'Workspaces and conversations', zh: '文件在哪，如何接着做', link: 'app/sessions' },
-      { en: 'Delegate with Super Agent', zh: '把工作分给几个项目', link: 'app/delegate' },
-      { en: 'Schedules and memory', zh: '让它定期复查、记住偏好', link: 'app/automation' },
-      { en: 'Files, browser and terminal', zh: '检查文件、浏览器和终端', link: 'app/panels' },
-      { en: 'Skills and tools', zh: '技能与外部工具', link: 'app/capabilities' },
-    ],
-  },
-  {
-    en: 'Settings and help', zh: '设置与帮助', collapsed: true,
-    items: [
-      { en: 'Where work runs', zh: '关掉窗口后还会工作吗', link: 'intro/overview' },
-      { en: 'Settings and backups', zh: '配置和备份', link: 'app/config' },
-      { en: 'Troubleshooting', zh: '遇到问题', link: 'app/troubleshooting' },
-      { en: 'Task index', zh: '按问题查操作', link: 'reference/features' },
+      { en: 'Desktop architecture', zh: '桌面端架构', link: 'desktop/architecture' },
+      { en: 'Local runtime', zh: '本机运行时', link: 'desktop/sidecar' },
+      { en: 'Main process', zh: '主进程', link: 'desktop/main-process' },
+      { en: 'Renderer', zh: '渲染进程', link: 'desktop/renderer' },
+      { en: 'Configuration internals', zh: '配置的实现', link: 'desktop/config' },
+      { en: 'Side panels', zh: '侧边面板', link: 'desktop/side-panels' },
+      { en: 'Built-in browser', zh: '内置浏览器', link: 'desktop/browser' },
     ],
   },
 ]
@@ -148,35 +190,14 @@ const journal: Group[] = [
       { en: 'Head in the Cloud, Hands at Home', zh: '水在青天云在瓶', link: 'articles/head-in-the-cloud' },
     ],
   },
-  {
-    en: 'Inside Desktop', zh: 'Desktop 实现笔记', collapsed: true,
-    items: [
-      { en: 'Desktop architecture', zh: '桌面端架构', link: 'desktop/architecture' },
-      { en: 'Local runtime', zh: '本机运行时', link: 'desktop/sidecar' },
-      { en: 'Main process', zh: '主进程', link: 'desktop/main-process' },
-      { en: 'Renderer', zh: '渲染进程', link: 'desktop/renderer' },
-      { en: 'Configuration internals', zh: '配置的实现', link: 'desktop/config' },
-      { en: 'Side panels', zh: '侧边面板', link: 'desktop/side-panels' },
-      { en: 'Built-in browser', zh: '内置浏览器', link: 'desktop/browser' },
-    ],
-  },
 ]
 
-const sections: Section[] = [
-  {
-    en: 'Runtime', zh: '运行时设计', groups: runtime,
-    paths: ['intro/why', 'intro/concepts', 'engine/', 'reference/glossary'],
-  },
-  // A single report needs only its on-page outline.
-  { en: 'Benchmarks', zh: '性能基准', groups: [], paths: ['benchmarks/'] },
-  {
-    en: 'Handbook', zh: '使用手册', groups: handbook,
-    paths: ['app/', 'operate/', 'integrate/', 'intro/overview', 'reference/features'],
-  },
-  {
-    en: 'Journal', zh: '开发手记', groups: journal,
-    paths: ['journal/', 'articles/', 'desktop/', 'roadmap'],
-  },
+export const sections: Section[] = [
+  { en: 'Help', zh: '帮助中心', home: 'app/', groups: mac },
+  { en: 'iPhone', zh: 'iPhone', groups: iphone },
+  { en: 'Developers', zh: '接入与部署', groups: developers },
+  { en: 'Runtime', zh: '运行时', groups: runtime },
+  { en: 'Journal', zh: '开发手记', groups: journal },
 ]
 
 export function navigation(lang: 'en' | 'zh') {
@@ -189,12 +210,14 @@ export function navigation(lang: 'en' | 'zh') {
       collapsed: group.collapsed ?? false,
       items: group.items.map(item => ({ text: item[lang], link: prefix + item.link })),
     }))
+    const paths = section.groups.flatMap(group => group.items.map(item => item.link))
+    const home = section.home ?? paths[0]
     nav.push({
       text: section[lang],
-      link: groups[0]?.items[0].link ?? prefix + section.paths[0],
-      activeMatch: '^' + prefix + '(?:' + section.paths.join('|') + ')',
+      link: prefix + home,
+      activeMatch: '^' + prefix + '(?:' + [...new Set([home, ...paths])].join('|') + ')(?:index)?(?:[.]md)?$',
     })
-    for (const path of section.paths) sidebar[prefix + path] = groups
+    for (const path of paths) sidebar[prefix + path] = groups
   }
   return { nav, sidebar }
 }

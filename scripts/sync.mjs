@@ -4,11 +4,9 @@
 // developing locally, .sources in CI.
 import { cp, mkdir, readdir, rm } from 'node:fs/promises'
 import path from 'node:path'
-import { fileURLToPath } from 'node:url'
+import { root, sources } from './sources.mjs'
 import { checkDrift } from './drift.mjs'
 
-const root = path.dirname(path.dirname(fileURLToPath(import.meta.url)))
-const sources = path.resolve(root, process.env.OLLUPI_SOURCES ?? '..')
 const engine = path.join(sources, 'ollupi')
 const desktop = path.join(sources, 'ollupi-desktop')
 

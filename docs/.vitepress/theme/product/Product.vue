@@ -1,0 +1,185 @@
+<script setup lang="ts">
+import { ref } from 'vue'
+import { withBase } from 'vitepress'
+import { ArrowDown, ArrowRight, ArrowUpRight, Globe, Menu, X, Plus, Clock3, FolderOpen, ShieldCheck } from '@lucide/vue'
+import { desktopRepo, github, download, releases, useProduct } from './site'
+import Demo from './Demo.vue'
+import './product.css'
+
+const { t, doc } = useProduct()
+const open = ref(false)
+const menuButton = ref<HTMLButtonElement>()
+const questions = [
+  [
+    '只在 Mac 上用，需要部署服务器吗？', 'Do I need a separate server to use Ollupi?',
+    '不需要。用搭载 Apple 芯片、运行 macOS 12 或更新版本的 Mac 安装 Ollupi，选择「在这台 Mac 上开始」，应用会自动启动本机服务。',
+    'No. Install Ollupi on an Apple silicon Mac running macOS 12 or later and choose “Start on this Mac.” Ollupi starts the local services for you.',
+    'app/install', '查看安装步骤', 'Installation steps',
+  ],
+  [
+    '模型的 API 密钥填在哪里？', 'Where do I enter my API key?',
+    '打开「模型 → 添加提供方」，选择签发密钥的服务，填入密钥，勾选模型并保存。连接已有服务器时，可以直接选择管理员配置好的模型。',
+    'Open Models → Add provider. Choose the service that issued the key, enter it there, select a model and save. On an existing server you can choose a model configured by the operator.',
+    'app/models', '查看模型设置', 'Model settings',
+  ],
+  [
+    'Mac 能连接，为什么 iPhone 连不上？', 'Why does the connection work on Mac but not on iPhone?',
+    '手机上的 localhost 指向手机自己。请填写手机能访问的 wss:// 网关地址，再核对两端的用户身份。连接成功后，打开同一工作区查看最近的对话。',
+    'On iPhone, localhost points to the phone itself. Use a wss:// gateway address the phone can reach. Check that both devices use the same profile and workspace.',
+    'iphone/', '检查手机连接', 'Check iPhone setup',
+  ],
+  [
+    '怎样让 Ollupi 改文件前先问我？', 'Can I review file changes before they happen?',
+    '在对话中选择「什么都先问我」，并检查已有的例外规则。这个模式下读取文件无需确认，写入前会请求审批。默认的「要紧的先问我」允许直接修改项目文件。',
+    'Choose “Always ask first” and check your existing exceptions. Ollupi can read files and asks before writing. The default policy allows edits inside the project.',
+    'app/permissions', '查看审批策略', 'Approval settings',
+  ],
+  [
+    '使用 Ollupi 需要付费吗？', 'How much does Ollupi cost?',
+    'Ollupi 是 MIT 许可的开源软件，可以免费下载。你自己选择和配置模型，模型服务商可能会按用量收费。使用自建服务器时，你也需要承担相应的运行成本。',
+    'Ollupi is free to download and open source under the MIT license. You bring your own model. Your provider may charge for usage, and you cover any infrastructure you choose to run.',
+    'app/models', '了解模型接入', 'Connecting a model',
+  ],
+  [
+    '关掉窗口后，任务还会继续吗？', 'Can I close the window while it works?',
+    '可以。本机模式下，关掉窗口后请让 Mac 保持唤醒。完全退出应用会停止本机服务。需要合盖后继续运行时，可以连接常开的独立服务器。用到内置浏览器的步骤仍需要桌面端在线。',
+    'Yes. In local mode, keep your Mac awake and Ollupi running. Quitting the app stops its local service. For work that needs to continue with your laptop closed, connect to an always-on server. Steps that use the built-in browser still need Desktop online.',
+    'operate/server', '了解独立部署', 'Run a server',
+  ],
+  [
+    '我的文件和对话存在哪里？', 'Where do my files and conversations live?',
+    '本机模式下，工作文件留在你选的文件夹，会话和附件保存在 Mac 上。连接远端后，会话和附件跟随服务器，文件跟随执行环境。模型请求会把相关内容发给你配置的模型服务，请按资料敏感程度选择服务和权限。',
+    'In local mode, your files stay in the selected folder and conversations and attachments live on your Mac. With a remote setup, conversations live on the server and files stay in the execution environment. Relevant content goes to your configured model provider when you make a request.',
+    'app/config', '查看存储与备份', 'Storage and backups',
+  ],
+]
+</script>
+
+<template>
+  <div class="product" :class="t('cn', 'en')">
+    <a class="skip" href="#intro">{{ t('跳至主要内容', 'Skip to content') }}</a>
+    <header class="mast" @keydown.esc="open = false; menuButton?.focus()">
+      <a class="brand" :href="doc('')" aria-label="Ollupi">
+        <img :src="withBase('/logo/mark-dusk.svg')" alt="">
+        <img :src="withBase('/logo/wordmark.svg')" alt="">
+      </a>
+      <nav id="main-links" :class="{ open }" @click="open = false">
+        <a href="#iphone">{{ t('多端协作', 'Mac & iPhone') }}</a>
+        <a href="#features">{{ t('产品功能', 'Features') }}</a>
+        <a href="#faq">{{ t('常见问题', 'FAQ') }}</a>
+        <a :href="doc('runtime')">{{ t('开发者', 'Developers') }} <ArrowUpRight :size="14" /></a>
+      </nav>
+      <div class="tools">
+        <a class="locale" :href="withBase(t('/', '/zh/'))" :lang="t('en', 'zh-CN')" :aria-label="t('English', '简体中文')">
+          <Globe :size="17" />{{ t('EN', '中文') }}
+        </a>
+        <a class="github" :href="github" aria-label="GitHub">
+          <svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M12 .6A11.7 11.7 0 0 0 8.3 23.4c.6.1.8-.3.8-.6v-2.2c-3.3.7-4-1.4-4-1.4-.5-1.4-1.3-1.7-1.3-1.7-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.8-1.6-2.6-.3-5.4-1.3-5.4-5.8 0-1.3.5-2.4 1.2-3.2-.1-.3-.5-1.5.1-3.1 0 0 1-.3 3.2 1.2a11 11 0 0 1 5.9 0c2.2-1.5 3.2-1.2 3.2-1.2.6 1.6.2 2.8.1 3.1.8.8 1.2 1.9 1.2 3.2 0 4.5-2.8 5.5-5.4 5.8.4.4.8 1.1.8 2.2v3.2c0 .3.2.7.8.6A11.7 11.7 0 0 0 12 .6Z"/>
+          </svg>
+        </a>
+        <a class="pill dark-button small" :href="download">{{ t('下载', 'Download') }} <ArrowDown :size="15" /></a>
+        <button ref="menuButton" class="menu" :aria-expanded="open" aria-controls="main-links" :aria-label="t('导航菜单', 'Navigation menu')" @click="open = !open">
+          <X v-if="open" /><Menu v-else />
+        </button>
+      </div>
+    </header>
+    <main id="intro" @click="open = false">
+      <section class="hero">
+        <div class="landscape" aria-hidden="true">
+          <img :src="withBase('/dusk.webp')" alt="" fetchpriority="high">
+        </div>
+        <h1>{{ t('交给它，', 'Hand it over. ') }}<em>{{ t('你走开。', 'Walk away.') }}</em></h1>
+        <p>{{ t('在 Mac 上把任务交给你的 AI 助手。', 'Give your AI assistant a task on Mac.') }}<br>
+          {{ t('也可自建服务器，在 iPhone 上跟进和审批。', 'Add your own server to follow up and approve work on iPhone.') }}</p>
+        <div class="actions">
+          <a :href="download" class="pill dark-button">
+            <svg width="19" height="21" viewBox="0 0 22 24" fill="currentColor" aria-hidden="true">
+              <path d="M16.7.6c.1 1.5-.5 2.9-1.4 4-1 1.1-2.4 1.9-3.9 1.8-.2-1.4.5-3 1.4-4C13.7 1.4 15.3.6 16.7.6ZM20.6 8.4c-.2.1-3 1.8-3 5.1 0 4 3.5 5.2 3.6 5.2-.1.2-.6 1.9-1.9 3.6-1 1.5-2.1 3-3.8 3-1.7.1-2.3-1-4.4-1s-2.8 1-4.4 1.1c-1.6 0-2.9-1.7-4-3.2C.6 19-.9 13.1 1.3 9.3c1-1.9 3-3.1 5.1-3.1 1.6 0 3.2 1.1 4.3 1.1 1 0 3-1.4 5-1.2.9 0 3.2.3 4.9 2.3Z" transform="scale(.93)"/>
+            </svg>
+            {{ t('下载 Mac 版', 'Download for Mac') }}
+          </a>
+          <a class="pill light-button" href="#demo">{{ t('体验多端协作', 'Try the demo') }} <ArrowDown :size="17" /></a>
+        </div>
+        <a class="requirements" :href="doc('app/install')">{{ t('Apple 芯片 · macOS 12 及以上 · 自备模型密钥', 'Apple silicon · macOS 12+ · Bring your own API key') }}</a>
+      </section>
+
+      <Demo />
+
+      <section id="iphone" class="wrap phone">
+        <div>
+          <h2>{{ t('合上电脑，', 'Close your Mac.') }}<br>{{ t('任务继续。', 'Keep work going.') }}</h2>
+          <p>{{ t('把 Ollupi 部署在一台常开的机器上。Mac 和 iPhone 用同一身份连到这台服务器，就能接着处理同一个任务。', 'Host Ollupi on an always-on machine. Connect your Mac and iPhone to that server with the same profile to share conversations and approvals.') }}</p>
+          <ol>
+            <li><strong>Mac</strong>{{ t('让 Ollupi 整理发布清单，保存前先问你。', 'Ask for a launch checklist and a review before saving.') }}</li>
+            <li><strong>{{ t('服务器', 'Server') }}</strong>{{ t('读取项目记录，整理清单，等你批准写入。', 'Read project notes, prepare the list and request approval to save it.') }}</li>
+            <li><strong>iPhone</strong>{{ t('核对要写入的文件，批准或拒绝，查看结果。', 'Review the file, approve or decline, then check the result.') }}</li>
+          </ol>
+          <div class="connect-links">
+            <a :href="doc('app/clients')">{{ t('配置多端访问', 'Set up both devices') }} <ArrowRight /></a>
+            <a :href="doc('operate/server')">{{ t('部署服务器', 'Deploy a server') }} <ArrowRight /></a>
+            <a :href="doc('iphone/')">{{ t('连接 iPhone', 'Connect iPhone') }} <ArrowRight /></a>
+          </div>
+          <small>{{ t('合盖后，文件和执行环境需在常开的机器上。使用 Mac 内置浏览器时，桌面端仍需在线。iPhone 版目前需用 Xcode 签名安装。', 'Keep files and execution on the always-on machine. The built-in browser still needs Desktop online. Installing on iPhone currently requires signing with Xcode.') }}</small>
+        </div>
+        <a class="device" :href="doc('iphone/inbox')"><img src="./iphone.jpg" loading="lazy" :alt="t('查看 iPhone 上的待办和审批流程', 'Explore the Ollupi inbox and approvals on iPhone')"></a>
+      </section>
+
+      <section class="wrap features" id="features">
+        <h2>{{ t('一次交代，按时跟进。', 'Give it a job to come back to.') }}</h2>
+        <div class="columns">
+          <article>
+            <FolderOpen />
+            <h3>{{ t('对照原文，写好回复', 'Check the source') }}</h3>
+            <p>{{ t('周五能交付吗？把会议纪要和进度记录放进同一个文件夹，让 Ollupi 引用原句，分清交付目标和下次更新时间，再拟一封回复。', 'Can you promise delivery by Friday? Give Ollupi the meeting notes and the latest update. Ask for a draft reply with quotes so you can check the details.') }}</p>
+            <a :href="download">{{ t('下载 Mac 版', 'Download for Mac') }} <ArrowDown /></a>
+          </article>
+          <article>
+            <Clock3 />
+            <h3>{{ t('明早再查一次', 'Check again tomorrow') }}</h3>
+            <p>{{ t('验收还差一项测试。设好明早九点的定时任务，让 Ollupi 在原会话里重读文件，只告诉你哪些情况变了。', 'Still waiting on a test? Schedule a 9 am follow-up in the same conversation. Ollupi can reread the files and tell you what changed since yesterday.') }}</p>
+            <a :href="doc('app/automation')">{{ t('设置定时任务', 'Schedule a follow-up') }} <ArrowRight /></a>
+          </article>
+          <article>
+            <ShieldCheck />
+            <h3>{{ t('由你决定何时审批', 'Choose when to step in') }}</h3>
+            <p>{{ t('希望先看草稿再保存？切换到「什么都先问我」，让 Ollupi 写文件前先征得同意。默认策略允许直接修改项目文件。', 'Want to review a draft before it gets saved? Pick “Always ask first” to approve file writes. The default policy allows edits inside your project.') }}</p>
+            <a :href="doc('app/permissions')">{{ t('查看审批范围', 'Explore permissions') }} <ArrowRight /></a>
+          </article>
+        </div>
+      </section>
+
+      <section id="faq" class="wrap questions">
+        <div>
+          <h2>{{ t('常见问题', 'FAQ') }}</h2>
+          <a :href="doc('app/')">{{ t('前往帮助中心', 'Visit the help center') }} <ArrowRight /></a>
+        </div>
+        <div>
+          <details v-for="[cn, en, answer, reply, path, label, action] in questions" :key="en">
+            <summary>{{ t(cn, en) }} <Plus /></summary>
+            <p>{{ t(answer, reply) }}</p>
+            <a :href="doc(path)">{{ t(label, action) }} <ArrowRight /></a>
+          </details>
+        </div>
+      </section>
+      <section class="wrap runtime">
+        <div>
+          <h2>{{ t('用 Ollupi 构建', 'Build on the Ollupi runtime') }}<wbr>{{ t('你的 Agent 服务', '') }}</h2>
+          <p>{{ t('把开源运行时嵌入 Go 服务，或独立部署。用本机实验看看多个用户怎样共享执行资源。', 'Embed the open-source Go runtime or run it as a service. Try a local experiment to see how users share execution slots.') }}</p>
+        </div>
+        <a class="pill dark-button" :href="doc('runtime')">{{ t('开发者入口', 'For developers') }} <ArrowRight /></a>
+      </section>
+    </main>
+    <footer class="wrap">
+      <a :href="doc('')" class="brand" aria-label="Ollupi">
+        <img :src="withBase('/logo/mark-dusk.svg')" alt="">
+        <img :src="withBase('/logo/wordmark.svg')" alt="">
+      </a>
+      <span>{{ t('读作「欧噜比」', 'oh-LOO-pee') }}</span>
+      <a :href="doc('app/')">{{ t('帮助中心', 'Help center') }}</a>
+      <a :href="doc('journal/')">{{ t('开发手记', 'Journal') }}</a>
+      <a :href="releases">{{ t('版本更新', 'Releases') }}</a>
+      <a :href="desktopRepo">GitHub</a>
+    </footer>
+  </div>
+</template>

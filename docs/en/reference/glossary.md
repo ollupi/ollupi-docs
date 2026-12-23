@@ -4,14 +4,14 @@ The [Chinese glossary](/zh/reference/glossary) includes additional code identifi
 
 ## Execution and content
 
-- **Thread / session** — One conversation and the unit to which the append-only log, scheduling and persistence belong.
+- **Thread / session** — One conversation and the unit to which scheduling and persistence belong.
 - **Turn** — One task given to an agent by a user message, scheduled job or parent agent; it may call the model and tools multiple times.
 - **Item** — One folded step in a turn and the unit displayed on the timeline: a message, reasoning, tool call, report, compaction, memory, notice or error.
-- **Entry** — One immutable record appended to a thread's log. Turns, items, waits and status are folded from entries.
+- **Entry** — A transition used to validate state changes and deliver notifications after commit.
 - **`item/changed`** — A protocol notification carrying the complete persisted item row.
 - **`item/delta`** — The one streaming notification for both `agentMessage` and `reasoning` text. It names the item and carries the delta plus its offset.
 - **Slot** — One admission unit in the session pool. Waiting turns release their slot.
-- **Background tool** — A tool call scheduled in the separate tool pool whose report returns to the turn that launched it.
+- **Background tool** — A tool call scheduled in a pool shared with foreground tools whose report returns to the turn that launched it.
 - **Role** — The instructions, tools and limits selected for a turn. Main has full and compact roles; the hub has its own role.
 - **Subagent** — An ordinary child thread launched by a parent. Current roles are **general** (may act and write), **explore** (read-only evidence gathering) and **verify** (read-only acceptance checks). Subagents cannot launch subagents.
 - **Feed** — The committed event stream consumed by the scheduler, gateway and memory extraction. Events from one commit share a sequence number.

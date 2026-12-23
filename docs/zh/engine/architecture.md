@@ -1,6 +1,6 @@
 # 引擎架构
 
-Ollupi 引擎是一个 Go 库，模块路径 `github.com/0xfakeSpike/ollupi`。一个进程运行一个分片上的所有会话（thread）：每个会话是 SQLite 里一份只追加的日志，轮次、条目和会话状态都从日志算出来，内存里只记哪些会话正占着槽位。这一页讲引擎分几层、依赖往哪个方向走、宿主怎样把各部分装起来，以及一条消息从客户端进来、到回答回到界面经过哪些代码。
+Ollupi 是一个 Go 库。宿主负责装配存储、模型、调度器和工具。网关把消息交给应用层，调度器从已提交的会话状态中挑选工作，文件和命令由选定环境的沙箱执行。
 
 ![单分片架构图。网关通过 app 提交消息，Feed 唤醒会话和工具调度器。模型和工具分别申请名额，结果写回 SQLite。](/images/message-path-zh.svg)
 
@@ -8,10 +8,10 @@ Ollupi 引擎是一个 Go 库，模块路径 `github.com/0xfakeSpike/ollupi`。�
 
 ## 为什么这样设计
 
-- **核心是库，宿主负责装配。** 独立进程入口 `cmd/ollupi` 通过 `server.New` 装配 `host.New`。`host.New` 按 `host.Config` 打开存储，装起 app、run、调度器（会话和后台任务各一个）、extract、usage、cron 和网关，配了 `Hub` 时装上中枢工具；`Host.Run` 运行后台流程，`Gateway.Serve` 在宿主给的监听器上接客户端。`bench/`、`eval/` 和自定义服务也可直接嵌入。Desktop 是网关客户端：本地模式启动随应用发布的独立 `ollupi serve` 二进制，也可连接外部部署，不在 Electron 进程里嵌入引擎。分片租约同样在引擎外面：`shard.Member.Run` 拿到租约后才调用宿主交给它的函数，引擎本身不知道分片的存在。
+- **核心是库，宿主负责装配。** 独立进程入口 `cmd/ollupi` 通过 `server.New` 装配 `host.New`。`host.New` 按 `host.Config` 打开存储，装起 app、run、调度器（会话和工具各一个）、extract、usage、cron 和网关，配了 `Hub` 时装上中枢工具；`Host.Run` 运行后台流程，`Gateway.Serve` 在宿主给的监听器上接客户端。`bench/`、`eval/` 和自定义服务也可直接嵌入。Desktop 是网关客户端：本地模式启动随应用发布的独立 `ollupi serve` 二进制，也可连接外部部署，不在 Electron 进程里嵌入引擎。分片租约同样在引擎外面：`shard.Member.Run` 拿到租约后才调用宿主交给它的函数，引擎本身不知道分片的存在。
 - **一条路写，快照池读，dispatcher 通知。** 一切变化都经过 `store.Update` 的串行写事务；普通 `Read` 走四条只读连接的快照。事务提交后，事件进入有界 feed 队列，由一个 dispatcher 按提交顺序串行交给订阅者。网关、调度器、记忆提取都从同一 feed 得知变化。见[持久化与通知](/zh/engine/persistence)。
-- **规则是纯函数，不碰存储。** `conversation`（记录能不能追加）、`agent`（下一步做什么）、`policy`（调用能不能执行）只读传进来的 `View`，都不导入 `store`。读写数据库、调模型、执行工具的是 `run`、`app` 这些流程包。规则因此可以只用内存里的日志测试，`agent` 的测试只导入 `conversation`。
-- **内存里只有槽位表。** 排队靠的是 `threads` 表上记下的"会话变为可运行的时刻"，调度器内存里只有"哪个会话占着槽位"，后台任务的调度器也一样；用量记录器只记"哪些会话还要扫一遍"，漏掉的唤醒由重新扫描补上，条目才是事实。进程重启后从库里重新取可运行的会话，没有内存状态要恢复。见[调度器和槽位](/zh/engine/execution#调度器和槽位)。
+- **规则是纯函数，不碰存储。** `conversation`（记录能不能追加）、`agent`（下一步做什么）、`policy`（调用能不能执行）只读传进来的 `View`，都不导入 `store`。读写数据库、调模型、执行工具的是 `run`、`app` 这些流程包。规则因此可以只用内存里的视图测试，`agent` 的测试只导入 `conversation`。
+- **内存队列有上限。** SQLite 持久化未完成的工作，调度器保留有限的就绪、接管和等待恢复集合。重启或通知溢出时从快照重建。
 - **一个进程承载一个分片的全部会话。** 不按 agent 分进程或容器，等待中的会话只剩数据库记录。见[池化的取舍](/zh/intro/why)。
 - **中枢是可选部署组件，不是一个额外的进程。** `host.Config.Hub` 为真时，`host.New` 才把 `tool/builtin/hub` 这个 provider 加进内置工具，`agent.Names` 里的 `HubMain` 角色由一个 `kind` 为 `hub` 的工作区承载；开关关着时引擎里没有这组工具，创建 hub 工作区会被协议拒绝（`noHub`）。见[中枢](/zh/engine/hub)。
 
@@ -24,12 +24,12 @@ Ollupi 引擎是一个 Go 库，模块路径 `github.com/0xfakeSpike/ollupi`。�
 | 装配 | `host` | `host.Config`、`host.New`：把下面各层装进一个进程 |
 | 网关 | `gateway`、`auth` | WebSocket 上的 JSON-RPC 2.0；认证（`auth.Authenticate`）；把 feed 上的事件翻译成通知；协议契约（`gateway/protocol.go`） |
 | 流程 | `app` | 用户能做的每件事：先检查，再在一个事务里写下（发消息、插话、中断、审批、回答，工作区、环境、定时任务、记忆的增删改） |
-| | `run` | 一轮的每一步：读日志，问 `agent.Next`，调模型或执行工具，把结果追加回日志；`run.End` 结束一轮 |
-| | `schedule` | 槽位与排队：两个实例，会话的从 feed 得知可运行的会话交给 `run.Run`，后台任务的交给 `run.Task` |
+| | `run` | 一轮的每一步：读会话状态，问 `agent.Next`，调模型或执行工具，把结果提交到数据库；`run.End` 结束一轮 |
+| | `schedule` | 会话调度器管理执行槽位和模型等待，工具调度器管理前台批次和后台任务 |
 | | `usage` | 用量：后台从 feed 醒来，把 `ModelResponded` 派生进 `usage` 表，供 `app.Usage` 查询 |
 | | `extract` | 记忆提取：从 feed 得知结束的轮次，提炼成记忆 |
 | | `cron` | 定时任务的日历；到点经 `app.Scheduled` 给会话排一轮 |
-| 核心 | `conversation` | 日志记录（`Entry`）、`Check`、`View` 投影 |
+| 核心 | `conversation` | 状态变更（`Entry`）、`Check`、`View` 投影 |
 | | `agent` | 角色（两个普通主 agent、三个子 agent、一个中枢主 agent）和 `Next` 决策 |
 | | `prompt` | 上下文窗口、系统提示、压缩、渲染 |
 | | `policy` | 权限判定 |
@@ -43,14 +43,14 @@ Ollupi 引擎是一个 Go 库，模块路径 `github.com/0xfakeSpike/ollupi`。�
 
 本页用到的术语：
 
-- 会话（thread）：一段对话，`threads` 表的一行，加上它的日志。
-- 记录（entry）：日志里的一条，`entries` 表的一行，写下后不再修改。
-- 轮次（turn，口语"一轮"）：交给 agent 的一件事，由 `TurnQueued` 记录开始、`TurnEnded` 记录结束，物化在 `turns` 表。
-- 条目（item）：轮次里的一步，比如一条消息、一段思考、一次工具调用，由一条或几条记录折叠而成，物化在 `items` 表。
+- 会话（thread）：一段对话，`threads` 表的一行，关联轮次、条目和模型响应。
+- 记录（entry）用于校验会话状态变化、计算新状态和通知订阅者。
+- 轮次（turn，口语"一轮"）：交给 agent 的一件事，由 `TurnQueued` 记录开始、`TurnEnded` 记录结束，保存在 `turns` 表。
+- 条目（item）：轮次里的一步，比如一条消息、一段思考、一次工具调用，由一条或几条记录折叠而成，保存在 `items` 表。
 - 槽位（slot）：会话池里的一个运行名额，会话只有占着槽位才在运行。
 - 宿主（host）：导入引擎、负责装配和启动的程序；`host` 包是引擎替它写好的装配。
 
-日志、记录和投影的细节见[持久化](/zh/engine/persistence)。
+记录和持久化的细节见[持久化](/zh/engine/persistence)。
 
 ## 依赖方向
 
@@ -110,7 +110,7 @@ flowchart TD
 4. `environment.New(store, Sandboxes, Sandbox)` 校验外部 sandbox provider 与默认 provider；`workspace.New` 建命令和文件工具。
 5. 建附件存储、cron calendar、在线设备 registry；注册宿主 provider 与内置 `workspace`、`plan`、`user_input`、`deferred_tools`、`subagents`、`context`、`memory`、`web`、`skills`、`cron`，`Hub` 打开时再加 `hub`。`skills` 总会注册，技能来自 store。
 6. `mcp.NewUsers` 把内置工具、在线设备工具和每用户 MCP 合成工具集；创建 `app` 后清理上次进程留下的 pending uploads。
-7. 创建 `usage`、`run` 和两个 `schedule`：轮次默认 32/每用户 32/4 小时，后台任务默认 32/每用户 4/1 小时。
+7. 创建 `usage`、`run` 和两个 `schedule`：轮次默认 32/每用户 32/4 小时，前后台工具共用 100 个槽位，每用户默认 100，后台任务时限 1 小时。
 8. 总是创建 `extract.Extractor`；它只在用户启用学习且 `LearnModel` 指向目录中模型时调用模型。`Gateway` 非 nil 时创建 gateway，并接入设备 registry。
 
 `Host.Run(ctx)` 在一个 errgroup 里运行会话与任务调度器、cron、用量、记忆提取和设备调用过期处理；任何一个返回错误，其余跟着停，`ctx` 取消时返回 `nil`。网关不在 `Run` 里，宿主另外调用 `Gateway.Serve(ctx, ln)`。`Host.Close` 关终端、模型订阅、每用户 MCP、所有打开的 Box 和 store。
@@ -135,29 +135,6 @@ go func() { running <- h.Run(ctx) }()
 作为分片运行时，宿主把 `h.Run` 和 `Gateway.Serve` 包进一个函数，交给 `shard.Member.Run(ctx, h.Store, serve)`：它先拿租约，用 epoch 给 store 加围栏（`Store.Fence`），然后才调用这个函数；失去租约时取消它的 `ctx`。见[分片与租约](/zh/engine/sharding)。
 
 ## 一次请求的完整路径
-
-下面按时间顺序走一遍：用户在客户端发一条消息，模型回答，结果回到界面。
-
-```mermaid
-flowchart TD
-  A["客户端 turn/start"] --> B["conn.Call 查方法表"]
-  B --> C["app.Send：附件在事务外复制"]
-  C --> D["store.Update：追加 TurnQueued 和 UserMessage"]
-  D --> E["提交后 Feed.Publish"]
-  E --> F["网关：thread/changed、turn/changed、item/changed"]
-  E --> G["调度器 hear：会话可运行，唤醒 admit"]
-  G --> H["admit：Reader.Runnable 取会话，start 占槽位"]
-  H --> I["Runner.Run：每步读日志，问 agent.Next"]
-  I --> J["CallModel：流式增量直接发到 feed"]
-  J --> K["网关：item/delta（type + offset）"]
-  J --> L["回答和工具调用一次提交"]
-  L --> M["RunTools：执行，结果一次提交"]
-  M --> I
-  M --> P["后台工具：launchTask 建 Task，先回一句已开始"]
-  P --> I
-  I --> N["Finish：run.End 追加 TurnEnded"]
-  N --> E
-```
 
 ### 连接和认证
 
@@ -184,24 +161,13 @@ flowchart TD
 
 返回的轮次如果就是会话的当前轮次，`turn/start` 结果里的状态是 `inProgress`，否则是 `queued`。
 
-### 写进日志
+### 提交与调度
 
-`store/sqlite` 的 `Update` 在一个 `IMMEDIATE` 事务里：
+`Tx.Append` 用 `conversation.Check` 校验事件，用 `View.Apply` 更新状态。[四张表](/zh/engine/persistence#表和关系)保存结果。事务成功后 feed 按提交顺序通知订阅者。
 
-1. 如果进程持有分片，先核对 `shard_epoch`，分片已被后来者接管时整个事务失败（`store.ErrShardLost`）。
-2. `Tx.Append` 对每条记录执行 `conversation.Check`，通过后 `View.Apply` 把它折叠进视图，再插进 `entries`。
-3. 把变了的轮次、条目、回答写进 `turns`、`items`、`responses`，更新会话的 `head`、`own_status` 和 `runnable_since`，再向上重算祖先会话的状态（子 agent 等用户时，父会话也显示在等）。
-4. 给这次提交编号：`feed` 表的 `seq` 加一，同一次提交的所有事件共用这个号。
-
-提交之后，writer 把整批事件排进 `Feed.Publish`；feed 的 dispatcher 按顺序调用订阅者，最后才唤醒等待这次 `Update` 的调用方。所以 `turn/start` 返回前，本批通知已交给网关的发件箱。回调不在事务或调用方 goroutine 上，但一个慢回调仍会挡住后续批次。
-
-### 进入槽位
-
-调度器在 feed 上订阅所有用户（`SubscribeAll`）。`hear` 看到事件里的会话可以运行（`Change.Header.Runnable`），就往容量为 1 的 `wake` 通道里发一个信号；调度器的 goroutine 收到后调用 `admit`：按空闲槽位和每用户上限，从 `Reader.Runnable` 读出等得最久的会话，为每个起一个 goroutine 调用 `run.Runner.Run`。排队顺序和槽位的细节见[执行模型](/zh/engine/execution#调度器和槽位)。
+调度器先订阅再取快照。会话取得一个执行槽位后，`Execution.Advance` 判断下一步。需要模型或工具时，交给对应的调度路径，等待期间释放会话执行槽位，保留接管名额。详见[执行模型](/zh/engine/execution)。
 
 ### 运行和回到界面
-
-`Runner.Run` 先把上一次运行留下的、已开始未结束的调用记为被切断，然后循环：读会话、视图和用户设置，构造这一步的权限判定器和工具列表，问 `agent.Next` 下一步做什么，做完把结果追加回日志，直到轮次要等或结束。每一步做什么见[执行模型](/zh/engine/execution#循环的每一步)。
 
 模型的流式输出这样回到界面：
 
@@ -212,48 +178,14 @@ flowchart TD
 
 模型调用结束后，`ModelResponded`、思考、回答正文和每个工具调用在一次提交里写下，网关随之发出 `turn/changed` 和 `item/changed`。一轮结束时，`run.End` 追加 `TurnEnded`；调度器在 feed 上看到这一轮结束，取消对应的运行，槽位放出后再 `admit` 一次。会话后面还排着轮次的话，下一个轮次在同一次提交里成为当前轮次，会话仍然可运行，照常排队。
 
-工具可以声明后台执行（`tool.Spec.Background` 为 `always`，或为 `optional` 且调用带了 `background` 参数）。这种调用不进上面的工具组：`runTools` 交给 `launchTask`，在一个事务里建一条 `store.Task`，追加 `ToolStarted`、`TaskLaunched` 和一句"已在后台运行"的 `ToolResult`，本轮接着走。任务由后台任务调度器取走，调 `Runner.Task`：先 `StartTask`，再在这个用户自己的工具集里执行，结果以 `TaskReported` 追加回原轮次，会话重新可运行，同一轮接着跑，报告作为一条条目交给 agent。进程在执行前就停了的话，那次任务带着 `Started` 标记留在库里，`Runner.Task` 直接报它被切断、可能已经生效一部分，让人先检查再重试。见[执行模型](/zh/engine/execution)。
+支持后台运行的工具可以先把任务登记到发起调用的条目上。结果通过报告回到原轮次。已开始却没有结果的任务在恢复时报告中断。
 
-feed 上的事件和发给客户端的消息：
+## 运行边界
 
-| feed 事件 | 发给客户端 |
-|---|---|
-| `Delta`（正文或思考） | 通知 `item/delta`，带 `type`、`delta`、`offset` |
-| `Change` | 通知 `thread/changed`（会话删除时不带 `thread`），每个变了的轮次一条 `turn/changed`，每个变了的条目一条 `item/changed`，都带这次提交的 `seq` |
-| `Change` 里等审批的条目 | 服务端请求 `item/toolCall/requestApproval` |
-| `Change` 里等回答的条目 | 服务端请求 `item/tool/requestUserInput` |
-| `Owned` | 通知 `settings/changed`、`workspace/changed`、`environment/changed`、`mcpServer/changed`、`cron/changed`、`memory/changed`、`todo/changed` |
-
-`error` 通知只在客户端对审批或提问的回复没能生效时发出。事件只发给本人：连接订阅的只是自己用户的事件。`thread/read` 返回读取时的 `seq`，客户端据此丢掉不比它新的通知。完整协议见[协议](https://github.com/0xfakeSpike/ollupi/blob/v0.35.39/gateway/protocol.go)。
-
-## 进程内的主要对象
-
-| 对象 | 数量 | 创建 | 结束 |
-|---|---|---|---|
-| `host.Host` | 每进程一个 | `host.New` | `Close` |
-| `sqlite.Store` | 每分片一个：一条串行 writer、四条只读连接 | `sqlite.Open` | `Host.Close` |
-| `store.Feed` | 每个 store 一个 | 随 store | 随 store |
-| `app.App`、`run.Runner` | 各一个 | `host.New` | 随进程 |
-| `schedule.Scheduler` | 两个：会话一个、后台任务一个 | `host.New` | `Host.Run` 的 `ctx` 结束，等所有运行返回 |
-| `usage.Recorder` | 一个 | `host.New` | `Host.Run` 的 `ctx` 结束 |
-| `extract.Extractor` | 一个；是否调用模型由用户设置与 `LearnModel` 决定 | `host.New` | `Host.Run` 的 `ctx` 结束 |
-| `mcp.Users` | 一个，按用户持有工具集和 MCP 会话 | `host.New` | `Host.Close` |
-| 槽位上的运行 | 每个占槽位的会话一个 | `Scheduler.start` | `Runner.Run` 返回 |
-| 后台任务 | 每个占任务槽的任务一个 | `Scheduler.start` | `Runner.Task` 返回 |
-| `llm.Client` | 部署目录每个 provider/model 一个，或由 `ClientFor` 按用户替换 | `host.New` / 宿主 | 目录替换或进程结束 |
-| `gateway.Server` | 配了 `Gateway` 才有 | `gateway.NewServer` | `Serve` 的 `ctx` 结束 |
-| `conn`、`jsonrpc.Conn` | 每条连接一个，每用户最多 4 条 | `ServeHTTP` | 断开、被替换或到龄 |
-
-常驻 goroutine：会话调度器一个、后台任务调度器一个；定时任务一个；用量记录一个；记忆提取一个（如果有）；每个占槽位的会话一个，每个占任务槽的后台任务一个，并行执行的工具每个再一个；每条连接一个处理请求、一个读、一个写、一个保活；作为分片运行时续约一个。等待中的会话不占 goroutine。
-
-## 边界与已知问题
-
-- **feed 回调串行。** 一个专用 dispatcher 在持有 feed 读锁时依次调用订阅者。回调必须很快，不要在回调里同步写库、订阅或退订；慢回调会阻塞后续事件，并让正在等本批通知的 `Update` 更晚返回。
-- **写串行、读有池。** 所有写在一个 goroutine/连接上排序；`Read` 用四条只读连接，在 WAL 下不必排在进程内 writer 后。长写仍会挡住后续写，跨库 snapshot 不一致时目录读取会重试。
-- **断线期间的事件不补发。** 订阅随连接结束，feed 不缓存事件。重连后网关只重发等待中的审批和提问，其余状态要客户端用 `thread/read` 重读。
-- **读得慢的客户端会被断开。** 发件箱积压超过 16 MiB 时连接直接关闭。
-- **一个用户最多 4 条连接。** 第五条进来时最旧的那条以 4000 关闭，按协议不应自动重连。
-- **装配错误引擎不检查。** 失去租约后停掉 `Run` 和 `Serve`、关闭的先后，都由宿主保证；`shard.Member.Run` 替宿主做了前一件，自己装配就要自己做。见[分片与租约](/zh/engine/sharding#分片租约)。
+- **单写连接。** 同一个分片内的写事务串行提交。长事务会拖慢后续写入。
+- **通知只在内存中交付。** 客户端重连后需要读取快照，不能依赖重放。
+- **服务和设备可以分离。** 远端网关能继续调度，但设备浏览器操作依赖在线的 Desktop。
+- **容量由多种资源共同决定。** 观察 [Host.SchedulerStats()](/zh/integrate/capacity) 和模型连接的占用情况，再决定是否加槽位。
 
 ## 代码位置
 
@@ -264,10 +196,10 @@ feed 上的事件和发给客户端的消息：
 | ollupi | `store/store.go` | `Store`、`Reader`、`Tx`、`Event` |
 | ollupi | `store/feed.go` | feed 的订阅和发布 |
 | ollupi | `store/sqlite/sqlite.go`、`deployment.go`、`catalog.go` | 双 SQLite、读写连接、目录 revision、`Update` 和围栏 |
-| ollupi | `store/sqlite/conversations.go` | `Append`、投影的物化、`Runnable` |
+| ollupi | `store/sqlite/conversations.go` | `Append`、状态更新、`Runnable` |
 | ollupi | `app/turns.go` | 发消息、插话、中断、审批、回答 |
 | ollupi | `app/attachments.go` | 附件复制 |
-| ollupi | `schedule/schedule.go` | 调度器（会话、后台任务两个实例） |
+| ollupi | `schedule/schedule.go` | 调度器（会话、工具两个实例） |
 | ollupi | `usage/usage.go` | 用量记录器：从 `ModelResponded` 派生 `usage` 表 |
 | ollupi | `app/usage.go` | `App.Usage`：按时间段查用量 |
 | ollupi | `run/run.go` | 一次运行的循环 |

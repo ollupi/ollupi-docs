@@ -1,10 +1,10 @@
 # Capacity planning and concurrency limits
 
-A silent conversation may be waiting for a slot or already holding a slot while queueing for a model permit. Those waits require different adjustments.
+A delayed first token can mean either a scheduling backlog or a busy model connection. Identify the blocked resource before raising a limit.
 
 ## Locate each limit
 
-These library defaults come from [host.New](https://github.com/0xfakeSpike/ollupi/blob/v0.35.39/host/host.go) and [model connections](https://github.com/0xfakeSpike/ollupi/blob/v0.35.39/pkg/llm/connection.go). Check the configuration your host supplies.
+These library defaults come from [host.New](https://github.com/0xfakeSpike/ollupi/blob/v0.35.49/host/host.go) and [model connections](https://github.com/0xfakeSpike/ollupi/blob/v0.35.49/pkg/llm/connection.go). Check the configuration your host supplies.
 
 | Setting | Default | Scope |
 |---|---:|---|
@@ -12,21 +12,23 @@ These library defaults come from [host.New](https://github.com/0xfakeSpike/ollup
 | `UserSlots` | Same as `Slots` | Conversation slots one user may hold |
 | `RunLimit` | 4 hours | One slot occupancy interval. Re-entry after approval starts a new interval |
 | `calls` | 4 | Built-in client concurrency, subject to the configured model |
-| `TaskSlots` | 32 | Background tools running at once |
-| `UserTaskSlots` | 4 | Background jobs running for one user |
+| `TaskSlots` | 100 | Shared foreground and background tools |
+| `UserTaskSlots` | 100 | Tool slots per user |
 | `TaskLimit` | 1 hour | Time for one background task |
 
 ## Trade-offs
 
 **Models.** Users share a model connection by default. A custom `ClientFor` can choose clients per account. Reuse each instance for its quota. Fresh instances defeat shared limits. Multiple processes using one key can exceed its quota in aggregate. Also account for request and token limits per minute.
 
-**Conversations.** More slots can overlap model waits and tools. When model permits dominate, more slots just move queues into the process and add memory and database load. `UserSlots` constrains a heavy account but can leave idle capacity when that user is alone. [Multi-user experiment](/journal/fairness)
+**Conversations.** Waiting for a model or a foreground tool releases the execution slot. The conversation still counts toward the shared ownership limit. `UserSlots` caps active execution. A model queue can still fill the [shared window](/benchmarks/#shared-window).
 
-**Background work.** Move eligible slow calls to the background when they can report independently. Size both limits against sandbox CPU, memory and network capacity. Concurrency caps cannot bound the cost of one command. [Long commands](/journal/slots)
+**Tools.** Moving a call into the background lets the turn continue. The two modes share one tool pool.
 
-## Retries occupy slots
+## Read scheduler samples
 
-A conversation already holds a slot when it queues for a model. After acquiring a permit, internal retries can prolong occupancy. If 429s increase, check provider limits and other processes using the same key before raising slots. [Model calls](/engine/models)
+`Host.SchedulerStats()` samples conversations and tools separately. `Ready` counts queued work, `Owned` counts admitted work and `Active` counts occupied execution slots. These overlap.
+
+When `WaitingModel` grows, check connection permits and provider quotas. For `WaitingTool`, check the sandbox and tool pool. Retries may hold model permits longer. Check key reuse and provider limits when 429s increase.
 
 ## Diagnose a bottleneck
 

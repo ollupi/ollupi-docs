@@ -16,7 +16,7 @@ Desktop is a Mac application built on the Ollupi runtime. Suppose you ask it to 
 3. **The sandbox** reads the material in the conversation’s environment. Two environments can have different files for the same project. Edits to a local folder change the originals.
 4. **You** review the result in the target conversation. Approvals wait for you. Stopping a turn leaves completed writes and external requests in effect.
 
-[Choose a workspace](/app/sessions) · [Limit actions](/app/permissions) · [Back up data](/app/config)
+[Choose a workspace](/app/workspaces) · [Limit actions](/app/permissions) · [Back up data](/app/config)
 
 ## How can so many tasks stay open?
 

@@ -10,7 +10,7 @@
 | `memory` 开、`learn` 关 | 只使用已有记忆 |
 | 两者开启 | 还要用 `learnModel` 选择目录中可用的模型。没有模型时不发提炼请求 |
 
-学习开关关闭时处理到的任务会跳过。重新打开不会自动补学。客户端入口见[定时任务与记忆](/zh/app/automation)。
+学习开关关闭时处理到的任务会跳过。重新打开不会自动补学。客户端入口见[管理记忆](/zh/app/memory)。
 
 ## 类型与范围
 
@@ -36,7 +36,7 @@
 
 ## 用户编辑保护
 
-编辑后的笔记有人工修改标记；提交前还会核对更新时间，避免覆盖并发编辑。遗忘清空正文并保留来源，防止相同证据直接重建。把工作区笔记移到全局会扩大可见范围，移动前先检查项目私有信息。详见[记忆协议](https://github.com/0xfakeSpike/ollupi/blob/v0.35.39/gateway/protocol.go)。
+编辑后的笔记有人工修改标记；提交前还会核对更新时间，避免覆盖并发编辑。遗忘清空正文并保留来源，防止相同证据直接重建。把工作区笔记移到全局会扩大可见范围，移动前先检查项目私有信息。详见[记忆协议](https://github.com/0xfakeSpike/ollupi/blob/v0.35.49/gateway/protocol.go)。
 
 ## 快照
 
@@ -53,3 +53,8 @@
 ## 失败重试和跳过
 
 轮询 `memory/status`。看 `pendingTurns` 判断尚待学习的轮次，看 `active` 判断有效笔记数。检查 `lastFailure`、`attempts` 与 `nextAttempt` 了解最早待重试的任务。失败按任务退避，从一分钟翻倍至最多一小时；第十次失败记入 `skipped` 和 `lastSkip`。其他就绪任务仍可推进。见 `memory/state.go`、`extract/extract.go`。
+
+
+## 主动整理
+
+网关的 `memory/review` 触发已有记忆的复核。`memory/status` 响应中的 `pendingReviews` 和 `reviewRetired` 分别反映待复核和已撤下的记录。用户可在[记忆页](/zh/app/memory)恢复并保护有用的条目。

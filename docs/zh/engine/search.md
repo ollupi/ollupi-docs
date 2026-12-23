@@ -61,7 +61,7 @@ Ollupi 有三条互不相干的搜索路径：查自己的会话、消息、定�
 | `cronJobs` | `CronJobRow` | 任务整行，加 `threadTitle`、`workspaceId`、`threadArchived`、`lastTurnId`、`lastRunAt` |
 | `memories` | `MemoryRow` | 记忆整行，含 `topic`、`text`、`kind`、`scope`、`status`、`sources` |
 
-`snippet` 由引擎生成，只围绕**第一个词**：在正文里按 Unicode 小写找到第一个词，取前后各 40 个字符（`snippetRunes`），把空白折叠成单个空格，两端被截断时加 `…`。所以片段一定含第一个词，其余词可能不在其中。高亮不在引擎里，引擎只返回原样的 `snippet`。字段的协议定义见[搜索协议](https://github.com/0xfakeSpike/ollupi/blob/v0.35.39/gateway/protocol.go)。
+`snippet` 由引擎生成，只围绕**第一个词**：在正文里按 Unicode 小写找到第一个词，取前后各 40 个字符（`snippetRunes`），把空白折叠成单个空格，两端被截断时加 `…`。所以片段一定含第一个词，其余词可能不在其中。高亮不在引擎里，引擎只返回原样的 `snippet`。字段的协议定义见[搜索协议](https://github.com/0xfakeSpike/ollupi/blob/v0.35.49/gateway/protocol.go)。
 
 ## 索引与一致性
 
@@ -78,9 +78,9 @@ CREATE VIRTUAL TABLE items_search USING fts5(text, content='items', content_rowi
 | `items_search_insert` | `items` 插入且 `text` 非空 | 写入 `rowid` 和 `text` |
 | `items_search_delete` | `items` 删除且 `text` 非空 | 从索引里删掉这一行 |
 
-没有更新触发器，也不需要：对话日志的条目写下就不变，条目行之后的更新只改状态和 `body`，不改 `text`（见[持久化](/zh/engine/persistence)）。
+消息正文 `text` 在插入后保持不变。后续状态和 `body` 的变化无需触发重新索引（见[持久化](/zh/engine/persistence)）。
 
-- 正在流式输出的回答搜不到：流式的片段不写进日志；回答写成 `AgentMessage` 条目时整段进索引。
+- 正在流式输出的回答搜不到：流式的片段不写进数据库；回答写成 `AgentMessage` 条目时整段进索引。
 - 删除会话时条目被级联删除，触发器把它们从索引里去掉。
 - 重启不重建：索引和触发器都在库里。
 - `items` 的主键是 `(thread_id, id)`，没有 `INTEGER PRIMARY KEY`，索引靠 `rowid` 回读原文。`VACUUM` 可能重新编号这类表的 `rowid`，之后必须重建索引；代码里不对 `store.sqlite` 执行 `VACUUM`，也没有重建语句。

@@ -1,6 +1,6 @@
 # 审批与权限
 
-agent 的每个工具调用在写进对话日志时就已经判定：直接运行、问用户，还是拒绝。判定在 `policy` 包里，是不读库、不调工具的纯函数，依据审批策略、规则和调用内容；审批（approval）是判定为"问用户"时的等待，等待期间这一轮不占槽位。权限在整体安全设计里的位置见[安全总览](/zh/engine/security)。
+agent 的每个工具调用在写入会话时就已经判定：直接运行、问用户，还是拒绝。判定在 `policy` 包里，是不读库、不调工具的纯函数，依据审批策略、规则和调用内容；审批（approval）是判定为"问用户"时的等待，等待期间这一轮不占槽位。权限在整体安全设计里的位置见[安全总览](/zh/engine/security)。
 
 ## 为什么这样设计
 
@@ -108,11 +108,11 @@ agent 的每个工具调用在写进对话日志时就已经判定：直接运�
 
 ## 审批流程
 
-模型回答里 `ToolCall` 和 `ApprovalAsked` 一次提交，这一轮让出槽位；网关从 feed 看到条目发 `item/toolCall/requestApproval`，界面回决定后 `app.Decide` 追加 `Decided`，这一轮重新可运行。`ApprovalAsked` 带 `Suggested`、`Escalated`，`Decided` 带 `Decision`、`By`（`conversation/entry.go`）；请求里有 `preparedExecution`、`suggestedRules`、`escalated`、`availableDecisions`，连接恢复时按提问时间重发，字段见[审批协议](https://github.com/0xfakeSpike/ollupi/blob/v0.35.39/gateway/protocol.go)。
+模型回答里 `ToolCall` 和 `ApprovalAsked` 一次提交，这一轮让出槽位；网关从 feed 看到条目发 `item/toolCall/requestApproval`，界面回决定后 `app.Decide` 追加 `Decided`，这一轮重新可运行。`ApprovalAsked` 带 `Suggested`、`Escalated`，`Decided` 带 `Decision`、`By`（`conversation/entry.go`）；请求里有 `preparedExecution`、`suggestedRules`、`escalated`、`availableDecisions`，连接恢复时按提问时间重发，字段见[审批协议](https://github.com/0xfakeSpike/ollupi/blob/v0.35.49/gateway/protocol.go)。
 
 `Approval.Decisions` 算可选决定：ask 规则触发时只有 `accept`、`decline`；没有建议规则（看不清、含 `*`、全权调用以代码解释器开头）时加 `acceptForSession`；其余再加 `acceptAlways`。`Decisions` 不看 `Escalated`，全权调用有建议规则时照样给"总是允许"，写进去的是 escalate 规则。
 
-`acceptForSession` 不存额外状态，判定时扫会话日志（`allowedForConversation`）：工具相同、`Prepared` 逐字节相同、`Content.Text` 也相同就算相同，或者这次调用被同一次"本会话允许"的建议规则覆盖（`coveredBySuggestion`）；MCP 工具一次"本会话允许"放行它在这个会话里的每次调用。被拒绝后这一轮停止用工具，其他调用以 "skipped: the user declined …" 结束，等审批时插话按拒绝处理。决定写下后不再判定，工具按 `Prepared` 运行并核对摘要、路径与文件哈希（`tool/builtin/workspace/prepared.go`），不一致就不执行；决定只在调用还在等时接受，否则 `ErrNoSuchRequest`。
+`acceptForSession` 不存额外状态，判定时检查会话视图中的调用（`allowedForConversation`）：工具相同、`Prepared` 逐字节相同、`Content.Text` 也相同就算相同，或者这次调用被同一次"本会话允许"的建议规则覆盖（`coveredBySuggestion`）；MCP 工具一次"本会话允许"放行它在这个会话里的每次调用。被拒绝后这一轮停止用工具，其他调用以 "skipped: the user declined …" 结束，等审批时插话按拒绝处理。决定写下后不再判定，工具按 `Prepared` 运行并核对摘要、路径与文件哈希（`tool/builtin/workspace/prepared.go`），不一致就不执行；决定只在调用还在等时接受，否则 `ErrNoSuchRequest`。
 
 ## 边界与已知问题
 

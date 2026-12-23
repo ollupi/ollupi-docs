@@ -1,6 +1,6 @@
 # Core concepts
 
-An Ollupi user owns both workspaces and execution environments. A session selects one workspace and one environment, then consists of turns that produce items. A session's turns and items are not stored on their own: each session is an append-only log, and its turns and items are worked out from the log.
+A conversation uses one workspace and one execution environment. Each turn contains items such as messages, tool calls and results.
 
 ```mermaid
 flowchart LR
@@ -8,7 +8,7 @@ flowchart LR
   U --> W["Workspace"]
   W --> T["Session"]
   E --> T
-  T --> L["Log"]
+  T --> L["State"]
   L -- "worked out" --> R["Turn"]
   L -- "worked out" --> I["Item"]
   T -- "subagent" --> C["Child session"]
@@ -40,17 +40,9 @@ A session's status:
 
 When a subagent waits for the user's approval or answer, its parent session shows as waiting too, approval first when there are both, so the session list shows every place that waits on the user. A child session's device wait does not roll up to its parent.
 
-## Log
+## Conversation state
 
-Each session is an append-only log. The user sending a message, the model answering, a tool call being proposed, approved, started and given its result: each is a new entry in the log, never changed once written. What state a turn is in, what it waits on and what comes next are all worked out from the log; no scheduling state lives in memory.
-
-The log brings three rules:
-
-- **Write, then act.** Every step is appended to the log before it is carried out. If the process is killed at any moment, reading the log on restart shows how far each session got, and the same logic carries on from there.
-- **Check before writing.** Every entry is checked before it is written: whether it can follow the log as it stands. An ended turn takes nothing more, only a call waiting for approval can be approved, and so on. An entry that cannot follow refuses the whole write.
-- **Tell after writing.** Only once a write commits do its changes go out to clients, the scheduler and memory extraction; the changes of one commit share one number, by which a client drops notifications that are out of date. The writer tells no one directly.
-
-The SQLite store separates reads from ordering-sensitive writes: four pooled read connections serve concurrent queries, while one write queue serializes transactions. Successful commits publish their events in sequence order. This is different from the historical v0.18.0 benchmark implementation, which used one SQLite connection for both reads and writes.
+SQLite updates threads, turns, items and model responses in a transaction. The engine validates transitions and notifies clients and schedulers after commit. A tool start is persisted before execution so recovery can distinguish pending from interrupted work. See [Persistence and recovery](/engine/persistence).
 
 ## Turn
 
@@ -70,7 +62,7 @@ How turns move between states, and what moves them, is in the [execution model](
 
 ## Item
 
-Each step in a turn is an item; the interface's timeline is the list of items. An item is worked out from one or several log entries: a tool call, for instance, is several entries in the log, from being proposed through waiting for approval and starting to its result, and one item in the timeline.
+An item is one step in the timeline. A tool request, its approval, start and result update the same item.
 
 | Type | Content |
 |---|---|

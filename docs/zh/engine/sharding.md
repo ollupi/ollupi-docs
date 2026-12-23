@@ -21,7 +21,7 @@ flowchart LR
 
 ## 为什么这样设计
 
-- **用户共用分片的表。** 工作区、会话、记忆、设置带用户，日志、定时任务、待办经会话或用户列归属。分片上所有用户的会话由同一个调度器、同一组槽位运行。见[分片与租约](/zh/engine/sharding)。
+- **用户共用分片的表。** 工作区、会话、记忆、设置带用户，条目、定时任务、待办经会话或用户列归属。分片上所有用户的会话由同一个调度器、同一组槽位运行。见[分片与租约](/zh/engine/sharding)。
 - **引擎不知道分片。** 宿主、调度、网关都不涉及租约；`shard.Member` 包在外面，拿到租约才运行引擎，失去租约就取消它。不作为分片运行时不调用 `Fence`，网关也不设 `Admit`。
 - **租约和地址在同一处。** 租约记在目录里分片的那一行，和持有者的地址放在一起，不会对不上。接管就是重启恢复，因为调度状态全在库里，见[崩溃恢复](/zh/engine/persistence#崩溃恢复)。
 - **epoch 挡住卡住的旧持有者。** 每次占有都得到一个更大的 epoch，分片库记下它，每次写入都核对，旧持有者写不进新持有者的库。
@@ -37,7 +37,7 @@ flowchart LR
 
 ### 数据归属
 
-工作区、会话、环境、MCP 服务器、记忆、待办自带 `user_id`，设置和 `memory_state` 以 `user_id` 为主键；`entries`、`turns`、`items`、`responses`、`cron_jobs`、`tasks` 经 `thread_id` 归属，`tasks` 也自带 `user_id`。`usage` 自带 `user_id` 和 `workspace_id`，没有外键：会话删掉后行还在，行的 id 是 `<会话>:<seq>`。唯一约束与表结构见[持久化](/zh/engine/persistence#表和关系)。
+工作区、会话、环境、MCP 服务器、记忆、待办自带 `user_id`，设置和 `memory_state` 以 `user_id` 为主键；`turns`、`items`、`responses`、`cron_jobs` 经 `thread_id` 归属，`tasks` 也自带 `user_id`。`usage` 自带 `user_id` 和 `workspace_id`，没有外键：会话删掉后行还在，行的 id 是 `<会话>:<seq>`。唯一约束与表结构见[持久化](/zh/engine/persistence#表和关系)。
 
 ### 入口检查
 
@@ -209,13 +209,13 @@ flowchart LR
 
 Ollupi 不做登录。登录在它之前完成，`auth.Authenticate(ctx, token)` 只回答"这是谁的令牌"。`auth.TokenOf` 先读 `Authorization: Bearer <token>`，再读 WebSocket 子协议 `["ollupi.token", token]`；令牌不进 URL，因为访问日志会记录 URL。认证服务暂时不可用时网关回 503 并带 `Retry-After`，路由器回 503 `no shard can take this user now`。
 
-网关的 `Options.Token` 是单用户网关的令牌，属于 `default` 用户；多用户时用 `Options.Authenticate` 取代它，两者都没有时 `gateway.NewServer` 报错。网关在令牌之前还校验 `Host`（`localhost`、`127.0.0.1`、`::1`、`AllowedHosts`）和 `Origin`（`localhost:*`、`127.0.0.1:*`、`[::1]:*`、`AllowedOrigins`），不在其中回 403。握手和子协议协商见[网关协议](https://github.com/0xfakeSpike/ollupi/blob/v0.35.39/gateway/protocol.go)。
+网关的 `Options.Token` 是单用户网关的令牌，属于 `default` 用户；多用户时用 `Options.Authenticate` 取代它，两者都没有时 `gateway.NewServer` 报错。网关在令牌之前还校验 `Host`（`localhost`、`127.0.0.1`、`::1`、`AllowedHosts`）和 `Origin`（`localhost:*`、`127.0.0.1:*`、`[::1]:*`、`AllowedOrigins`），不在其中回 403。握手和子协议协商见[网关协议](https://github.com/0xfakeSpike/ollupi/blob/v0.35.49/gateway/protocol.go)。
 
 ## 单用户槽位限额
 
 `host.Config.UserSlots` 防止一个用户的会话占满分片的槽位，默认等于 `Slots`（32），即不限。调度器取可运行的会话时排除已到上限的用户，启动前再查一次；超额的会话留在可运行状态，不失败，这个用户的槽位释放后接着取。子 agent 会话和父会话是同一个用户，算在同一个限额里。调度的细节见[执行模型](/zh/engine/execution)。
 
-后台调用有另一个调度器：`TaskSlots`（默认 32）、`UserTaskSlots`（默认 4）、`TaskLimit`（默认 1 小时）。后台调用怎样变成任务，见[持久化](/zh/engine/persistence#后台调用)。
+前后台调用共用工具调度器，`TaskSlots` 和 `UserTaskSlots` 默认都是 100，后台任务的 `TaskLimit` 默认 1 小时。见[持久化](/zh/engine/persistence#后台调用)。
 
 ## 每用户资源
 

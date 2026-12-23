@@ -1,6 +1,6 @@
 # 运维
 
-这一页讲引擎上线之后的日常运维：怎样关闭、备份和升级，怎样结合稀疏的结构化日志、返回错误、会话日志与 feed 观察运行，以及出了问题怎样排查。
+这一页讲引擎上线之后的日常运维：怎样关闭、备份和升级，怎样结合稀疏的结构化日志、返回错误、会话状态与 feed 观察运行，以及出了问题怎样排查。
 
 ## 关闭、备份与升级
 
@@ -17,7 +17,7 @@
 
 **备份。** 一个分片的用户数据在 `<Home>/data/store.sqlite` 和 `<Home>/attachments/`；部署的模型 provider、limits、明文 API key，以及独立 launcher 保存的 sandbox endpoint token 在 `<Home>/data/deployment.sqlite`。部署库必须保持普通文件且权限不宽于 `0600`。要恢复一致状态，应把两库和附件作为一组，在停止相关进程后复制；运行中分别做 `sqlite3 .backup` 不能保证跨两个 WAL 数据库是同一目录 revision。分片目录库是另一份文件，也要备份。
 
-**升级。** `store.sqlite` 打开时按 `PRAGMA user_version` 执行 `store/sqlite/migrations` 的编号步骤，只往前走，没有回滚；`deployment.sqlite` 用自己的 `deployment_migrations` 标记部署配置迁移。main 库版本高于程序知道的步数时打开直接失败：
+**升级。** 升级到 v0.35.49 前先备份。关于会话表迁移和回退，请看[升级数据库](/zh/engine/persistence#migration)。 `store.sqlite` 打开时按 `PRAGMA user_version` 执行 `store/sqlite/migrations` 的编号步骤，只往前走，没有回滚；`deployment.sqlite` 用自己的 `deployment_migrations` 标记部署配置迁移。main 库版本高于程序知道的步数时打开直接失败：
 
 ```
 store: /srv/ollupi/data/store.sqlite: the database is at schema version 3, from a newer version of this program; this one knows up to 2
@@ -43,7 +43,7 @@ v0.16.0 把引擎重建为以对话日志为中心，库换成 `data/store.sqlit
 
 可以从以下三个地方查看引擎运行状态。
 
-**feed。** `h.Store.Feed().SubscribeAll(fn)` 收到每一次提交的事件（`store.Event`）：`Change.Entries` 是这次追加的日志条目，`Change.Header` 是会话的最新状态。回调由 feed 的单一 dispatcher 串行执行，不在写事务 goroutine 上；但慢回调会阻塞所有后续事件，并延迟正在等待本批通知完成的 `Update`。回调只做快速、无阻塞的计数或入队：
+**feed。** `h.Store.Feed().SubscribeAll(fn)` 收到每一次提交的事件（`store.Event`）：`Change.Entries` 是这次提交的变更，`Change.Header` 是会话的最新状态。回调由 feed 的单一 dispatcher 串行执行，不在写事务 goroutine 上；但慢回调会阻塞所有后续事件，并延迟正在等待本批通知完成的 `Update`。回调只做快速、无阻塞的计数或入队：
 
 ```go
 type counters struct {
@@ -142,7 +142,7 @@ FROM shards;
 SELECT shard_id, count(*) FROM placements GROUP BY shard_id;
 ```
 
-以上 SQL 已在 v0.35.39 的运行库和目录库结构上验证。升级后先在副本核对迁移结果。哪个容量上限在卡，见[容量规划与限流](/zh/integrate/capacity#判断哪个上限在卡)。
+以上 9 条查询已在 v0.35.49 新建的运行库和目录库上执行通过。升级后先在副本核对迁移结果。哪个容量上限在卡，见[容量规划与限流](/zh/integrate/capacity#判断哪个上限在卡)。
 
 ## 故障排查
 
@@ -156,7 +156,7 @@ SELECT shard_id, count(*) FROM placements GROUP BY shard_id;
 | `member.Run` 返回 `shard <id>: store: a later holder of the shard writes to it now`，进程退出 | 续约失败超过 0.9 TTL，或别的进程拿走了分片 | 让守护进程把它重启成备用；查目录库为什么写不进（磁盘、锁、卡住的进程） |
 | `h.Run` 或某一轮的错误里出现 `store: a later holder of the shard writes to it now` | 进程失去租约后还在写，被 epoch 围栏挡住 | 说明 `member.Run` 取消 ctx 之后还有组件在用这个库，宿主要把它们放进 `serve` 里一起停 |
 | 客户端 403 `host not allowed` | 请求的 `Host` 不在本机名字和 `AllowedHosts` 里；经路由器转发时是分片地址的主机名 | 把对外域名或分片地址的主机名加进 `AllowedHosts` |
-| 客户端 401 `invalid or missing gateway token` | 没带令牌、令牌放在了 URL 里，或 `Authenticate` 返回 `auth.ErrUnknownToken` | 用 `Authorization: Bearer`，浏览器用 `ollupi.token` 子协议，见[网关协议](https://github.com/0xfakeSpike/ollupi/blob/v0.35.39/gateway/protocol.go) |
+| 客户端 401 `invalid or missing gateway token` | 没带令牌、令牌放在了 URL 里，或 `Authenticate` 返回 `auth.ErrUnknownToken` | 用 `Authorization: Bearer`，浏览器用 `ollupi.token` 子协议，见[网关协议](https://github.com/0xfakeSpike/ollupi/blob/v0.35.49/gateway/protocol.go) |
 | 分片回 503 `the token cannot be checked now; try again` | `Authenticate` 返回了 `ErrUnknownToken` 以外的错误，或超过 10 秒 | 查登录系统 |
 | 分片回 503 `this user is not served here now; try again` | `Admit` 拒绝：用户放在别的分片，或目录库查不了 | 客户端只连路由层；核对分片进程的 `ID` 和目录库 |
 | 分片回 503 `too many connections are starting; try again` | 新连接超过准入速率（默认每秒 200，突发 400），常见于重启后 | 客户端按 `Retry-After` 回来即可；要更快可调 `Gateway.Connections`，见 [Config 参考](/zh/integrate/config#gateway-options) |

@@ -22,8 +22,8 @@
 | `Slots` | `int` | 32 | 同时运行的会话轮次数 |
 | `UserSlots` | `int` | `Slots` | 单用户可占的轮次槽位 |
 | `RunLimit` | `time.Duration` | 4 小时 | 一次轮次运行占槽位的最长时间 |
-| `TaskSlots` | `int` | 32 | 后台工具任务的总槽位 |
-| `UserTaskSlots` | `int` | 4 | 单用户后台任务槽位 |
+| `TaskSlots` | `int` | 100 | 前后台工具共享的总槽位 |
+| `UserTaskSlots` | `int` | 100 | 单用户工具槽位 |
 | `TaskLimit` | `time.Duration` | 1 小时 | 一个后台任务的最长运行时间 |
 | `Location` | `*time.Location` | `time.Local` | cron 时区 |
 | `Gateway` | `*gateway.Options` | nil | 非 nil 时创建网关 |
@@ -95,7 +95,7 @@
 | 调度器 | 总槽位 | 单用户槽位 | 时限 |
 |---|---:|---:|---:|
 | 会话轮次 | `Slots = 32` | `UserSlots = Slots` | `RunLimit = 4h` |
-| 后台任务 | `TaskSlots = 32` | `UserTaskSlots = 4` | `TaskLimit = 1h` |
+| 前后台工具 | `TaskSlots = 100` | `UserTaskSlots = 100` | `TaskLimit = 1h` |
 
 这些字段只有零值会被默认值替换。负值不会自动修正，应在部署配置层拒绝。
 

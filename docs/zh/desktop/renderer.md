@@ -153,3 +153,5 @@ React 19 写的界面，运行在沙箱里。它把引擎的状态镜像到本�
 | ollupi-desktop `packages/core/src/timeline.ts`、`calls.ts` | 归并、工具分类 |
 | ollupi-desktop `packages/protocol/scripts/generate.mjs` | 生成协议类型 |
 | ollupi-desktop `packages/client/src/client.ts` | 类型化客户端 |
+
+[风景主题](/zh/app/appearance#scenery)由渲染进程管理。`domains/scenery.ts` 独立保存这台 Mac 的风景偏好。新会话和已有会话共用 `Backdrop`。「远方」在 Web Worker 中绘制插画，「人间」读取安装包中的图片。选「默认」时，对话区不加载风景，也不启用气泡样式。

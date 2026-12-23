@@ -51,7 +51,7 @@ sequenceDiagram
   R->>O: clientTool/result
 ```
 
-Ollupi 把工具调用作为 device wait 记在会话日志里，不对 Desktop 发同步回调。在线时 Renderer 从 `item/changed` 看到；重连后用 `clientTool/list` 补回。需要按站点审批的动作先用 `clientTool/describe` 提交 host 和说明，执行时主进程再次核对 tab 仍在同一 host。结果用 `clientTool/result` 返回；连接断开时结果在内存里保留并在下一条连接发送，但动作不会重复执行。应用在动作中退出时，本地标记会让下一次连接报告“是否执行未知”，而不是冒险再做一次。
+Ollupi 把工具调用作为 device wait 记在调用条目上，不对 Desktop 发同步回调。在线时 Renderer 从 `item/changed` 看到；重连后用 `clientTool/list` 补回。需要按站点审批的动作先用 `clientTool/describe` 提交 host 和说明，执行时主进程再次核对 tab 仍在同一 host。结果用 `clientTool/result` 返回；连接断开时结果在内存里保留并在下一条连接发送，但动作不会重复执行。应用在动作中退出时，本地标记会让下一次连接报告“是否执行未知”，而不是冒险再做一次。
 
 ## 工具
 

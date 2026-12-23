@@ -17,7 +17,7 @@ curl -i -H "Authorization: Bearer $OLLUPI_SANDBOX_TOKEN" http://127.0.0.1:59191/
 需要 Go、C 编译器、OpenSSL，且 Go 安装目录在 PATH 中。下面创建独立的服务目录，使用两个不同的随机密钥。**运行最后一行前**把两个密钥保存到私密的凭据管理器。重启时复用原值，重复生成会让已保存的连接失效。
 
 ```bash
-go install -tags sqlite_fts5 github.com/0xfakeSpike/ollupi/cmd/ollupi@v0.35.39
+go install -tags sqlite_fts5 github.com/0xfakeSpike/ollupi/cmd/ollupi@v0.35.49
 export OLLUPI_MAC_SANDBOX_URL=http://127.0.0.1:59191
 export OLLUPI_MAC_SANDBOX_MODE=workspace
 export OLLUPI_MAC_SANDBOX_TOKEN="${OLLUPI_SANDBOX_TOKEN:?Set the runner token}"
@@ -34,6 +34,10 @@ ollupi serve --home "$HOME/.ollupi-server" --listen 127.0.0.1:7777 --allow-origi
 2. 在 **设置 → 服务器** 添加 `ws://127.0.0.1:7777`。空库的第一个身份是 `admin`。填入运营者密钥实际值，加上 `.admin`，例如格式为 `<operator-secret>.admin`。普通网关密钥不能管理模型。权限来自密钥，同一密钥的持有人可以更换已有身份后缀，只在互信范围内共享。
 3. 添加模型，在默认工作区发「只列当前目录的文件名，不修改」。检查工具结果，确认回复来自目标环境。再断开重连，确认会话和原消息都在。
 4. 退出 Desktop 后也要运行时，用 [launchd](https://github.com/0xfakeSpike/ollupi/tree/main/examples/launchd) 分别托管两个进程，并保持主机唤醒。先停掉手工进程。检查服务账号、home、密钥和端口是否与试跑一致。浏览器操作仍需要已连接的 Desktop。
+
+## 连接 iPhone
+
+上面的回环地址和 Mac 上的 SSH 隧道只供本机访问。手机需要能直接访问的 `wss://` 网关。配置好入口后，[让 Mac 和 iPhone 连接同一个服务](/zh/app/clients)，用同一身份检查最新消息和待审批操作。
 
 ## 4. 备份与恢复
 

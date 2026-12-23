@@ -1,6 +1,6 @@
 # Context management
 
-The timeline shows persisted history. Model calls receive a budgeted view. Clipping and summarizing preserve the original log. See [execution traces](/engine/traces) to inspect what a call received.
+The timeline shows persisted history. Model calls receive a budgeted view. Clipping and summarizing preserve the original records. See [execution traces](/engine/traces) to inspect what a call received.
 
 ## Input budget
 

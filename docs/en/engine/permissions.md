@@ -1,6 +1,6 @@
 # Approvals and permissions
 
-Every tool call the agent makes is decided as it is written to the conversation log: it runs, the user is asked, or it is refused. The decision is made in the `policy` package, a pure function that reads no database and calls no tool, based on the approval policy, the rules and the content of the call. An approval is the wait when the decision is to ask the user; while it waits, the turn holds no slot. For where permissions sit in the overall security design, see [Security overview](/engine/security).
+Every tool call the agent makes is decided as it is saved as a conversation item: it runs, the user is asked, or it is refused. The decision is made in the `policy` package, a pure function that reads no database and calls no tool, based on the approval policy, the rules and the content of the call. An approval is the wait when the decision is to ask the user; while it waits, the turn holds no slot. For where permissions sit in the overall security design, see [Security overview](/engine/security).
 
 The current layer stack always includes deployment, user, workspace and
 thread settings because every thread belongs to a workspace. Starting without

@@ -15,3 +15,5 @@ Panel UI state is owned by the conversation (or the draft), while workspace pane
 Streaming text uses one notification, `item/delta`. Its payload includes `type` (`agentMessage` or `reasoning`), an `offset` measured in UTF-16 code units, and `delta`. `appendDelta` inserts at the declared offset, so a replayed delta is idempotent; a later `item/changed` row replaces the provisional text with the stored full item. The former message- and reasoning-specific delta methods are no longer part of the current contract.
 
 [Full guide in Chinese](/zh/desktop/renderer)
+
+The renderer stores [scenery preferences](/app/appearance#scenery) locally in `domains/scenery.ts`. Drafts and conversations share the same `Backdrop`. Horizon draws illustrations in a Web Worker. Earth loads bundled images. With Default selected, the conversation skips the backdrop and retains the original message styling.

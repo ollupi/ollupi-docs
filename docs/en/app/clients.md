@@ -1,21 +1,40 @@
-# Two applications on one runtime
+# Continue a Mac task on iPhone
 
-Ollupi can run inside a Go service or as a standalone process. Desktop and iOS connect to the gateway to present the same conversation, tool request and approval concepts on different devices.
+Connect both devices to the same Ollupi server with the same profile. The server holds the conversation and pending requests. Installing Desktop alone does not share the local service or files with your phone.
 
-## Desktop brings an execution environment
+## Choose where work runs
 
-Local mode starts independent Ollupi and Mac sandbox processes. With a remote deployment, the server schedules work while the device can still provide a browser. The command environment, user interface and conversation store can live in different places.
+Already have a server your phone can reach? Connect both devices to it. To keep working with the laptop closed, [deploy Ollupi and its execution environment](/operate/server) on another always-on machine with access to the project files.
 
-[Try Desktop](/app/desktop) · [Check a delivery promise](/app/review) · [Device and service boundaries](/intro/overview)
+In local mode keep the Mac awake and Ollupi running. Tasks that use the built-in browser still need the corresponding Desktop client online.
 
-## iOS brings people back to waiting work
+## Connect both devices
 
-The iOS example connects to an existing gateway, selects workspaces, displays conversations and streaming replies, answers questions and handles approvals. The server schedules the agent loop. This describes the SwiftUI project and makes no assumption about a public release.
+1. **On Mac**, open **Settings → Servers** and add the address and user token. Switch to that server, pick a workspace and start a conversation. Existing local conversations do not automatically migrate.
+2. **On iPhone**, [install the app and connect](/iphone/). A physical device currently requires signing with Xcode. Use a reachable `wss://` gateway and the same profile as on Mac.
+3. **Check the connection.** In Conversations on your phone, select the same workspace and pull to refresh. Look for the latest message from your Mac.
 
-## Follow an approval
+## Approve a file change from iPhone
 
-1. A tool needs approval. The engine records the request and releases the conversation slot while it waits.
-2. An application connected to the same deployment and profile presents pending work. A person checks the target and decides.
-3. Once recorded, the decision allows scheduling to resume. The required environment must still be available. A phone approval cannot replace a disconnected desktop browser.
+On Mac, choose [Always ask first](/app/permissions) in the project conversation and check any existing exceptions. When a request arrives, open Conversations on your phone. Pending requests appear first. Open the approval, check the operation and destination file, then allow or decline it.
 
-This explains both offline continuity in a cloud service and why [quitting a local host](/intro/overview) differs from leaving a remote conversation. [Execution model](/engine/execution)
+<div class="phone-examples">
+
+![Super Agent suggestions](../../.vitepress/theme/product/home-light.jpg)
+![Pending approval at the top of the inbox](../../.vitepress/theme/product/iphone.jpg)
+![A follow-up in a weekly review](../../.vitepress/theme/product/chat-light.jpg)
+
+</div>
+
+*Sample conversations in the Chinese iPhone interface.*
+
+After approving, wait for the server to report the result. Return to the same conversation on Mac for the reply and tool details.
+
+## When the devices disagree
+
+| Symptom | What to check |
+|---|---|
+| Only Mac connects | On iPhone, `localhost` points to the phone. An SSH tunnel on Mac only serves that Mac. Check that the phone can reach the gateway. |
+| A conversation is missing | Check the server, profile and workspace. Was the conversation started on the local Mac service? |
+| Old messages appear without updates | Check the connection. Some history remains available offline. See [connection diagnostics](/iphone/offline). |
+| Work stops when the lid closes | Check whether the server, files, execution environment or browser still depend on the laptop. See [local and remote work](/intro/overview). |

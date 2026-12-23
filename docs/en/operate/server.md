@@ -17,7 +17,7 @@ curl -i -H "Authorization: Bearer $OLLUPI_SANDBOX_TOKEN" http://127.0.0.1:59191/
 Install Go, a C compiler and OpenSSL. Put the Go binary install directory on PATH. The following uses a dedicated home and two random secrets. **Before running the last line**, save both secrets in a private credential manager. Reuse them on restart. Regenerating them invalidates saved connections.
 
 ```bash
-go install -tags sqlite_fts5 github.com/0xfakeSpike/ollupi/cmd/ollupi@v0.35.39
+go install -tags sqlite_fts5 github.com/0xfakeSpike/ollupi/cmd/ollupi@v0.35.49
 export OLLUPI_MAC_SANDBOX_URL=http://127.0.0.1:59191
 export OLLUPI_MAC_SANDBOX_MODE=workspace
 export OLLUPI_MAC_SANDBOX_TOKEN="${OLLUPI_SANDBOX_TOKEN:?Set the runner token}"
@@ -34,6 +34,10 @@ Look for the address and profile list. Leave the process running. In another ter
 2. In **Settings → Servers**, add `ws://127.0.0.1:7777`. A new database creates the profile `admin`. Enter the actual operator secret followed by `.admin`. The gateway secret cannot manage models. A secret holder can change the profile suffix to another existing profile. Share only within a trusted group.
 3. Add a model and ask the default workspace to list filenames without editing. Inspect the tool result and verify the environment. Reconnect and check the conversation and message are still there.
 4. For unattended runs stop the manual processes, supervise both with [launchd](https://github.com/0xfakeSpike/ollupi/tree/main/examples/launchd) and keep the Mac awake. Match the service account, home, credentials and ports to the trial. Browser actions still need a connected Desktop.
+
+## Connect an iPhone
+
+The loopback address and SSH tunnel above only serve the local machine. Your phone needs a reachable `wss://` gateway. Once it is available, [connect Mac and iPhone to the same server](/app/clients) and check recent messages and pending approvals with the same profile.
 
 ## 4. Back up and restore
 

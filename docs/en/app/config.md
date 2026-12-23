@@ -1,4 +1,4 @@
-# Configuration and data
+# Data and backups
 
 Local runtime data defaults to `~/.ollupi` (`OLLUPI_HOME` changes it):
 
@@ -13,6 +13,6 @@ Model API keys and Sandbox tokens are plaintext in the private deployment databa
 
 When connected to a remote Ollupi, its databases and Sandbox providers are authoritative. Desktop still keeps only its connection credentials and local browser/device state.
 
-## Desktop appearance {#appearance}
+## Before upgrading
 
-Open **Settings → Appearance** to preview and choose Dusk (default), Stone and moss, or Blueprint. If an update removes your selected theme, Desktop switches to Dusk and keeps your light or dark preference. Choose System, Light, or Dark separately. This Mac remembers both settings.
+Desktop 0.8.67 bundles Ollupi v0.35.49, which upgrades local storage to schema 48. Stop the service and make a full backup before upgrading. Older binaries cannot open the newer database. To roll back, restore the pre-upgrade copy.

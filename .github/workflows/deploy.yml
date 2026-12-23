@@ -38,7 +38,7 @@ jobs:
       # The brand's marks live with the desktop app.
       - uses: actions/checkout@v7
         with:
-          repository: 0xfakeSpike/ollupi-desktop
+          repository: ollupi/ollupi-desktop
           path: .sources/ollupi-desktop
           sparse-checkout: |
             assets/brand
@@ -56,6 +56,7 @@ jobs:
       - run: pnpm build
         env:
           OLLUPI_SOURCES: .sources
+          OLLUPI_SITE_URL: ${{ vars.OLLUPI_SITE_URL || format('https://{0}.github.io/ollupi-docs/', github.repository_owner) }}
 
       - uses: actions/upload-pages-artifact@v5
         with:

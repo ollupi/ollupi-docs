@@ -19,7 +19,7 @@ const designs = computed(() => [
   [
     t('执行模型', 'Execution'),
     t('执行池满了，新任务放在哪里？', 'Where does work go when the pool fills up?'),
-    t('SQLite 保存会话日志和就绪队列。调度器收到事件后查询队列，按空闲槽位启动 goroutine。即使进程在提交后、调度前退出，重启时扫描队列仍能找到这项工作。', 'SQLite stores the conversation log and runnable queue. Events wake the scheduler, which starts goroutines as slots open. If the process exits between commit and dispatch, a startup scan picks the work back up.'),
+    t('SQLite 保存会话状态和可运行时间。调度器收到事件后更新就绪队列，按空闲槽位启动 goroutine。即使进程在提交后、调度前退出，重启时扫描数据库仍能找到这项工作。', 'SQLite stores conversation state and readiness. The scheduler updates its queue on events and starts goroutines as slots open. If the process exits between commit and dispatch, a startup scan picks the work back up.'),
     'engine/execution', t('跟踪一次调度', 'Follow a scheduling decision'),
   ],
   [
@@ -121,9 +121,9 @@ const designs = computed(() => [
     </section>
     <section class="end">
       <div>
-        <h2>{{ t('使用手册', 'Handbook') }}</h2>
+        <h2>{{ t('接入与部署', 'Integration and deployment') }}</h2>
         <p>{{ t('先在本机跑一个多用户负载，再选择嵌入 Go 或启动独立服务。Desktop 与 iOS 展示两种应用如何复用同一套会话和审批机制。', 'Run a local workload, embed Ollupi in Go or launch a standalone service. See how Desktop and iOS use the same conversations and approvals.') }}</p>
-        <a :href="url('app/')">{{ t('选择上手路径', 'Get started') }} →</a>
+        <a :href="url('integrate/')">{{ t('选择上手路径', 'Get started') }} →</a>
       </div>
       <div>
         <h2>{{ t('开发手记', 'Engineering journal') }}</h2>

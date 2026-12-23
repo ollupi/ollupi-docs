@@ -2,22 +2,22 @@
 
 ## 执行与调度
 
-- **会话**（thread）—— 一段对话，也是调度和持久化的归属单位：日志按会话追加，调度器按会话取活。代码：`threads` 表、`store.Thread`、`account.Thread`。见 [核心概念](/zh/intro/concepts)
-- **日志**（log）—— 一个会话只追加、不修改的记录序列；轮次、条目和会话状态都从它算出。代码：`entries` 表。见 [持久化](/zh/engine/persistence)
-- **记录**（entry）—— 日志里的一条：一轮排上、一条消息、一次调用被提出、被批准、开始、给出结果……写下后不再修改。代码：`conversation.Entry`、`conversation.EntryKind`。见 [持久化](/zh/engine/persistence)
-- **视图**（view）—— 从日志折叠出的当前状态：轮次、条目、当前轮次、在等什么；`turns`、`items` 表是它的物化，为了查询。代码：`conversation.View`、`View.Apply`。见 [持久化](/zh/engine/persistence)
-- **写入检查**（check）—— 每条记录写入前判断它能不能接在当前日志后面，不能就整个事务失败。代码：`conversation.Check`、`conversation.ErrRefused`。见 [持久化](/zh/engine/persistence)
+- **会话**（thread）—— 一段对话。会话标识关联轮次和条目，也是调度单位。见[核心概念](/zh/intro/concepts)。
+- **会话状态**（state）—— 会话头、轮次、条目和模型响应保存在四张表中，详见[持久化](/zh/engine/persistence)。
+- **记录**（entry）—— `conversation.Entry` 描述一次状态变化，用于校验、更新视图和提交后通知。见[持久化](/zh/engine/persistence)。
+- **视图**（view）—— `conversation.View` 表示当前读取范围内的轮次和条目。执行时主要加载未结束的轮次，历史记录单独分页读取。见[持久化](/zh/engine/persistence)。
+- **写入检查**（check）—— `conversation.Check` 判断当前状态能否接受这次变更。检查失败时整个事务回滚。见[持久化](/zh/engine/persistence)。
 - **feed** —— 事务提交后发布变化的通道，同一次提交的事件共用一个序号；网关、调度器和记忆提炼都只从它得知变化。代码：`store.Feed`、`store.Event`、`feed` 表。见 [持久化](/zh/engine/persistence)
 - **一轮**（轮次，turn）—— 交给 agent 的一件事，来自用户消息、定时任务或父 agent，可能多次调用模型和工具。代码：`conversation.Turn`、`TurnQueued`、`TurnEnded`、`turns` 表。见 [执行模型](/zh/engine/execution)
 - **当前轮次**（active turn）—— 会话里第一个没结束的轮次，同一会话只运行它，其余排在后面。代码：`View.Active`、`View.Queued`。见 [执行模型](/zh/engine/execution)
-- **轮次状态**（turn status）—— 协议里是 `queued`、`inProgress`、`completed`、`failed`、`interrupted`；日志里一轮只记是否结束、怎样结束，在等什么看它的条目。代码：`gateway.TurnStatus`、`conversation.End`。见 [执行模型](/zh/engine/execution)
+- **轮次状态**（turn status）—— 协议里是 `queued`、`inProgress`、`completed`、`failed`、`interrupted`；轮次表里一轮只记是否结束、怎样结束，在等什么看它的条目。代码：`gateway.TurnStatus`、`conversation.End`。见 [执行模型](/zh/engine/execution)
 - **等待**（wait）—— 当前轮次在等审批、等回答，或回答后等子 agent 或后台调用的报告；等待中不占槽位。代码：`conversation.Wait`、`View.Waiting`。见 [执行模型](/zh/engine/execution)
 - **可运行**（runnable）—— 会话有当前轮次、且它不在等任何东西；store 记下它变成可运行的时刻，调度器按先后取。代码：`View.Runnable`、`threads.runnable_since`、`Reader.Runnable`。见 [执行模型](/zh/engine/execution)
-- **槽位**（slot）—— 池里的一个运行名额。会话池的槽位：会话占着它才运行当前轮次；工具池的槽位：一个后台调用占着它才执行。总数和每用户上限由宿主设定。代码：`schedule.New`、`host.Config.Slots`、`host.Config.UserSlots`、`host.Config.TaskSlots`、`host.Config.UserTaskSlots`。见 [执行模型](/zh/engine/execution)
+- **槽位**（slot）—— 池里的一个运行名额。会话池的槽位：会话占着它才运行当前轮次；工具池的槽位：前台或后台调用占着它才执行。总数和每用户上限由宿主设定。代码：`schedule.New`、`host.Config.Slots`、`host.Config.UserSlots`、`host.Config.TaskSlots`、`host.Config.UserTaskSlots`。见 [执行模型](/zh/engine/execution)
 - **会话池**（session pool）—— 所有会话的当前轮次在这里按槽位排队运行，子 agent 和定时任务都是池里的普通会话；默认 32 个槽位。代码：`schedule.Threads`、`host.Config.Slots`。见 [执行模型](/zh/engine/execution)
-- **工具池**（tool pool）—— 转入后台的工具调用（后台调用）在这里按槽位排队执行，和会话池分开调度；默认 32 个槽位、每个用户最多 4 个、每个最长 1 小时。调用开始后轮次继续，结果作为报告送回发起它的轮次。代码：`schedule.Tasks`、`host.Config.TaskSlots`、`host.Config.UserTaskSlots`、`host.Config.TaskLimit`、`tasks` 表。见 [执行模型](/zh/engine/execution)
+- **工具池**（tool pool）—— 前台和后台调用共享槽位，默认总数和每用户上限均为 100。见[执行模型](/zh/engine/execution)。
 - **调度器**（scheduler）—— 订阅 feed，有会话变得可运行就在槽位以内把它交给 runner，轮次结束或会话删除时取消对应的运行。代码：`schedule.Scheduler`。见 [执行模型](/zh/engine/execution)
-- **runner** —— 会话占着槽位时的执行体：每一步重读日志、决定下一步、执行、把结果追加回日志，直到轮次要等或结束。代码：`run.Runner`。见 [执行模型](/zh/engine/execution)
+- **runner** —— `run.Runner` 根据会话视图决定下一步，执行后提交结果。需要等待时让出执行槽位。见[执行模型](/zh/engine/execution)。
 - **下一步**（next action）—— 从视图和角色算出下一步：调模型、执行工具、跳过工具、结束或等待。代码：`agent.Next`、`agent.Action`。见 [执行模型](/zh/engine/execution)
 - **角色**（role）—— 一轮由哪种 agent 跑：完整主 agent、精简主 agent、hub 主 agent，以及 general、explore、verify 三种子 agent；各有规则、权限层、工具和上限。代码：`agent.Role`、`agent.Name`、`TurnQueued.Role`。见 [执行模型](/zh/engine/execution)
 - **插话**（steer）—— 向当前轮次追加一条用户消息，不另起一轮；在等的审批和提问随之作废。代码：`app.Steer`、`turn/steer`。见 [执行模型](/zh/engine/execution)
@@ -52,7 +52,7 @@
 - **工具**（tool）—— 模型能调用的一次动作，由名称、描述和参数结构定义。代码：`tool.Spec`、`kit.Spec`。见 [工具系统](/zh/engine/tools)
 - **工具提供方**（provider）—— 提供一组工具并执行调用的对象。代码：`kit.Provider`。见 [工具系统](/zh/engine/tools)
 - **工具注册表**（registry）—— 合并全部提供方后的工具目录，顺序固定。代码：`kit.Registry`。见 [工具系统](/zh/engine/tools)
-- **冻结**（prepared execution）—— 审批前算好、随调用记进日志的执行内容，执行时逐项比对；命令和文件改动都走它。代码：`kit.Spec.Prepare`、`tool.Plan`、`ToolCall.Prepared`、`workspace.Prepared`。见 [工具系统](/zh/engine/tools)
+- **冻结**（prepared execution）—— 审批前算好、随调用记进条目的执行内容，执行时逐项比对；命令和文件改动都走它。代码：`kit.Spec.Prepare`、`tool.Plan`、`ToolCall.Prepared`、`workspace.Prepared`。见 [工具系统](/zh/engine/tools)
 - **技能**（skill）—— 一个含 `SKILL.md` 的文件夹，按角色安装，agent 按需激活。代码：`skill.Skill`、`skill.Load`。见 [技能与 MCP](/zh/engine/skills-mcp)
 - **MCP** —— 让外部服务器以工具形式接入的协议，工具名带服务器前缀。代码：`tool/mcp`、`policy.ProviderSeparator`。见 [技能与 MCP](/zh/engine/skills-mcp)
 
@@ -105,11 +105,11 @@
 - **域**（domain）—— 渲染进程里镜像一块服务器状态、声明如何跟随连接的单元。代码：`Domain`、`renderer/src/domains`。见 [渲染进程](/zh/desktop/renderer)
 - **时间线**（timeline）—— 一个会话的条目按轮次归并后的界面模型。代码：`@ollupi/core` 的 `Timeline`。见 [渲染进程](/zh/desktop/renderer)
 - **连接状态**（connection state）—— Desktop 对当前 Ollupi 服务连接和本地进程启动过程的状态描述。见 [主进程](/zh/desktop/main-process)
-- **设备工具**（device tool）—— Desktop 连接时替用户声明、由这台设备执行的工具；调用在会话日志里等待结果。内置浏览器通过这一机制提供给 agent。
+- **设备工具**（device tool）—— Desktop 连接时替用户声明、由这台设备执行的工具；调用的等待状态保存在条目中。内置浏览器通过这一机制提供给 agent。
 - **内置浏览器**（built-in browser）—— 应用自带的 Chromium 标签页，用户和 agent 共用；agent 侧以这台 Mac 的设备工具运行。见 [内置浏览器](/zh/desktop/browser)
 
 ## 相关页面
 
-- [核心概念](/zh/intro/concepts)：四层数据结构、日志和状态表。
+- [核心概念](/zh/intro/concepts)：四层数据结构、会话状态与存储。
 - [执行模型](/zh/engine/execution)：槽位、轮次怎样一步步运行、恢复。
 - [功能索引](/zh/reference/features)
