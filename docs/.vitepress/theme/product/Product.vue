@@ -25,7 +25,13 @@ const questions = [
     'app/install', '查看安装步骤', 'Installation steps',
   ],
   [
-    '模型的 API 密钥填在哪里？', 'Where do I enter my API key?',
+    '本地运行 Qwen4 要买 Token 吗？', 'Do I pay per token if I run Qwen4 locally?',
+    '不用。Qwen4 在你自己的设备上运行，Ollupi 显示的 Token 数量是用量记录。模型需要单独部署，会占用内存、磁盘和算力。已有本地服务时，直接在 Ollupi 中填写服务地址、选择模型即可。',
+    'No. Your own hardware runs Qwen4. Ollupi counts tokens to show usage. You install the model separately and supply the memory, storage and compute. Already running Qwen4? Enter the local service address and select the model.',
+    'app/models#qwen4', '接入本地 Qwen4', 'Connect local Qwen4',
+  ],
+  [
+    '云端模型的 API 密钥填在哪里？', 'Where do I enter my cloud API key?',
     '打开「模型 → 添加提供方」，选择签发密钥的服务，填入密钥，勾选模型并保存。连接已有服务器时，可以直接选择管理员配置好的模型。',
     'Open Models → Add provider. Choose the service that issued the key, enter it there, select a model and save. On an existing server you can choose a model configured by the operator.',
     'app/models', '查看模型设置', 'Model settings',
@@ -44,8 +50,8 @@ const questions = [
   ],
   [
     '使用 Ollupi 需要付费吗？', 'How much does Ollupi cost?',
-    'Ollupi 是 MIT 许可的开源软件，可以免费下载。你自己选择和配置模型，模型服务商可能会按用量收费。使用自建服务器时，你也需要承担相应的运行成本。',
-    'Ollupi is free to download and open source under the MIT license. You bring your own model. Your provider may charge for usage, and you cover any infrastructure you choose to run.',
+    'Ollupi 是 MIT 许可的开源软件，可以免费下载。使用本地 Qwen4 无需购买 Token。选择云端模型时，服务商可能按用量收费。自建服务器的运行成本由你承担。',
+    'Ollupi is free to download and open source under the MIT license. Local Qwen4 has no per-token fee. Cloud providers may charge for usage, and you cover any infrastructure you run.',
     'app/models', '了解模型接入', 'Connecting a model',
   ],
   [
@@ -108,6 +114,10 @@ const questions = [
         <h1>{{ t('不在电脑前，', 'Hand it over. ') }}<em>{{ t('也在掌控中。', 'Walk away.') }}</em></h1>
         <p>{{ t('在 Mac 上把任务交给你的 AI 助手。', 'Give your AI assistant a task on Mac.') }}<br>
           {{ t('也可自建服务器，在 iPhone 上跟进和审批。', 'Add your own server to follow up and approve work on iPhone.') }}</p>
+        <a class="local-model" :href="doc('app/models#qwen4')">
+          {{ t('接入本地 Qwen4，无需购买 Token', 'Use local Qwen4 with no per-token fees') }}
+          <ArrowRight :size="17" aria-hidden="true" />
+        </a>
         <div id="downloads" class="actions">
           <a :href="download" class="pill dark-button">
             <svg width="19" height="21" viewBox="0 0 22 24" fill="currentColor" aria-hidden="true">

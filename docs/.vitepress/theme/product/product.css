@@ -57,7 +57,9 @@
 .product.cn h1 { font-size: clamp(42px,5.25vw,102px); font-weight: 700; letter-spacing: -.045em; text-indent: .7em; }
 .product.cn h1 em { font-weight: 700; font-style: italic; }
 .product .hero p { margin: 20px auto 0; font-size: clamp(17px,1.3vw,21px); line-height: 1.65; color: #44354e; text-wrap: balance; }
-.product .actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 14px; max-width: 420px; margin: 30px auto 0; scroll-margin-top: 40vh; }
+.product .local-model { display: inline-flex; align-items: center; gap: 6px; margin-top: 10px; font-size: clamp(14px,1.15vw,18px); font-weight: 700; color: #49335e; }
+.product .local-model:hover { text-decoration: underline; text-underline-offset: 4px; }
+.product .actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 14px; max-width: 420px; margin: 22px auto 0; scroll-margin-top: 40vh; }
 .product .actions .pill { padding-inline: 10px; }
 .product .requirements { font-size: 13px; color: #584559; }
 .product .requirements:hover { text-decoration: underline; }

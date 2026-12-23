@@ -18,7 +18,7 @@ For local work, you need an Apple silicon Mac running macOS 12 or later and a mo
 
 Open the DMG, drag Ollupi into Applications and launch it. If macOS blocks the app, see [installation and updates](/app/install).
 
-- **Start on this Mac.** Ollupi starts the local services for you. In [Models](/app/models), add your provider and API key, select a model and save it to start a conversation.
+- **Start on this Mac.** Ollupi starts its local services for you. [Connect local Qwen4](/app/models#qwen4) with no per-token fees or [use a cloud model](/app/models#cloud) with your API key.
 - **Connect to server.** [Enter your server address and token](/app/connection#remote). Choose an existing model and workspace to continue a conversation from that server.
 
 ## Work with your files
