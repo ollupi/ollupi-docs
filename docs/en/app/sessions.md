@@ -12,6 +12,8 @@ A red exclamation mark means the latest turn failed. Open the conversation to se
 
 Choose **Add workspace** and enter a GitHub SSH or HTTPS URL.
 
+The sidebar and archived workspace list show the repository owner’s GitHub handle, such as `@my-org`, beside the project name. A folder shows **Local** until you link it to a GitHub repository.
+
 - One repository is one logical workspace, shared by its conversations and settings.
 - A new conversation can use any available environment. Ollupi prepares a separate checkout of that repository in each environment when it is first needed.
 - Files, Git changes and the terminal refer to the checkout in the conversation's selected environment. Uncommitted changes in two environments are independent.
