@@ -44,8 +44,10 @@ const fill = computed(() => {
   <section id="concurrency" class="wrap burst" aria-labelledby="burst-title">
     <div class="story">
       <h2 id="burst-title">{{ t('1 万个对话，', '10,000 chats.') }}<br>{{ t('忙而不乱。', 'Under control.') }}</h2>
-      <p>{{ t('Ollupi 分别控制会话、模型和工具的并发。模型忙时，新请求先排队。等待回复的对话会让出执行名额，其他任务可以接着跑。', 'Ollupi limits conversations, model calls and tools separately. When the model is busy, new requests queue up. Chats waiting for a response free up execution slots for other work.') }}</p>
-      <p>{{ t('我们在一台 Mac 上给 1 万个对话各发了一条消息，等全部提交后才让模拟模型开始回复。期间遇到 3 次限流，最终 1 万轮全部完成。', 'On a single Mac, we sent one message to each of 10,000 chats before letting a mock model respond. The provider rate-limited three requests. All 10,000 turns finished.') }}</p>
+      <p>
+        <strong>{{ t('LLM 调用和工具调用都异步执行。', 'LLM and tool calls run asynchronously.') }}</strong>{{ t('一个对话在等模型回复或工具结果时，会让出执行名额，其他对话可以继续。Ollupi 分别控制模型和工具的并发，超出名额的请求先排队。', ' While one chat waits for a model response or a tool result, other chats can use its execution slot. Model and tool calls have separate limits. Extra requests queue until a slot opens.') }}
+      </p>
+      <p>{{ t('我们在一台 Mac 上给 1 万个对话各发了一条消息，等全部提交后才让模拟模型开始回复。95.6 秒后，1 万轮全部完成。', 'On one Mac, we sent a message to each of 10,000 chats before letting a mock model respond. All 10,000 turns finished in 95.6 seconds after release.') }}</p>
       <div class="links">
         <a :href="doc('architecture/#concurrency')">{{ t('了解并发控制', 'How scheduling works') }} <ArrowRight /></a>
         <a :href="doc('benchmarks/#burst-10k')">{{ t('查看压测报告', 'Benchmark report') }} <ArrowRight /></a>
@@ -75,7 +77,7 @@ const fill = computed(() => {
         <span>{{ current[0].toFixed(1) }} / 95.6 s</span>
       </div>
     </div>
-    <small>{{ t('单机压测，模型并发设为 32，服务端瞬时峰值 33。95.6 秒从全部提交后开始计算。实际等待时间随模型、硬件和负载变化。', 'Single-machine test with a model limit of 32 and a momentary server peak of 33. The 95.6 seconds start after submission. Wait times vary with model, hardware and load.') }}</small>
+    <small>{{ t('本次压测将模型并发设为 32，未调用工具。实际等待时间取决于模型、工具耗时和服务器负载。', 'This test used a model concurrency limit of 32 and no tools. Actual wait times depend on model speed, tool duration and server load.') }}</small>
   </section>
 </template>
 
@@ -93,6 +95,7 @@ const fill = computed(() => {
 }
 .burst .story h2 { font-size: clamp(36px, 3.55vw, 50px); line-height: 1.2; }
 .story p { margin-top: 18px; }
+.story strong { color: var(--ink); }
 .links, .line, .controls button { display: flex; align-items: center; }
 .links { gap: 8px 20px; flex-wrap: wrap; margin-top: 24px; }
 .replay {

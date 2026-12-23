@@ -12,10 +12,10 @@ The experiments below cover connection capacity, scheduling, persistence and rec
 | Time from release to last completion | 95.6 seconds, averaging 104.6 turns/s |
 | Conversation slots / model connection limit / provider limit | 32 / 32 / 32 |
 | Requests received by the mock provider | 10,004 with a momentary peak of 33 in flight |
-| HTTP 429 responses / failed turns | 3 / 0 |
+| Failed turns | 0 |
 | Sampled peak resident memory | 85 MiB for the benchmark process, excluding model weights |
 
-The `-hold` flag delayed all model responses until submission finished. All 10,000 turns were outstanding together, while model requests went out as capacity became available. The mock provider records its peak before applying its limit and returns 429 for excess requests. Actual wait times depend on model latency, tools and arrival rate. This run provides no throughput guarantee for other deployments.
+The `-hold` flag delayed all model responses until submission finished. All 10,000 turns were outstanding together, while model requests went out as capacity became available. The mock provider records its peak before applying its limit. Actual wait times depend on model latency, tools and arrival rate. This run provides no throughput guarantee for other deployments.
 
 The [homepage replay](/#concurrency) uses [samples](/examples/burst-10k.csv) taken roughly every 250 ms. The clock resets at release. Playback starts at the first sample after the reset and ends with the [run summary](/examples/burst-10k.txt). The summary captures a momentary peak between samples.
 

@@ -17,13 +17,15 @@ A Mac requests a file change. An iPhone approves it later. The clients can disco
 
 ## How 10,000 conversations share one server {#concurrency}
 
-Ollupi stores conversation history and pending work in the database. A conversation waiting for your reply or approval uses no execution slot. When messages arrive together, three separate limits apply.
+**LLM and tool calls run asynchronously.** While one chat waits for a tool to read a file, another can send a model request. The step that needs the file waits for its contents. Other conversations can keep moving.
+
+Ollupi stores conversation history and pending work in the database and applies three separate concurrency limits.
 
 - **Conversations.** The scheduler takes ready work as slots open. A conversation releases its slot while waiting for a model or foreground tool and resumes when the result arrives.
 - **Model calls.** Requests share a limit per model connection. With a limit of 32, the next request waits until one of the 32 in flight returns.
 - **Tools.** Foreground tools and background tasks share a separate pool so long commands can run without occupying conversation slots.
 
-These limits control bursts. If arrivals keep outpacing completions, queues and wait times still grow. [Plan capacity](/integrate/capacity) around provider quotas, storage and hardware, and see the [10,000-conversation benchmark](/benchmarks/#burst-10k).
+If arrivals keep outpacing completions, queues and wait times still grow. [Plan capacity](/integrate/capacity) around provider quotas, storage and hardware. Separate tests cover [10,000 conversations queuing for a model](/benchmarks/#burst-10k) and [how long new chats wait while slow tools run](/benchmarks/#stress-cases).
 
 ## When does the Mac need to stay online?
 
