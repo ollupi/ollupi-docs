@@ -4,8 +4,6 @@ Ollupi combines an approval policy with explicit permission rules. The most spec
 
 ## Approval policies
 
-Click the shield below your message to open the approval policy menu. Existing permission rules still apply.
-
 | Agent action | Always ask first | Ask on what matters (default) | Just do it |
 |---|---|---|---|
 | Read files and search | Run | Run | Run |
@@ -23,13 +21,9 @@ When a provider supports escalation, an agent may request full access with a rea
 
 ## Approval cards
 
-The approval card shows where the action would run, what it targets and the exact request. For a long file edit, click **Show all changes**. Click an existing file path to open **Compare**. For a single line replacement in Markdown or plain text, the preview highlights the edit in context when it can verify both versions against the request. Click **View original diff** to inspect the exact change. Other edits show the requested diff directly. Choose **File** to read the current contents.
+An approval card freezes and shows the proposed command, file change or tool arguments. **Yes, just this once** permits that call once, **Yes, for this whole conversation** permits the same operation for the conversation when offered, and **Not now** refuses it.
 
-- **Allow once** permits that call. **Decline** sends the decision to the agent so it can adjust.
-- Expand **More permission options** to review any broader choices. **Yes, for this whole conversation** applies to matching calls in that conversation. Check the proposed rule before choosing an **Always** option.
-- Full access requires a separate confirmation and has no temporary conversation-wide allowance. Review the command and environment, then choose **Allow full access** and **Confirm full access**. Pressing Enter cannot grant full access. Saving a rule requires **Always grant full access** and permits future matching commands to run with full access.
-
-Use **Needs attention** in the sidebar to find requests for approval or a reply. Choose which events trigger alerts under **Settings → Notifications**. Desktop sends these notifications while it is in the background.
+A full-access command has no temporary “for this task” decision. Its one-time action must be clicked—Enter never confirms full access. If Ollupi can suggest a safe matching rule, **Details** may also offer an “always, with full access” action and show exactly which rule will be saved.
 
 ## Exception rules
 

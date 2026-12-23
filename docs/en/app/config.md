@@ -15,6 +15,4 @@ When connected to a remote Ollupi, its databases and Sandbox providers are autho
 
 ## Desktop appearance {#appearance}
 
-Open **Settings → Appearance** to preview Focus (default), Stone and moss, Blueprint or Mono. Choose System, Light or Dark separately. This Mac remembers both settings.
-
-If you previously used Dusk, you’ll see Focus after upgrading. New tasks and existing conversations now use a plain background.
+Open **Settings → Appearance** to preview and choose Dusk (default), Stone and moss, Blueprint, or Mono. Mono highlights the current conversation in gray and keeps the colors for waiting and failed turns. Choose System, Light, or Dark separately. This Mac remembers both settings.

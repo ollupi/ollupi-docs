@@ -1,10 +1,8 @@
-# Browser, files, environment and terminal
+# Browser, files and terminal
 
-A project conversation has a **Files** button at the top right. Open **…** (More conversation tools) next to it to choose **Browser**, **Environment** or **Terminal**. After a conversation starts, the menu also offers **Tasks**, **Context**, **Export as Markdown** and **Export all as JSON**. Super Agent has a dedicated **Todos** button.
+Each conversation keeps its own open panel and panel state. The header offers the Browser at any time, Files and Terminal for either a project checkout or an environment's scratch workspace, and Tasks and Context after the conversation starts. The hub also has Todos.
 
-Choose the open panel again or click its close button to hide it. Returning to a conversation leaves Files, Environment and Terminal closed. Reopen Files to return to the last selected file. Drag the divider to resize a panel or double-click it to reset the width. The tree and preview remember separate widths.
-
-Open conversation permission rules from the approval policy menu below your message. For token totals over the last 7 or 30 days, open [Usage in the sidebar](/app/desktop#desktop-tools).
+In a narrow window, open **More** (…) in the conversation header for **Tasks**, **Context**, **Export as Markdown** and **Export all as JSON**. When space allows, the header shows Tasks, Context and the export menu directly.
 
 A repository workspace is resolved together with its environment. Conversations in the same workspace and environment share the same tree, Git changes and terminal; the same repository in another environment has a different checkout.
 
@@ -18,9 +16,7 @@ Browser actions follow the conversation's approval policy. A website's requests 
 
 ## Files
 
-Files opens a read-only tree on the right. Selecting a file places its contents on the left and the same conversation on the right. The sidebar folds away. Click **Show sidebar** at the top left to bring the project list back during review. Returning to the directory or closing the preview restores the conversation layout.
-
-When you open a file from the tree, **Compare** shows its uncommitted Git changes in this checkout. When you follow a link from an approval card, **Compare** shows only that request’s proposed changes. Choose **File** to read the file itself.
+The Files panel is read-only and reads the selected environment's checkout through Ollupi.
 
 - Folders expand in a tree and files open in place.
 - Text is syntax-highlighted. Markdown renders by default and can show source; relative file links and images stay in the same checkout.
@@ -28,11 +24,7 @@ When you open a file from the tree, **Compare** shows its uncommitted Git change
 - Complete images, PDFs and Markdown images are fetched through the authenticated HTTP `workspaceFile` route with the workspace and environment.
 - Paths can be copied. A remote workspace is not assumed to exist in Finder on the Desktop Mac.
 
-## Environment
-
-Open **… → Environment** to review actual Git changes in the current checkout. Diffs stay on the right. You can stage or unstage files, discard changes after confirmation and commit staged files. An untracked file moves to the provider’s trash when supported. The details identify the environment, resolved folder and branch or detached commit.
-
-This panel is about Git state in the selected checkout; environments themselves are managed under **Settings → Environments**.
+To review edits, ask Ollupi to explain what changed in each file. Open the file links in its reply to read the results.
 
 ## Terminal
 
@@ -41,5 +33,7 @@ The terminal is your shell in the current checkout or scratch folder. Ollupi sta
 One terminal is shared by a workspace and environment. It keeps running on the server when the panel or window closes, and reattaching replays its output. Restart ends that shell and starts a new one. Archiving the workspace, removing its environment, or stopping the server that owns it ends it.
 
 ## Tasks, context and todos
+
+Open **Usage** in the sidebar to see tokens by day, workspace, API and model. Choose today, the last 7 or 30 days, this month, or a custom range including both dates.
 
 **Tasks** shows the agent's latest plan and completion count. **Context** shows current prompt usage and compaction history. **Todos** belongs to the hub and tracks work assigned to project conversations.

@@ -20,7 +20,7 @@ Thursday status
 Lee: Acceptance pending. Mobile test results are missing. Next update at 10 am Friday.
 ```
 
-Click **+** beside **Workspaces**, choose **Local folder** and select the folder containing both files. Hover over the project marked **Local** in the sidebar and click the **+** beside it. Check the project, This Computer and the model. Open the shield menu and select **Always ask first**, which permits file reads. The default **Ask on what matters** also allows project edits and limited commands without asking.
+Choose **Add workspace → Local folder** and select the folder containing both files. Find the project marked **Local** in the sidebar and click **+ beside the project**. Check the project, This Computer and the model. Select **Always ask first**, which permits file reads. The default **Ask on what matters** also allows project edits and limited commands without asking.
 
 ## 2. Ask for a decision
 

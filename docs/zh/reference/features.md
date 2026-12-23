@@ -5,7 +5,6 @@
 - [如何让 Radar 阅读 X 并把线索交给已有项目？](/zh/app/automation#radar)
 
 - [在哪里下载？模型密钥填在哪？](/zh/app/install)
-- [在哪里添加模型、查 token 用量和找回设置？](/zh/app/desktop#desktop-tools)
 - [没有现成项目，我能拿什么练习？](/zh/app/review)
 - [能不能只读，写文件前先问我？](/zh/app/permissions)
 - [文件会不会离开这台 Mac？](/zh/intro/overview)
@@ -13,9 +12,7 @@
 ## 工作进行中
 
 - [本地文件夹、仓库和默认工作区怎么选？怎么找回会话？](/zh/app/sessions)
-- [哪些会话在等我审批或回复？](/zh/app/sessions#怎么看会话状态)
-- [如何给当前会话切换模型和审批策略？](/zh/app/sessions#conversation-controls)
-- [怎么让几个项目分头做？去哪里看进度？](/zh/app/delegate)
+- [怎么让几个项目分头做？去哪里看谁在等我？](/zh/app/delegate)
 - [怎么让 Super Agent 只给一个会话换模型？](/zh/app/delegate#conversation-model)
 - [如何查看改过的文件、打开网页或使用终端？](/zh/app/panels)
 - [能用自己的技能和 MCP 工具吗？](/zh/app/capabilities)

@@ -4,19 +4,21 @@ A workspace groups conversations, instructions, permissions, memories and schedu
 
 ## Reading conversation status
 
-The count next to **Needs attention** at the top of the sidebar shows how many conversations need approval or a reply. Click it to open the only waiting conversation or choose from a list showing the project and reason. A collapsed workspace also shows its own count.
+The sidebar and Super Agent’s todo panel use the same indicators. Open a conversation marked **Waiting** to approve an action or answer a question. A pulsing dot means work is in progress. With Reduce Motion on, a ring around the dot replaces the pulse. A small solid dot marks an unread reply.
 
-An accent-colored dot marks a pending request, a dashed ring marks work in progress and a dot in the text color marks an unread reply. A red exclamation mark means the latest turn failed. Open the conversation to see why. Stopping a turn yourself leaves no error marker. Hover over a conversation for its full title and last update time.
+Answer or approve directly in the open conversation. If you scroll past a question, click the reminder above the message box to return to it. Other conversations show **Waiting** in the sidebar. Collapsing a workspace shows the total waiting there.
+
+A red exclamation mark means the latest turn failed. Open the conversation to see why. Stopping a turn yourself leaves no error marker. When none of these indicators apply, the sidebar shows the last update time.
 
 ## Repository workspaces
 
-Click **+** (Add workspace) next to **Workspaces** in the sidebar and enter a GitHub SSH or HTTPS URL. Hover over a project to reveal its own **+** for a new conversation and a **More** menu.
+Choose **Add workspace** and enter a GitHub SSH or HTTPS URL.
 
 The sidebar and archived workspace list show the repository owner’s GitHub handle, such as `@my-org`, beside the project name. A folder shows **Local** until you link it to a GitHub repository.
 
 - One repository is one logical workspace, shared by its conversations and settings.
 - A new conversation can use any available environment. Ollupi prepares a separate checkout of that repository in each environment when it is first needed.
-- Files, Git changes and the terminal refer to the checkout in the conversation's selected environment. Uncommitted changes in two environments are independent.
+- Files and the terminal refer to the checkout in the conversation's selected environment. Uncommitted changes in two environments are independent.
 - Workspace settings hold its name, instructions and permissions. An unlinked folder project shows its original folder and a **Link GitHub repository** action.
 - Archiving hides a project and its conversations until it is restored.
 
@@ -26,7 +28,7 @@ With the Desktop-managed local server running, choose **Add workspace → Local 
 
 ## Scratch workspaces
 
-**Default workspace** in the new-conversation picker means “no project selected,” not “no filesystem.” Every environment has a built-in scratch workspace with its own folder, conversations, memories and scheduled tasks. Its Files, Environment and Terminal panels work like those of a project. Choosing another environment chooses another scratch workspace.
+**Default workspace** in the new-conversation picker means “no project selected,” not “no filesystem.” Every environment has a built-in scratch workspace with its own folder, conversations, memories and scheduled tasks. Its Files and Terminal panels work like those of a project. Choosing another environment chooses another scratch workspace.
 
 ## Environments
 
@@ -42,21 +44,17 @@ An environment is an execution location supplied by an Ollupi Sandbox provider. 
 
 The sidebar groups conversations by repository workspace or environment scratch workspace.
 
-- Click **New task** (⌘N), then **Default workspace** below the message box to select a project or choose **Add workspace…**. You can also click + beside a project. Choose the environment, model and policy, then send the first message to create the conversation. To resume work across projects, click [Super Agent](/app/delegate) in the sidebar.
+- Click **New conversation** (⌘N) and describe what you need. Or click **Choose a file** to attach a file and get an editable draft. Review it before sending.
+- To work in a particular folder, click + beside its workspace or use **Default workspace** below the message box to select or add a workspace. If you have multiple environments, you can choose one. For work across workspaces, open [Super Agent](/app/delegate).
+- Look for the GitHub owner or **Local** beside the workspace name. Click a suggestion on the empty page to fill the message box. You can edit the text before sending it.
+- Each workspace keeps its own draft and attachments. Switching workspaces restores the destination's approval policy. A fresh draft keeps your current model selection. An existing draft keeps its own choice. Reattach files after a window reload.
+- Operators can choose **Add provider** at the top right of **Models** or add a model under an existing provider. After checking usage or settings, click the back arrow or press Esc to return to the conversation with your pending model choice.
 - Rename it from the sidebar or title bar.
 - An archived conversation accepts no new messages and its scheduled tasks are skipped until it is restored.
 - Deleting it also deletes its attachments, reporting-subagent conversations and scheduled tasks, but not files in its checkout.
-- Open **…** (More conversation tools) at the top right to export a conversation as Markdown or full JSON.
-
-## Switch models and approval policies {#conversation-controls}
-
-Click the model name below your message to choose a model for the next turn. **Manage models** at the bottom of the menu opens the catalog. To change this profile’s default for new conversations, open **Models** in the sidebar.
-
-Click the policy beside the shield to choose an [approval policy](/app/permissions). Changes apply to subsequent tool calls. Any approval card already on screen still needs a separate answer. Press Esc to close either menu and keep your draft.
+- A started conversation can be exported as Markdown or full JSON.
 
 While the agent is working, Enter interrupts it with the new message, ⌥Enter queues a message for the next turn, and the square button stops the current turn.
-
-Hover over a completed reply or focus a control in that turn to see the model, duration and reported token usage. Open **Usage** at the bottom of the sidebar to compare several days.
 
 ## Attachments and workspace files
 
