@@ -1,8 +1,15 @@
-# 数据位置与备份
+# 备份 Ollupi 或更换 Mac
 
 Desktop 可以使用自己启动的本机 Ollupi，也可以连接远端 Ollupi。先分清数据属于哪一边：会话、模型与 Sandbox 配置属于当前 Ollupi 部署；服务器列表、这台 Mac 的浏览器和界面偏好属于 Desktop 设备。
 
-## Ollupi 数据
+## 换机前先做什么
+
+1. 在 **设置 → 服务器** 确认当前连接。如果只用远端，向管理员确认[服务器备份](/zh/operate/backup)，在新 Mac 上重新连接即可读取远端会话。
+2. 使用本机服务时，按 **⌘Q** 完全退出 Ollupi。一起保存下表中的数据库、附件和项目文件。仅关闭窗口，进程还在写入。
+3. 在新 Mac 上退出应用，把备份放回对应的数据目录。保留原来那份备份，启动后先检查最近一条消息、一个附件和一份未提交的文件。
+4. 检查定时任务的下一次发送时间。确认新机器能接手前，避免两台机器同时启动同一份本机数据。
+
+## 本机服务的数据
 
 本机模式默认使用 `~/.ollupi`，可在启动 Desktop 前用 `OLLUPI_HOME` 改到别处：
 
@@ -33,62 +40,9 @@ Desktop 可以使用自己启动的本机 Ollupi，也可以连接远端 Ollupi�
 
 远端网关 token 与 Cloudflare Access Client Secret 在 `settings.sqlite` 中也是明文。它们不会写入远端 `deployment.sqlite`；反过来，远端的模型 key 和 Sandbox token 也不会复制到 Desktop 数据库。
 
-## 首次启动
-
-点 **在这台 Mac 上开始** 后，Desktop 先启动 `ollupi-sandbox-macos`，再启动 `ollupi serve`。全新 `store.sqlite` 会有第一个 `admin` 身份，但全新 `deployment.sqlite` 没有模型；先到 **模型** 添加提供方。
-
-本机两个默认端口是：
-
-- Mac Sandbox：`127.0.0.1:59191`；
-- Ollupi gateway：`127.0.0.1:59188`。
-
-端口、runner token 和基目录可以在 **设置 → 环境 → 添加环境 → Sandbox 服务配置** 修改。本机 Mac 设置下次启动本机 Ollupi 生效；Cloudflare 设置保存后会重启 Desktop 管理的 Ollupi。
-
-## Sandbox 服务与环境
-
-Ollupi 自己不在服务器进程里执行工作区命令。每个环境属于一个外部 provider：
-
-| Provider | 当前用途 |
-| --- | --- |
-| Mac Sandbox | GitHub checkout、文件、命令、Git、可选终端；Desktop 本机模式自动启动 |
-| Cloudflare | 由 bridge 提供容器环境，根目录必须是 `/workspace` 或其子目录 |
-
-Desktop 管理的 runner 默认以 `~/.ollupi/users` 为基目录，开启托管工作区和终端，并拒绝读取 `~/.ollupi/data`。更改共享基目录不会搬动已有 checkout；新环境和新 checkout 使用新位置。
-
-独立部署的 Mac runner 是否允许终端与 host access 由 runner 配置决定。远端 Desktop 不能直接替服务器写 Cloudflare endpoint；要在服务器部署侧准备 `deployment.sqlite` 或用启动变量配置。
-
-## 工作区与 checkout
-
-本机服务可以添加本地文件夹，在原目录操作。选择 GitHub 仓库时填写仓库 URL。工作区记录仓库身份，不永久绑定一个本机文件夹。会话选择环境后，Ollupi 在打开项目文件、终端或运行 agent 时准备该环境里的 checkout；同一个工作区可在多个环境有不同路径。
-
-私有仓库的 SSH key 或 GitHub 凭据要配置在 runner 所用的 macOS 账户里，不存在 Desktop Renderer 中。
-
-## 模型和身份
-
-模型提供方、API key、模型能力与限制存在 `deployment.sqlite`，由运营者连接经 `catalog/read` / `catalog/set` 管理。所有身份看到同一模型目录，每个身份在 `store.sqlite` 里选择自己的新会话默认模型和记忆模型。
-
-连接 token 是 `<secret>.<profile>`：
-
-| token | 权限 |
-| --- | --- |
-| `<OLLUPI_GATEWAY_TOKEN>.<profile>` | 该身份的普通连接 |
-| `<OLLUPI_OPERATOR_TOKEN>.<profile>` | 该身份，同时具有模型目录与身份管理权限 |
-
-新部署的身份是 `admin`。后缀必须是已有身份。持有同一密钥的人可以更换已有身份后缀，切换身份不能用来隔离互不信任的人。
-
-## 连接远端
-
-在 **设置 → 服务器** 添加：
-
-- `wss://` 地址，或 SSH 端口转发后的回环 `ws://127.0.0.1:<端口>`；
-- `<secret>.<profile>` 网关 token；
-- 如果前面有 Cloudflare Access，再填 Service Token 的 Client ID / Secret。
-
-切换服务器会重载窗口并重连，Desktop 管理的本机 Ollupi 与 runner 会停止。内置浏览器仍在当前 Mac 上，通过 device tools 给所选服务器使用；工作区文件和终端则在远端部署的 Sandbox 中。
-
 ## 升级与迁移
 
-Desktop 0.8.67 随附的 Ollupi v0.35.49 会将本地数据库升级至版本 48。旧程序不能直接打开升级后的数据库。升级前请先停止服务，备份上述目录。
+Ollupi v0.35.49 会将本地数据库升级至版本 48。旧程序不能直接打开升级后的数据库。升级前请先停止服务，备份上述目录。
 
 beta.40 起，部署配置的权威文件是 `data/deployment.sqlite`：
 

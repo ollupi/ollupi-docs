@@ -34,7 +34,7 @@ const questions = [
     'Mac 能连接，为什么 iPhone 连不上？', 'Why does the connection work on Mac but not on iPhone?',
     '手机上的 localhost 指向手机自己。请填写手机能访问的 wss:// 网关地址，再核对两端的用户身份。连接成功后，打开同一工作区查看最近的对话。',
     'On iPhone, localhost points to the phone itself. Use a wss:// gateway address the phone can reach. Check that both devices use the same profile and workspace.',
-    'iphone/', '检查手机连接', 'Check iPhone setup',
+    'iphone/connect', '检查手机连接', 'Check iPhone setup',
   ],
   [
     '怎样让 Ollupi 改文件前先问我？', 'Can I review file changes before they happen?',
@@ -52,7 +52,7 @@ const questions = [
     '关掉窗口后，任务还会继续吗？', 'Can I close the window while it works?',
     '可以。本机模式下，关掉窗口后请让 Mac 保持唤醒。完全退出应用会停止本机服务。需要合盖后继续运行时，可以连接常开的独立服务器。用到内置浏览器的步骤仍需要桌面端在线。',
     'Yes. In local mode, keep your Mac awake and Ollupi running. Quitting the app stops its local service. For work that needs to continue with your laptop closed, connect to an always-on server. Steps that use the built-in browser still need Desktop online.',
-    'operate/server', '了解独立部署', 'Run a server',
+    'intro/overview', '查看合盖后的运行条件', 'Check always-on requirements',
   ],
   [
     '我的文件和对话存在哪里？', 'Where do my files and conversations live?',
@@ -77,7 +77,7 @@ const questions = [
         <a href="#features">{{ t('产品功能', 'Features') }}</a>
         <a href="#faq">{{ t('常见问题', 'FAQ') }}</a>
         <a :href="doc('app/')">{{ t('文档', 'Docs') }}</a>
-        <a :href="doc('runtime')">{{ t('开发者', 'Developers') }} <ArrowUpRight :size="14" /></a>
+        <a :href="doc('architecture/')">{{ t('开发者', 'Developers') }} <ArrowUpRight :size="14" /></a>
       </nav>
       <div class="tools">
         <a class="locale" :href="withBase(t('/', '/zh/'))" :lang="t('en', 'zh-CN')" :aria-label="t('English', '简体中文')">
@@ -134,9 +134,9 @@ const questions = [
             <li><strong>iPhone</strong>{{ t('核对要写入的文件，批准或拒绝，查看结果。', 'Review the file, approve or decline, then check the result.') }}</li>
           </ol>
           <div class="connect-links">
-            <a :href="doc('app/clients')">{{ t('配置多端访问', 'Set up both devices') }} <ArrowRight /></a>
+            <a :href="doc('app/clients')">{{ t('跨设备继续对话', 'Continue on iPhone') }} <ArrowRight /></a>
             <a :href="doc('integrate/')">{{ t('云端部署', 'Cloud deployment') }} <ArrowRight /></a>
-            <a :href="doc('iphone/')">{{ t('连接 iPhone', 'Connect iPhone') }} <ArrowRight /></a>
+            <a :href="doc('iphone/connect')">{{ t('连接 iPhone', 'Connect iPhone') }} <ArrowRight /></a>
           </div>
           <small>{{ t('合盖后，文件和执行环境需在常开的机器上。使用 Mac 内置浏览器时，桌面端仍需在线。iPhone 版目前需用 Xcode 签名安装。', 'Keep files and execution on the always-on machine. The built-in browser still needs Desktop online. Installing on iPhone currently requires signing with Xcode.') }}</small>
         </div>
@@ -185,7 +185,7 @@ const questions = [
           <h2>{{ t('用 Ollupi 构建', 'Build on the Ollupi runtime') }}<wbr>{{ t('你的 Agent 服务', '') }}</h2>
           <p>{{ t('把开源运行时嵌入 Go 服务，或独立部署。用本机实验看看多个用户怎样共享执行资源。', 'Embed the open-source Go runtime or run it as a service. Try a local experiment to see how users share execution slots.') }}</p>
         </div>
-        <a class="pill dark-button" :href="doc('engine/architecture')">{{ t('查看架构设计', 'Explore the architecture') }} <ArrowRight /></a>
+        <a class="pill dark-button" :href="doc('architecture/')">{{ t('查看架构设计', 'Explore the architecture') }} <ArrowRight /></a>
       </section>
     </main>
     <footer class="wrap">

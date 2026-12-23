@@ -6,7 +6,7 @@
 
 - **工具只经 `Box` 碰机器。** 命令、文件、附件、stdio MCP 服务器都走这个接口，本机与云沙箱是它的两种实现，见[池化的取舍](/zh/intro/why)。
 - **本机和云沙箱是同一种提供者。** 引擎只认 `Provider`：建沙箱、找回沙箱、删沙箱都由提供者做，引擎记下它留的状态。接一家云沙箱就是写一个提供者，不用改工具，宿主也不用自己记"哪个环境对应哪台机器"。
-- **用 Seatbelt。** 虚拟机隔离更强，但里面是 Linux，用不了 macOS 工具链；基础规则取自 OpenAI Codex，代理、拒绝日志和保护名参照 Anthropic 的 sandbox-runtime，见[Mac runner](/zh/integrate/deploy#独立-mac-runner)。
+- **用 Seatbelt。** 虚拟机隔离更强，但里面是 Linux，用不了 macOS 工具链；基础规则取自 OpenAI Codex，代理、拒绝日志和保护名参照 Anthropic 的 sandbox-runtime，见[Mac runner](/zh/operate/providers#独立-mac-runner)。
 - **挡住之后会被别的程序执行的文件。** 逃逸多是写钩子配置、git config 这类文件，不是攻破沙箱，所以保护名在可写目录的任意层级都不可写；`.git` 例外，否则 `git init`、`git clone` 在沙箱里必然失败。
 
 ## Box 接口
@@ -116,7 +116,7 @@ Cloudflare 从保存的 `cloudflare` 行加载；独立 `ollupi serve` 不再读
 `SANDBOX_API_URL`、`SANDBOX_API_KEY`。嵌入 Ollupi 的应用仍可从自己的配置
 源构造 `cloudflare.Provider`。同时提供 Mac 与 Cloudflare 时必须传
 `--default-sandbox mac` 或 `--default-sandbox cloudflare`；只有一个提供者
-时自动选择。容器部署见[多用户与分片部署](/zh/integrate/deploy)。
+时自动选择。容器部署见[云主机与 Docker](/zh/operate/docker)。
 
 ## 三种模式
 

@@ -1,4 +1,4 @@
-# Troubleshooting
+# Troubleshoot Ollupi on Mac
 
 ## The task looks stuck
 
@@ -9,7 +9,6 @@
 | File is missing | Check server, profile, workspace and environment. Uncommitted edits stay in their checkout |
 | Model input too large | Reduce new attachments and message size. Starting over only removes history |
 | Tool outcome unknown | Inspect files, commits or the external system before retrying |
-
 
 ## Startup and connections
 

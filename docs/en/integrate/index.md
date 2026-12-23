@@ -8,20 +8,18 @@ To keep work running with your laptop closed, **both the server and the executio
 |---|---|
 | A Linux cloud host or a NAS with Docker | [Run the gateway in Docker](/operate/docker) and connect an external execution environment. |
 | An always-on Mac mini | [Run the gateway and runner on one Mac](/operate/server) and use project folders on that machine. |
-| An existing server address and token | [Connect Mac and iPhone](/app/clients) directly to that server. |
+| An existing server address and token | [Connect Mac and iPhone](/iphone/connect) directly to that server. |
 
 For local use, [install the Mac app](/app/install). To decide where your files belong, compare [local and remote execution](/intro/overview).
 
-## Connect both devices
+## Bring the service online
 
-1. Start the gateway and runner. In **Settings → Servers** on Mac, add the server and configure a model. Check that it can list the project files in your workspace.
-2. Set up a `wss://` address your phone can reach. Your Mac’s loopback address and local SSH tunnel only work on that Mac.
-3. In the [iOS app](/iphone/), use the same profile and workspace. Find the conversation from your Mac, ask a follow-up on your phone and check for the reply on Mac.
+1. [Choose an execution provider](/operate/providers) based on where the files live. Set up a Mac runner or a Cloudflare sandbox. The gateway image alone cannot run file operations.
+2. Start the gateway using your chosen guide. Check local health before [setting up addresses and tokens](/operate/access).
+3. Verify model replies, file access and handoff to iPhone separately. Check [which dependencies need the laptop](/intro/overview) before closing it.
 
-Closing your laptop can still interrupt a task that relies on files or the built-in browser on that laptop.
+## Maintenance
 
-## Operate and scale
-
-- Check service health, backups and recovery in [Operations](/integrate/operations).
-- For a shared service, set [capacity limits](/integrate/capacity) before considering [multiple shards](/integrate/deploy).
-- To use your own models or tools in an existing Go service, see [Embed the engine](/integrate/embed) under Architecture.
+- **Upgrading?** [Back up and rehearse a restore](/operate/backup), including workspace directories.
+- **Service issues?** [Identify the failing component](/integrate/operations) by symptom.
+- **Users waiting longer?** Check [limits and capacity](/integrate/capacity). Consider [sharding](/integrate/deploy) for distributing load or failover.

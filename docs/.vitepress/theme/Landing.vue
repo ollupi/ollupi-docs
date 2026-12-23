@@ -52,7 +52,7 @@ const designs = computed(() => [
         <p class="thesis">{{ t('无需为每个 Agent 常驻一个容器。', 'Run many agents without a container per agent.') }}</p>
         <p>{{ t('Ollupi 用事件驱动的 Go 调度器，让用户会话、子 Agent 和定时任务共享执行池。槽位用完时，已提交的工作在 SQLite 中排队。会话等待审批或子任务汇报时让出槽位，收到结果后再参与调度。', 'Ollupi’s event-driven Go scheduler pools user conversations, subagents and scheduled work. When all slots are busy, submitted work queues in SQLite. Sessions waiting for approval or a child’s report release their slots and rejoin the queue when the answer arrives.') }}</p>
         <div class="actions">
-          <a :href="url('engine/architecture')">{{ t('查看引擎架构', 'Engine architecture') }} →</a>
+          <a :href="url('architecture/')">{{ t('查看系统架构', 'System architecture') }} →</a>
           <a :href="url('app/experiment')">{{ t('本机跑一次实验', 'Run the lab') }} ↗</a>
         </div>
         <small>{{ t('可嵌入 Go 服务，也可独立部署。实验无需模型密钥。', 'Embed in Go or deploy as a service. No API key for the lab.') }}</small>
@@ -121,7 +121,7 @@ const designs = computed(() => [
     </section>
     <section class="end">
       <div>
-        <h2>{{ t('云服务部署 Ollupi', 'Cloud deployment') }}</h2>
+        <h2>{{ t('在云端部署 Ollupi', 'Cloud deployment') }}</h2>
         <p>{{ t('在云主机、NAS 或常开的 Mac 上运行 Ollupi。连接桌面端和 iOS App，验证两台设备能否接着处理同一条会话。', 'Run Ollupi on a cloud host, NAS or always-on Mac. Connect the desktop and iOS apps to the same conversation.') }}</p>
         <a :href="url('integrate/')">{{ t('选择部署方案', 'Compare deployments') }} →</a>
       </div>

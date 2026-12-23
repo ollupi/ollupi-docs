@@ -16,3 +16,7 @@ Start a conversation and check the model near the composer. Send “Reply with O
 The connected server stores the key and shares the model catalog across profiles. Calls may incur charges. Keep keys out of chat.
 
 If a model is missing, check the server and profile, then [troubleshoot](/app/troubleshooting).
+
+## Check usage
+
+Each turn shows token usage with cached tokens reported separately. Open **Usage**, choose a date range and group requests by workspace, model or API. Press Esc to return to the conversation.

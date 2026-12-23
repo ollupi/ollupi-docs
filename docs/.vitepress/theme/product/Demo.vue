@@ -142,7 +142,7 @@ function reset() {
       </section>
     </div>
     <div class="connection" role="group" :aria-label="t('Mac 和 iPhone 分别连接同一台服务器', 'Mac and iPhone each connect to the same server')">
-      <a :href="doc('operate/server')"><Server /> {{ t('自建 Ollupi 服务器', 'Your Ollupi server') }}</a>
+      <a :href="doc('integrate/')"><Server /> {{ t('自建 Ollupi 服务器', 'Your Ollupi server') }}</a>
       <svg class="branches" viewBox="0 0 200 52" preserveAspectRatio="none" aria-hidden="true">
         <path d="M 0 50 L 100 2 L 200 50" fill="none" stroke="currentColor" stroke-width="1.5" vector-effect="non-scaling-stroke" />
       </svg>

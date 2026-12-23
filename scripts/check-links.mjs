@@ -33,8 +33,11 @@ function checkNavigation(route, html) {
   const entry = {
     'app/': 'app/', 'iphone/': 'iphone/', 'app/clients': 'iphone/',
     'integrate/': 'integrate/', 'operate/server': 'integrate/', 'operate/docker': 'integrate/',
-    'runtime': 'engine/architecture', 'integrate/embed': 'engine/architecture',
-    'desktop/architecture': 'engine/architecture', 'journal/': 'journal/',
+    'runtime': 'architecture/', 'integrate/embed': 'architecture/', 'architecture/': 'architecture/',
+    'desktop/architecture': 'architecture/', 'journal/': 'journal/', 'journal/library': 'journal/',
+    'app/connection': 'app/', 'app/config': 'app/', 'reference/features': 'app/',
+    'iphone/connect': 'iphone/', 'iphone/approvals': 'iphone/', 'engine/architecture': 'architecture/',
+    'operate/backup': 'integrate/', 'operate/access': 'integrate/', 'operate/providers': 'integrate/',
   }[path]
   if (entry && tab !== prefix + locale + entry) errors.add(route + ': incorrect section ' + tab)
   if (!article) return
@@ -84,7 +87,7 @@ for (const locale of ['', 'zh/']) {
       errors.add(locale + path + ': missing direct Mac download')
     }
   }
-  for (const path of ['app/clients', 'operate/server', 'iphone/', 'integrate/', 'engine/architecture', 'journal/']) {
+  for (const path of ['app/clients', 'iphone/connect', 'iphone/', 'integrate/', 'architecture/', 'journal/']) {
     if (!pages.get(locale)?.links.includes(prefix + locale + path)) errors.add(locale + ': missing home link to ' + path)
   }
   for (const retired of ['app/review', 'app/desktop']) {
@@ -92,6 +95,23 @@ for (const locale of ['', 'zh/']) {
     const html = await readFile(join(dist, locale, retired + '.html'), 'utf8')
     if (!html.includes(`http-equiv="refresh" content="0;url=${target}"`)) {
       errors.add(locale + retired + ': missing install redirect')
+    }
+  }
+  // These are the handoffs after installation. Each step should lead to the
+  // relevant task directly, even when the next page belongs to another section.
+  const handoffs = {
+    'app/install': ['app/connection#remote', 'app/models'],
+    'iphone/': ['iphone/connect'],
+    'iphone/connect': ['app/clients', 'operate/access'],
+    'app/clients': ['iphone/approvals', 'iphone/offline'],
+    'integrate/': ['operate/providers', 'operate/docker', 'operate/server', 'operate/access', 'operate/backup'],
+    'architecture/': ['engine/architecture', 'engine/execution', 'integrate/embed', 'desktop/architecture'],
+    'journal/': ['journal/library', 'journal/submission', 'journal/recovery', 'journal/takeover'],
+  }
+  for (const [from, destinations] of Object.entries(handoffs)) {
+    const links = pages.get(locale + from)?.links ?? []
+    for (const to of destinations) {
+      if (!links.includes(prefix + locale + to)) errors.add(locale + from + ': missing link to ' + to)
     }
   }
   const route = locale + 'app/'

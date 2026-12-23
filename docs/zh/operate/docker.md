@@ -6,8 +6,8 @@
 
 在主机上创建仅自己可读写的 `ollupi.env`，分别设置 `OLLUPI_GATEWAY_TOKEN` 和 `OLLUPI_OPERATOR_TOKEN`。使用两个不同的随机密钥，重启时复用。再选择一种执行环境。
 
-- **独立 Mac runner**。在同一个文件中按 [Mac runner 配置](/zh/integrate/deploy#独立-mac-runner)填写服务地址、令牌和工作区模式。使用容器能访问的 HTTPS 地址，私有 CA 也要加入容器的信任库。合盖后仍要运行时，请用另一台常开的 Mac。
-- **Cloudflare 沙箱**。按 [Cloudflare bridge 配置](/zh/integrate/deploy#cloudflare-bridge)准备部署库。首次启动前，确保容器内的 `/var/lib/ollupi/data/deployment.sqlite` 已包含该连接。可把下方的命名卷替换为已准备好的数据目录挂载。
+- **独立 Mac runner**。在同一个文件中按 [Mac runner 配置](/zh/operate/providers#独立-mac-runner)填写服务地址、令牌和工作区模式。使用容器能访问的 HTTPS 地址，私有 CA 也要加入容器的信任库。合盖后仍要运行时，请用另一台常开的 Mac。
+- **Cloudflare 沙箱**。按 [Cloudflare bridge 配置](/zh/operate/providers#cloudflare-bridge)准备部署库。首次启动前，确保容器内的 `/var/lib/ollupi/data/deployment.sqlite` 已包含该连接。可把下方的命名卷替换为已准备好的数据目录挂载。
 
 ## 启动容器
 
@@ -29,4 +29,4 @@ docker run -d --name ollupi --restart unless-stopped \
 
 1. 在主机上运行 `curl -i http://127.0.0.1:7777/healthz`。预期返回 200。启动失败时用 `docker logs ollupi` 检查执行环境和卷权限。
 2. 保持端口只绑定到回环地址。用支持 WebSocket 的 HTTPS 反向代理提供 `wss://` 地址，或先用 SSH 隧道从 Mac 验证。
-3. [连接 Mac 和 iPhone](/zh/app/clients)，在工作区验证能读取文件。健康检查只验证网关，文件读取还会用到执行环境。
+3. [配置网关地址和用户令牌](/zh/operate/access)，在工作区验证能读取文件。健康检查只验证网关，文件读取还会用到执行环境。

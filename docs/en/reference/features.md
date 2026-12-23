@@ -1,33 +1,19 @@
-# Find a task
+# Mac keyboard shortcuts
 
-## Getting started
+During a turn, **Enter** steers the current work. Press **⌥Enter** to send a separate request after the current turn finishes.
 
-- [How do I install Ollupi on Mac?](/app/install)
-- [Where do I enter my API key?](/app/models)
-- [Can it ask before editing files?](/app/permissions)
-- [Does data leave this Mac?](/intro/overview)
-- [How do I set model limits?](/app/models)
+| Shortcut | Action |
+|---|---|
+| ⌘N | Start a conversation |
+| ⌘K | Search conversations, memories and schedules |
+| Shift+Enter | Insert a new line |
+| Enter | Send a message or steer the current turn |
+| ⌥Enter | Queue a message for the next turn |
+| ⌘Q | Quit Desktop and stop its managed local services |
 
-## While working
+## Return to your work
 
-- [How can Radar route posts from X?](/app/radar)
-- [How do I review or restore a memory?](/app/memory)
-- [How do I add an MCP server?](/app/mcp)
-- [Can I share a browser with Ollupi?](/app/browser)
-- [Which workspace should I use?](/app/workspaces)
-- [Can several projects work together? Where do I check progress?](/app/delegate)
-- [How can Super Agent switch models for one conversation?](/app/delegate#conversation-model)
-- [How do I inspect edits or use the terminal?](/app/panels)
-- [Can I bring skills?](/app/capabilities)
-- [How do I schedule a review?](/app/automation)
-
-## Leaving or changing computers
-
-- [How do I connect my iPhone?](/iphone/)
-- [How do I review an approval on my phone?](/iphone/inbox)
-- [What keeps running when I close the lid?](/intro/overview)
-- [How do I connect an always-on server?](/operate/server)
-- [Where is data kept and how do I back it up?](/app/config)
-- [Can I switch themes?](/app/appearance)
-- [How do I enable scenery or restore the plain background?](/app/appearance#scenery)
-- [Why is a task stuck, a connection failing or a model missing?](/app/troubleshooting)
+- Use **⌘K** to find conversations, memories and schedules. To keep working on the same request, open the [original conversation](/app/sessions).
+- Press **Esc** in Models, Usage or Settings to return to the conversation. Reattach draft files after a window reload.
+- The square stop button ends the current turn. Check [Changes](/app/panels) for files already written.
+- Closing the window leaves local work running. For a [backup](/app/config), quit with **⌘Q**. A separate server stays online.

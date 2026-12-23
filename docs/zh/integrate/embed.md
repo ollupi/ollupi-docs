@@ -124,7 +124,7 @@ func run() error {
 几个要注意的点：
 
 - **`Home` 是目录，用绝对路径。** 用户/运行库在 `<Home>/data/store.sqlite`，模型 provider、limits 与 API key 在私有的 `<Home>/data/deployment.sqlite`，附件在 `<Home>/attachments`；独立 launcher 还把保存的 Cloudflare/Mac endpoint 放进部署库。store 用一条串行 writer 加四条只读连接；两组连接都 attach 部署库。部署库必须是普通文件且权限不宽于 `0600`。
-- **`Run` 和 `Serve` 用同一个 ctx 一起跑。** 收到 SIGTERM 时两者一起停：网关关掉连接，调度器取消正在跑的轮次并等它们的 goroutine 退出，被取消的轮次原样留在库里，下次启动接着跑。`Close` 放在它们都返回之后，见[运维](/zh/integrate/operations#关闭、备份与升级)。
+- **`Run` 和 `Serve` 用同一个 ctx 一起跑。** 收到 SIGTERM 时两者一起停：网关关掉连接，调度器取消正在跑的轮次并等它们的 goroutine 退出，被取消的轮次原样留在库里，下次启动接着跑。`Close` 放在它们都返回之后，见[运维](/zh/operate/backup#自定义宿主与多分片的停机顺序)。
 - **网关只认允许的 Host 和 Origin。** 默认只接受 `Host` 为 `localhost`、`127.0.0.1`、`::1` 的请求；经反向代理或用域名访问时，把对外域名写进 `AllowedHosts`，否则一律 403 `host not allowed`。浏览器客户端的来源写进 `AllowedOrigins`，写法是 `coder/websocket` 的 Origin 模式（`app.example.com`、`*.example.com`，或带协议的 `app://support`）。
 - **网关令牌关联身份。** 用 `<operator-token>.admin` 连接新部署的管理员身份。自定义认证使用 `gateway.Options.Authenticate`。
 - **`Serve` 自己建 `http.Server`**（`ReadHeaderTimeout` 5 秒、`IdleTimeout` 2 分钟），挂在 `GET /`。`gateway.Server` 也实现了 `http.Handler`，可以装进自己的服务器，但路径不能加前缀。`GET /healthz` 不要令牌，回 200。
@@ -154,7 +154,7 @@ func run() error {
 | `host: workspace: max_command_timeout_sec must be ...` | `Commands.MaxCommandTimeoutSec` 为负，或小于 `CommandTimeoutSec` |
 | `host: the permissions: ...` | `Permissions` 的审批策略不是 `untrusted`、`on-request`、`never` 之一，或某条规则写不对，如 `permissions.ask: permission rule "": expected Tool or Tool(specifier)` |
 | `storage: open ...` | `Home` 建不了目录、打不开，或是相对路径 |
-| `store: <路径>: the database is at schema version N, from a newer version of this program; this one knows up to M` | 用旧二进制打开了新版本升级过的库，见[运维](/zh/integrate/operations#关闭、备份与升级) |
+| `store: <路径>: the database is at schema version N, from a newer version of this program; this one knows up to M` | 用旧二进制打开了新版本升级过的库，见[运维](/zh/operate/backup#自定义宿主与多分片的停机顺序) |
 | `gateway: Authenticate is required: ...` | 直接使用 `gateway.Options` 时没有提供 `Authenticate`；`server.New` 会从 profile token 配好它 |
 | `gateway: wshub: ...` | `Gateway.Connections` 只填了一部分，有字段为 0 或不合法 |
 

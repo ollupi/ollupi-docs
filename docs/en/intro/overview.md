@@ -1,23 +1,18 @@
-# Where does Ollupi run?
+# What keeps running with the laptop closed?
 
-Desktop is a Mac application built on the Ollupi runtime. Suppose you ask it to find deadlines in meeting notes and check them every week. Whether that works while you are away depends on where the conversation, files and browser live.
+Check every dependency. A reachable gateway can still be waiting for a file or a browser on a sleeping laptop.
 
-## Choose a setup
-
-| Goal | Start here | Before leaving |
+| Dependency | Owner | Before closing the laptop |
 |---|---|---|
-| Work with files on your Mac | [Install Desktop](/app/install) and choose a local folder | Close the window, keep the Mac awake and leave the app running |
-| Schedule work while your laptop is closed | [Run a server](/operate/server) with an independent sandbox | Keep the files there and avoid steps that need your laptop’s browser |
+| Conversations, approvals, memory and schedules | Ollupi server | The service must run independently of Desktop |
+| Files, commands and Git checkouts | Workspace execution environment | Keep the runner and files online and verify recent changes |
+| Browser login and built-in browser | Connected desktop client | Keep the Mac providing the browser online |
+| Model requests | Configured model provider | Check reachability and credentials. Local use can still send file excerpts to the provider |
 
-## Follow a weekly report
+## Three outcomes for a weekly report
 
-1. **Desktop** sends your message and attachments to the selected server. The built-in browser runs on this Mac.
-2. **The server** stores conversations, schedules messages and calls your configured model. Even a local deployment can send text, file excerpts and tool results to a remote model provider.
-3. **The sandbox** reads the material in the conversation’s environment. Two environments can have different files for the same project. Edits to a local folder change the originals.
-4. **You** review the result in the target conversation. Approvals wait for you. Stopping a turn leaves completed writes and external requests in effect.
+- **The files are committed to a remote repository.** Check that the always-on runner has the correct checkout and can see the latest commit.
+- **The laptop has uncommitted edits.** The server’s checkout cannot see them. Transfer the relevant material to the target environment first.
+- **The report needs a signed-in browser on the laptop.** The server can send a scheduled message but cannot operate that browser while it is offline.
 
-[Choose a workspace](/app/workspaces) · [Limit actions](/app/permissions) · [Back up data](/app/config)
-
-## How can so many tasks stay open?
-
-A conversation waiting for an answer stays in the database and frees its execution slot. After a restart the server finds runnable work again. If an operation started without a recorded result, inspect its effects before retrying. See [pooling](/intro/why), [recovery](/engine/persistence) and [measurements](/benchmarks/).
+For local work, [start on this Mac](/app/connection). For independent execution, [choose a provider](/operate/providers).

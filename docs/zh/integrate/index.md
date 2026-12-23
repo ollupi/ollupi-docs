@@ -8,20 +8,18 @@
 |---|---|
 | Linux 云主机或支持 Docker 的 NAS | [用 Docker 部署网关](/zh/operate/docker)，接入独立的执行环境。 |
 | 一台常开的 Mac mini | [在同一台 Mac 上启动网关与执行服务](/zh/operate/server)，用这台机器上的项目目录工作。 |
-| 已有 Ollupi 服务地址和令牌 | 直接[连接 Mac 和 iPhone](/zh/app/clients)，无需再部署一套。 |
+| 已有 Ollupi 服务地址和令牌 | 直接[连接 Mac 和 iPhone](/zh/iphone/connect)，无需再部署一套。 |
 
 只在当前 Mac 上使用，直接[安装桌面端](/zh/app/install)即可。需要决定文件放在哪里，可以先看[本机与远端](/zh/intro/overview)。
 
-## 让两台设备连到同一台服务器
+## 部署顺序
 
-1. 启动网关和执行环境。先在 Mac 的 **设置 → 服务器** 中添加连接，配置模型，在目标工作区验证能列出项目文件。
-2. 给网关配置一条手机也能访问的 `wss://` 地址。Mac 上的 `localhost` 和本机 SSH 隧道都不能直接给手机使用。
-3. 在 [iOS App](/zh/iphone/) 上使用同一个身份，打开相同工作区。确认能看到刚才的对话，再从手机发一条追问，检查 Mac 能否收到结果。
+1. [选执行环境](/zh/operate/providers)。根据文件所在的位置配置 Mac runner 或 Cloudflare 沙箱。只有网关镜像还不能处理文件。
+2. 启动上面所选的网关。先在服务器本机检查健康状态，再[配置设备地址与用户令牌](/zh/operate/access)。
+3. 分别验证模型回复、文件访问、手机接手。最后按[合盖检查表](/zh/intro/overview)核对有没有步骤仍依赖笔记本。
 
-如果文件还保存在笔记本上，或任务需要调用笔记本的内置浏览器，合盖仍可能让任务中断。
+## 日常维护
 
-## 上线与扩容
-
-- [运维检查](/zh/integrate/operations)涵盖备份、恢复和服务健康检查。
-- 多个用户共用服务时，先设定[容量与限流](/zh/integrate/capacity)，再根据负载考虑[多分片部署](/zh/integrate/deploy)。
-- 已有自己的 Go 服务，想自定义工具或模型，可以在架构设计中查看[嵌入引擎](/zh/integrate/embed)。
+- **准备升级**。先[备份并试恢复](/zh/operate/backup)，包括执行环境中的工作目录。
+- **服务异常**。按[故障现象](/zh/integrate/operations)区分网关、模型和执行环境。
+- **用户增加后出现排队**。先检查[限流与容量](/zh/integrate/capacity)。需要跨进程分担负载或故障接管时再考虑[多分片部署](/zh/integrate/deploy)。

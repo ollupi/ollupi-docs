@@ -6,8 +6,8 @@ Use a Linux amd64 or arm64 host with Docker. The container runs the gateway and 
 
 Create an `ollupi.env` file readable and writable only by you. Set `OLLUPI_GATEWAY_TOKEN` and `OLLUPI_OPERATOR_TOKEN` to different random secrets and reuse them across restarts. Choose one execution environment.
 
-- **Independent Mac runner**. Add the [runner URL, token and mode](/integrate/deploy#independent-mac-runner) to the file. Use an HTTPS endpoint reachable from the container and add any private CA to its trust store. Use a separate always-on Mac if you plan to close your laptop.
-- **Cloudflare sandbox**. Follow the [Cloudflare bridge setup](/integrate/deploy#cloudflare-bridge). Before starting, make sure the container can read the saved connection at `/var/lib/ollupi/data/deployment.sqlite`. You can mount a prepared data directory instead of the named volume below.
+- **Independent Mac runner**. Add the [runner URL, token and mode](/operate/providers#independent-mac-runner) to the file. Use an HTTPS endpoint reachable from the container and add any private CA to its trust store. Use a separate always-on Mac if you plan to close your laptop.
+- **Cloudflare sandbox**. Follow the [Cloudflare bridge setup](/operate/providers#cloudflare-bridge). Before starting, make sure the container can read the saved connection at `/var/lib/ollupi/data/deployment.sqlite`. You can mount a prepared data directory instead of the named volume below.
 
 ## Start the container
 
@@ -29,4 +29,4 @@ For a bind mount, grant read/write access to UID/GID `10001:10001`. The deployme
 
 1. Run `curl -i http://127.0.0.1:7777/healthz` on the host and expect HTTP 200. If startup fails, check the provider and volume permissions with `docker logs ollupi`.
 2. Keep the published port on loopback. Provide a `wss://` address through an HTTPS reverse proxy with WebSocket support, or test from Mac with an SSH tunnel first.
-3. [Connect Mac and iPhone](/app/clients) and check that the workspace can list files. The health check only tests the gateway. Listing files also tests the execution environment.
+3. [Configure gateway access and tokens](/operate/access) and check that the workspace can list files. The health check only tests the gateway. Listing files also tests the execution environment.

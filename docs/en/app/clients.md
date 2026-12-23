@@ -1,22 +1,16 @@
-# Continue a Mac task on iPhone
+# Pick up a Mac conversation on iPhone
 
-Connect both devices to the same Ollupi server with the same profile. The server holds the conversation and pending requests. Installing Desktop alone does not share the local service or files with your phone.
+Open the original conversation to keep its instructions and history. **Both devices connect independently to one server.** Switching servers leaves local history where it was.
 
-## Choose where work runs
+## Check where you started on Mac
 
-Already have a server your phone can reach? Connect both devices to it. To keep working with the laptop closed, [deploy Ollupi and its execution environment](/operate/server) on another always-on machine with access to the project files.
+Open **Settings → Servers** and confirm the server and profile. Note the workspace, conversation title and most recent message. Before closing the laptop, check [where the files and execution environment live](/intro/overview).
 
-In local mode keep the Mac awake and Ollupi running. Tasks that use the built-in browser still need the corresponding Desktop client online.
+## Continue on your phone
 
-## Connect both devices
-
-1. **On Mac**, open **Settings → Servers** and add the address and user token. Switch to that server, pick a workspace and start a conversation. Existing local conversations do not automatically migrate.
-2. **On iPhone**, [install the app and connect](/iphone/). A physical device currently requires signing with Xcode. Use a reachable `wss://` gateway and the same profile as on Mac.
-3. **Check the connection.** In Conversations on your phone, select the same workspace and pull to refresh. Look for the latest message from your Mac.
-
-## Approve a file change from iPhone
-
-On Mac, choose [Always ask first](/app/permissions) in the project conversation and check any existing exceptions. When a request arrives, open Conversations on your phone. Pending requests appear first. Open the approval, check the operation and destination file, then allow or decline it.
+1. [Sign in to the same server](/iphone/connect), open **对话** and tap the title to select the workspace. Pull down to refresh.
+2. Find the original conversation and check the last message. For work assigned through Super Agent, read the summary and open the project conversation for specific file operations.
+3. Send follow-ups in that conversation. If the task is waiting for you, [review the request or answer the question](/iphone/approvals).
 
 <div class="phone-examples">
 
@@ -26,15 +20,10 @@ On Mac, choose [Always ask first](/app/permissions) in the project conversation 
 
 </div>
 
-*Sample conversations in the Chinese iPhone interface.*
+*Super Agent, the conversation list and a project conversation.*
 
-After approving, wait for the server to report the result. Return to the same conversation on Mac for the reply and tool details.
+## Back on Mac
 
-## When the devices disagree
+Open the same conversation and check the phone’s message and the server’s reply. For file writes, verify the [actual changes](/app/panels).
 
-| Symptom | What to check |
-|---|---|
-| Only Mac connects | On iPhone, `localhost` points to the phone. An SSH tunnel on Mac only serves that Mac. Check that the phone can reach the gateway. |
-| A conversation is missing | Check the server, profile and workspace. Was the conversation started on the local Mac service? |
-| Old messages appear without updates | Check the connection. Some history remains available offline. See [connection diagnostics](/iphone/offline). |
-| Work stops when the lid closes | Check whether the server, files, execution environment or browser still depend on the laptop. See [local and remote work](/intro/overview). |
+If a thread is missing, compare profile suffixes and check whether it started on “This Mac.” If only one device shows stale messages, [diagnose the connection](/iphone/offline).

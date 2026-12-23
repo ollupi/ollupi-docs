@@ -1,4 +1,13 @@
-# Data and backups
+# Back up Ollupi or move to a new Mac
+
+## Before switching Macs
+
+1. Check **Settings → Servers**. For a remote connection, confirm [server backups](/operate/backup) with the operator. Reconnect on the new Mac to read the same conversations.
+2. For local use, quit with **⌘Q** before copying the databases, attachments and project files. Closing the window leaves the service running.
+3. With Ollupi closed on the new Mac, restore the files to the corresponding directories. Keep the original backup. Reopen Ollupi and check a recent message, an attachment and an uncommitted file.
+4. Check the next scheduled send. Avoid running both copies of the same schedule at once.
+
+## Local and device data
 
 Local runtime data defaults to `~/.ollupi` (`OLLUPI_HOME` changes it):
 
@@ -9,10 +18,15 @@ Local runtime data defaults to `~/.ollupi` (`OLLUPI_HOME` changes it):
 
 Electron device data is separate under `~/Library/Application Support/Ollupi`, including `settings.sqlite` for the server list and credentials, browser permissions/history/bookmarks, the persistent browser partition, and update staging. These files do not move when `OLLUPI_HOME` changes.
 
-Model API keys and Sandbox tokens are plaintext in the private deployment database. Desktop's managed runner denies reads of the Ollupi `data` directory, but filesystem permissions and trusted operator access remain part of the security boundary. Back up both SQLite databases and attachments with Ollupi stopped. Save managed checkouts and local folders separately. A gateway secret holder can select existing profiles by changing the suffix. Share only with trusted operators or users.
+Model API keys and Sandbox tokens are plaintext in the private deployment database. Desktop's managed runner denies reads of the Ollupi `data` directory, but filesystem permissions and trusted operator access remain part of the security boundary. Back up both SQLite databases and attachments with Ollupi stopped. Save managed checkouts and local folders separately.
 
 When connected to a remote Ollupi, its databases and Sandbox providers are authoritative. Desktop still keeps only its connection credentials and local browser/device state.
 
 ## Before upgrading
 
-Desktop 0.8.67 bundles Ollupi v0.35.49, which upgrades local storage to schema 48. Stop the service and make a full backup before upgrading. Older binaries cannot open the newer database. To roll back, restore the pre-upgrade copy.
+Ollupi v0.35.49 upgrades local storage to schema 48. Stop the service and make a full backup before upgrading. Older binaries cannot open the newer database. To roll back, restore the pre-upgrade copy.
+
+
+## Start over locally
+
+Quit Desktop, rename the local home directory (normally `~/.ollupi`) to keep a backup, then reopen Ollupi and select **Start on this Mac**. The new local deployment has no previous conversations or models. The saved server list and browser sessions remain in the separate device directory. Quit the app before restoring the original folder.

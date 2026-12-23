@@ -1,6 +1,6 @@
 # Download Ollupi for iOS
 
-Continue conversations from Mac, check progress and approve actions on iPhone. Install on a physical device by signing the app with Xcode on a Mac. Your Ollupi server runs the tasks.
+Sign the app in Xcode on a Mac to install it on your iPhone. Already installed? [Connect your server](/iphone/connect).
 
 <a class="ios-source" href="https://github.com/ollupi/ollupi-ios/archive/refs/tags/v1.0.11.zip">Download iOS source · v1.0.11</a> [View on GitHub](https://github.com/ollupi/ollupi-ios)
 
@@ -21,16 +21,6 @@ xcrun simctl launch booted ai.ollupi.ios
 ```
 :::
 
-## Connect to the same server as your Mac
+## After launch
 
-1. Enter the server address and user token. Use the same gateway and profile as Desktop to see the same conversations.
-2. If the deployment uses Cloudflare Access, enter the service token’s **Client ID** and **Client Secret**.
-3. Tap **连接服务器** to connect. The app saves credentials in Keychain and clears the fields.
-
-::: tip Works on Mac but not on iPhone?
-On your phone, `localhost` means the phone itself. A server bound only to the Mac’s loopback address is unreachable from iPhone. Use a reachable `wss://` gateway. For an always-on setup, see [Run a server](/operate/server).
-:::
-
-## Check the connection
-
-Open **Super Agent** and find the last message from your Mac. If you have no messages yet, start a conversation on Mac and [continue on iPhone](/app/clients).
+The server address and user token fields confirm the app launched. [Set up your connection](/iphone/connect). If you only run Ollupi on a Mac, first check [whether the phone can reach it](/operate/access).

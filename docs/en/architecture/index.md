@@ -1,0 +1,33 @@
+<script setup>
+import RequestFlow from '../../.vitepress/theme/RequestFlow.vue'
+</script>
+
+# Ollupi architecture
+
+A Mac requests a file change. An iPhone approves it later. The clients can disconnect at different times because **the server stores the conversation and the pending action**. This example uses an independent server and runner. Select a stage to see which device needs to be online.
+
+<RequestFlow />
+
+## Follow a message through the system
+
+1. **The gateway identifies the profile.** Mac and iPhone open separate WebSocket connections. The profile determines which conversations they can read. Desktop can advertise device tools such as its built-in browser. [Engine layers](/engine/architecture) · [Desktop processes](/desktop/architecture)
+2. **Storage commits the message.** After SQLite commits, the event feed wakes the scheduler. A long-lived conversation uses an execution slot only when it can advance. [Persistence and recovery](/engine/persistence) · [Why pool execution](/intro/why)
+3. **The model proposes an action.** The engine assembles context and calls the model. For a file write, the permission policy allows the call, asks for approval or rejects it. [Context](/engine/context) · [Tool lifecycle](/engine/tools) · [Permission checks](/engine/permissions)
+4. **The execution environment reports the result.** The approved tool runs in the conversation’s selected environment. Both devices see the result. The file stays in that environment. See [workspaces](/engine/workspace) and [sandbox boundaries](/engine/sandbox).
+
+## When does the Mac need to stay online?
+
+| Conversation state | Missing input | How work resumes |
+|---|---|---|
+| `waitingOnApproval` | A decision on a specific call | Review it on a device using the same profile |
+| `waitingOnUserInput` | Information from the user | Answer in the original conversation |
+| `waitingOnClient` | A device capability description or result | Check the client providing the [browser or other device tool](/desktop/browser) |
+
+One project can have several execution environments. Start with [threads, turns and items](/intro/concepts), then inspect [execution state](/engine/execution) and [traces](/engine/traces). A crash between writing a file and recording the result can leave the outcome unknown. Check the file before trying again.
+
+## Explore an engineering question
+
+- **One user delays another.** Inspect [scheduler experiments](/runtime), [run the local lab](/app/experiment) and compare [benchmark conditions](/benchmarks/).
+- **Embed Ollupi.** Begin with a [minimal Go host](/integrate/embed), replace [models, tools or providers](/integrate/extend) and consult the [configuration reference](/integrate/config).
+- **Modify Desktop.** Follow the [local service lifecycle](/desktop/sidecar), then trace events through the [main process](/desktop/main-process) and [renderer](/desktop/renderer).
+- **Test the limits.** The [journal](/journal/) covers disconnects, failover and slow tools. Use the [glossary](/reference/glossary) to look up terms.

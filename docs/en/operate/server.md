@@ -1,4 +1,4 @@
-# Run an always-on server
+# Run a gateway on an always-on Mac
 
 Use this setup to keep tasks running after Desktop exits. For local use, [Desktop bundles both services](/app/install). First verify a single Mac, then add remote access or supervision.
 
@@ -6,7 +6,7 @@ Use this setup to keep tasks running after Desktop exits. For local use, [Deskto
 
 Start an independent runner using the [Mac runner configuration](https://github.com/0xfakeSpike/ollupi-desktop/blob/main/docs/remote-mac-mini.md). Enable `manageWorkspaces`, listen on loopback port 59191 and deny reads of this example’s `~/.ollupi-server/data`. Keep workspaces outside the data directory. Stop any Desktop-managed runner using the same port.
 
-Set `OLLUPI_SANDBOX_TOKEN` in the engine shell to the runner’s secret. Expect HTTP 200 below. Resolve runner errors before continuing. For Cloudflare see [provider configuration](/integrate/deploy).
+Set `OLLUPI_SANDBOX_TOKEN` in the engine shell to the runner’s secret. Expect HTTP 200 below. Resolve runner errors before continuing. For Cloudflare see [provider configuration](/operate/providers).
 
 ```bash
 curl -i -H "Authorization: Bearer $OLLUPI_SANDBOX_TOKEN" http://127.0.0.1:59191/health
@@ -28,19 +28,10 @@ ollupi serve --home "$HOME/.ollupi-server" --listen 127.0.0.1:7777 --allow-origi
 
 Look for the address and profile list. Leave the process running. In another terminal run `curl -i http://127.0.0.1:7777/healthz`. HTTP 200 checks only the gateway. With multiple providers, add `--default-sandbox mac`.
 
-## 3. Verify a turn from Desktop
+## 3. Verify the service and keep it running
 
-1. On a different client machine, run `ssh -N -L 7777:127.0.0.1:7777 user@server` with your login and host. Keep the tunnel open. For direct remote access configure TLS and use `wss://`.
-2. In **Settings → Servers**, add `ws://127.0.0.1:7777`. A new database creates the profile `admin`. Enter the actual operator secret followed by `.admin`. The gateway secret cannot manage models. A secret holder can change the profile suffix to another existing profile. Share only within a trusted group.
-3. Add a model and ask the default workspace to list filenames without editing. Inspect the tool result and verify the environment. Reconnect and check the conversation and message are still there.
-4. For unattended runs stop the manual processes, supervise both with [launchd](https://github.com/0xfakeSpike/ollupi/tree/main/examples/launchd) and keep the Mac awake. Match the service account, home, credentials and ports to the trial. Browser actions still need a connected Desktop.
+[Verify the gateway and clients](/operate/access). Check that a model replies, the runner lists workspace files and the conversation survives reconnection before enabling supervision.
 
-## Connect an iPhone
+Stop the manual processes first. Use [launchd](https://github.com/0xfakeSpike/ollupi/tree/main/examples/launchd) to supervise the runner and gateway independently. Keep the host awake. Use the same account, home directory, keys and ports as the manual run. After restarting, check `/healthz` and workspace access again.
 
-The loopback address and SSH tunnel above only serve the local machine. Your phone needs a reachable `wss://` gateway. Once it is available, [connect Mac and iPhone to the same server](/app/clients) and check recent messages and pending approvals with the same profile.
-
-## 4. Back up and restore
-
-Stop writes and copy `data/` and `attachments/` together. Back up runner files, startup settings and credentials separately. The deployment database contains plaintext secrets and needs mode 0600. Test recovery in an isolated directory. Verify profiles, history, attachments and checkout paths. Avoid running duplicate schedules.
-
-[Flags, NAS and TLS](https://github.com/0xfakeSpike/ollupi/blob/main/docs/serve.md) · [Troubleshooting](/app/troubleshooting) · [Operations](/integrate/operations)
+Browser operations still require the corresponding desktop client online. See [Backups and upgrades](/operate/backup) and [Monitoring](/integrate/operations).

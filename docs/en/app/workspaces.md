@@ -33,3 +33,11 @@ An environment is an execution location supplied by an Ollupi Sandbox provider. 
 - A folder project stays in its original environment until linked to a repository.
 
 [Start a conversation](/app/sessions) · [Inspect files and changes](/app/panels)
+
+## Change local execution settings
+
+In **Settings → Environments → Add environment → Sandbox service configuration**, change the port, token or base directory. Local changes take effect the next time you start the local service. Saving Cloudflare settings restarts the Desktop-managed service.
+
+The managed Mac runner uses `~/.ollupi/users` for checkouts and denies access to `~/.ollupi/data`. A new base directory only affects future environments and checkouts. Configure private repository credentials for the account running the runner.
+
+A remote server’s operator manages its [execution environments](/operate/providers).

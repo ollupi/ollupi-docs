@@ -1,16 +1,36 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { withBase } from 'vitepress'
-import { ArrowUpRight, ArrowRight, ArrowDown, Search, Laptop, Brain, FolderOpen, ChevronRight } from '@lucide/vue'
-import { sections } from '../navigation'
+import { ArrowUpRight, ArrowRight, ArrowDown, Search, Laptop, Settings2, Server, ChevronRight } from '@lucide/vue'
+import { mac } from '../navigation'
 import { download, useProduct } from './product/site'
 
 const { doc, t } = useProduct()
 const language = computed(() => t('zh', 'en') as 'zh' | 'en')
 const starts = computed(() => [
   { icon: Laptop, title: t('下载 Mac 版', 'Download for Mac'), detail: t('Apple 芯片 · macOS 12+', 'Apple silicon · macOS 12+'), link: download },
-  { icon: Brain, title: t('连接模型', 'Connect a model'), detail: t('添加提供方和 API 密钥', 'Providers and API keys'), link: 'app/models' },
-  { icon: FolderOpen, title: t('打开工作区', 'Open a workspace'), detail: t('选择文件夹或代码仓库', 'Choose a folder or repository'), link: 'app/workspaces' },
+  { icon: Settings2, title: t('在这台 Mac 上开始', 'Work locally'), detail: t('添加模型服务和密钥', 'Add a provider and API key'), link: 'app/models' },
+  { icon: Server, title: t('连接已有服务器', 'Use a server'), detail: t('用地址和用户令牌登录', 'Sign in with a server token'), link: 'app/connection#remote' },
+])
+const workflows = computed(() => [
+  { title: t('让它改一份文件，保存前先问我', 'Review a file change before saving'),
+    steps: [
+      ['app/workspaces', t('选择原文件所在的文件夹', 'Open the folder containing the original')],
+      ['app/permissions', t('选「什么都先问我」，核对例外规则', 'Require approval and check existing exceptions')],
+      ['app/panels', t('查看改动，核对保存结果', 'Inspect the changes after writing')],
+    ] },
+  { title: t('每周自动跟进项目进展', 'Get a weekly project update'),
+    steps: [
+      ['app/sessions', t('打开要持续跟进的项目会话', 'Open the project conversation')],
+      ['app/automation', t('设置每周发送的消息和时间', 'Schedule a weekly message')],
+      ['app/troubleshooting', t('到点没结果时，检查排队和审批', 'Check the queue and pending approvals')],
+    ] },
+  { title: t('离开电脑后在手机上接着做', 'Continue on iPhone'),
+    steps: [
+      ['intro/overview', t('确认合盖后哪些文件仍可用', 'Check which files stay available')],
+      ['app/connection#remote', t('在 Mac 上切换到常开的服务器', 'Select your always-on server on Mac')],
+      ['iphone/connect', t('在 iPhone 上用同一身份登录', 'Sign in on iPhone with the same profile')],
+    ] },
 ])
 // Reuse the theme's search dialog, index, translations and keyboard navigation.
 function openSearch() {
@@ -38,9 +58,21 @@ function openSearch() {
           <ArrowRight v-else :size="18" />
         </a>
       </div>
+      <section class="paths">
+        <h2>{{ t('你想做什么？', 'What would you like to do?') }}</h2>
+        <div class="topics">
+          <section v-for="flow in workflows" :key="flow.title">
+            <h3>{{ flow.title }}</h3>
+            <ol>
+              <li v-for="[path, label] in flow.steps" :key="path"><a :href="doc(path)">{{ label }}</a></li>
+            </ol>
+          </section>
+        </div>
+      </section>
+      <h2 class="directory">{{ t('桌面端手册', 'Mac reference') }}</h2>
       <div class="topics">
-        <section v-for="group in sections[0].groups" :key="group.en">
-          <h2>{{ group[language] }}</h2>
+        <section v-for="group in mac" :key="group.en">
+          <h3>{{ group[language] }}</h3>
           <a v-for="item in group.items" :key="item.link" :href="doc(item.link)">
             {{ item[language] }} <ChevronRight :size="15" />
           </a>
@@ -106,8 +138,14 @@ kbd { font: 15px/24px var(--vp-font-family-mono); width: 25px; border: 1px solid
 .starts strong { display: block; font-size: 18px; letter-spacing: -.025em; font-weight: 700; }
 .starts small { display: block; font-size: 13px; line-height: 1.45; color: var(--vp-c-text-2); margin-top: 5px; }
 .starts a > svg { margin-left: auto; flex: none; }
-.topics { margin: 66px 4px 52px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 44px 7%; }
-.topics h2 { font-size: 21px; font-weight: 700; letter-spacing: -.02em; line-height: 1.4; margin: 0 0 12px; }
+.paths { margin: 60px 0 0; }
+.paths h2,.directory { font-size: 26px; font-weight: 700; letter-spacing: -.03em; }
+.paths ol { list-style: decimal; padding-left: 1.3em; }
+.paths li::marker { color: var(--vp-c-brand-1); font-size: 14px; font-weight: 650; }
+.paths li a { padding: 6px 0; line-height: 1.65; border: 0; }
+.directory { padding-top: 38px; border-top: 1px solid var(--vp-c-divider); }
+.topics { margin: 26px 4px 50px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 44px 7%; }
+.topics h3 { font-size: 18px; font-weight: 700; letter-spacing: -.02em; line-height: 1.4; margin: 0 0 12px; }
 .topics a,footer,footer a { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
 .topics a { padding: 10px 0; font-size: 15px; color: var(--vp-c-text-2); border-bottom: 1px solid var(--vp-c-divider); }
 .topics a svg { opacity: .55; }
@@ -134,7 +172,8 @@ footer { padding: 20px 0 46px; color: var(--vp-c-text-2); font-size: 14px; }
   .starts a + a { border: 0; border-top: 1px solid var(--vp-c-divider); }
   .starts a > svg { display: block; }
   .starts small { margin-top: 2px; }
-  .topics { grid-template-columns: repeat(2,1fr); margin-top: 42px; }
+  .topics { grid-template-columns: repeat(2,1fr); margin-top: 24px; }
+  .paths .topics { grid-template-columns: 1fr; gap: 24px; }
 }
 @media(max-width: 550px) { .topics { grid-template-columns: 1fr; gap: 34px; } }
 </style>

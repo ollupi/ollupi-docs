@@ -9,55 +9,53 @@ type Section = Label & { groups: Group[]; home?: string; related?: string[] }
 // top tab, its first article, the local reading order and the mobile label.
 const architecture: Group[] = [
   {
-    en: 'Overview', zh: '设计概览',
+    en: 'System design', zh: '系统全貌',
     items: [
+      { en: 'From Mac to iPhone', zh: '一次任务如何跨设备完成', link: 'architecture/' },
+      { en: 'Core concepts', zh: '核心概念', link: 'intro/concepts' },
       { en: 'Engine architecture', zh: '引擎架构', link: 'engine/architecture' },
       { en: 'Why pool agents?', zh: '为什么要池化 Agent', link: 'intro/why' },
-      { en: 'Core concepts', zh: '核心概念', link: 'intro/concepts' },
-      { en: 'Local scheduling lab', zh: '本机调度实验', link: 'app/experiment' },
-      { en: 'Performance benchmarks', zh: '性能基准', link: 'benchmarks/' },
-      { en: 'Glossary', zh: '术语表', link: 'reference/glossary' },
     ],
   },
   {
-    en: 'Execution and recovery', zh: '调度与恢复',
+    en: 'Conversation lifecycle', zh: '一次对话的生命周期',
     items: [
       { en: 'Execution model', zh: '执行模型', link: 'engine/execution' },
-      { en: 'Persistence and recovery', zh: '持久化与崩溃恢复', link: 'engine/persistence' },
-      { en: 'Shards and leases', zh: '分片与租约', link: 'engine/sharding' },
+      { en: 'Context management', zh: '上下文管理', link: 'engine/context' },
+      { en: 'Model connections', zh: '模型接入', link: 'engine/models' },
+      { en: 'Tools', zh: '工具系统', link: 'engine/tools' },
       { en: 'Execution traces', zh: '执行轨迹', link: 'engine/traces' },
     ],
   },
   {
-    en: 'Models and context', zh: '模型与上下文',
+    en: 'State and recovery', zh: '数据、恢复与分片',
     items: [
-      { en: 'Model connections', zh: '模型接入', link: 'engine/models' },
-      { en: 'Context management', zh: '上下文管理', link: 'engine/context' },
+      { en: 'Persistence and recovery', zh: '持久化与崩溃恢复', link: 'engine/persistence' },
+      { en: 'Shards and leases', zh: '分片与租约', link: 'engine/sharding' },
       { en: 'Memory', zh: '记忆', link: 'engine/memory' },
       { en: 'Search', zh: '搜索', link: 'engine/search' },
     ],
   },
   {
-    en: 'Tools and tasks', zh: '工具与任务', collapsed: true,
-    items: [
-      { en: 'Tools', zh: '工具系统', link: 'engine/tools' },
-      { en: 'Skills and MCP', zh: '技能与 MCP', link: 'engine/skills-mcp' },
-      { en: 'Scheduled tasks', zh: '定时任务', link: 'engine/cron' },
-      { en: 'Hub', zh: '中枢', link: 'engine/hub' },
-    ],
-  },
-  {
-    en: 'Isolation and permissions', zh: '隔离与权限', collapsed: true,
+    en: 'Access and isolation', zh: '权限与隔离', collapsed: true,
     items: [
       { en: 'Security overview', zh: '安全总览', link: 'engine/security' },
-      { en: 'Workspaces', zh: '工作区', link: 'engine/workspace' },
       { en: 'Approvals and permissions', zh: '审批与权限', link: 'engine/permissions' },
+      { en: 'Workspaces', zh: '工作区', link: 'engine/workspace' },
       { en: 'Sandbox', zh: '沙箱', link: 'engine/sandbox' },
       { en: 'Redaction', zh: '脱敏', link: 'engine/redaction' },
     ],
   },
   {
-    en: 'Embed in Go', zh: '集成到 Go 服务', collapsed: true,
+    en: 'Orchestration', zh: '任务编排与扩展', collapsed: true,
+    items: [
+      { en: 'Hub', zh: '中枢', link: 'engine/hub' },
+      { en: 'Scheduled tasks', zh: '定时任务', link: 'engine/cron' },
+      { en: 'Skills and MCP', zh: '技能与 MCP', link: 'engine/skills-mcp' },
+    ],
+  },
+  {
+    en: 'Embed in Go', zh: '嵌入 Go 服务', collapsed: true,
     items: [
       { en: 'Embed the engine', zh: '嵌入引擎', link: 'integrate/embed' },
       { en: 'Extension points', zh: '扩展点', link: 'integrate/extend' },
@@ -65,7 +63,7 @@ const architecture: Group[] = [
     ],
   },
   {
-    en: 'Inside Desktop', zh: '桌面端架构与实现', collapsed: true,
+    en: 'Client internals', zh: '客户端实现', collapsed: true,
     items: [
       { en: 'Desktop architecture', zh: '桌面端架构', link: 'desktop/architecture' },
       { en: 'Local runtime', zh: '本机运行时', link: 'desktop/sidecar' },
@@ -76,89 +74,113 @@ const architecture: Group[] = [
       { en: 'Built-in browser', zh: '内置浏览器', link: 'desktop/browser' },
     ],
   },
+  {
+    en: 'Measurements and reference', zh: '实验与参考',
+    items: [
+      { en: 'Local scheduling lab', zh: '本机调度实验', link: 'app/experiment' },
+      { en: 'Performance benchmarks', zh: '性能基准', link: 'benchmarks/' },
+      { en: 'Glossary', zh: '术语表', link: 'reference/glossary' },
+    ],
+  },
 ]
 
-const mac: Group[] = [
+export const mac: Group[] = [
   {
-    en: 'Start on Mac', zh: '开始使用',
+    en: 'Set up your Mac', zh: '安装与连接',
     items: [
       { en: 'Install Ollupi', zh: '安装与更新', link: 'app/install' },
+      { en: 'Local or remote server', zh: '选择本机或连接服务器', link: 'app/connection' },
       { en: 'Connect a model', zh: '连接模型', link: 'app/models' },
-      { en: 'Folders and workspaces', zh: '文件夹与工作区', link: 'app/workspaces' },
     ],
   },
   {
-    en: 'Everyday work', zh: '日常工作',
+    en: 'Work on a project', zh: '在项目中工作',
     items: [
-      { en: 'Conversations and shortcuts', zh: '对话与快捷键', link: 'app/sessions' },
+      { en: 'Folders and workspaces', zh: '文件夹与工作区', link: 'app/workspaces' },
+      { en: 'Conversations and files', zh: '对话、附件与搜索', link: 'app/sessions' },
       { en: 'Review files and changes', zh: '查看文件与改动', link: 'app/panels' },
       { en: 'Browse together', zh: '使用内置浏览器', link: 'app/browser' },
     ],
   },
   {
-    en: 'Ongoing tasks', zh: '持续跟进',
+    en: 'Control what Ollupi can do', zh: '权限与偏好',
+    items: [
+      { en: 'Approvals and permissions', zh: '审批与权限', link: 'app/permissions' },
+      { en: 'Manage memory', zh: '管理记忆', link: 'app/memory' },
+      { en: 'Themes and scenery', zh: '主题与风景', link: 'app/appearance' },
+    ],
+  },
+  {
+    en: 'Follow up on work', zh: '跨项目与定时任务',
     items: [
       { en: 'Super Agent', zh: '跨项目协作 · Super Agent', link: 'app/delegate' },
-      { en: 'Schedule a follow-up', zh: '定时任务', link: 'app/automation' },
-      { en: 'Manage memory', zh: '管理记忆', link: 'app/memory' },
+      { en: 'Schedule a message', zh: '定时发送与暂停', link: 'app/automation' },
       { en: 'Monitor X with Radar', zh: '用 Radar 跟踪 X', link: 'app/radar' },
     ],
   },
   {
-    en: 'Preferences', zh: '偏好设置',
-    items: [
-      { en: 'Themes and scenery', zh: '主题与风景', link: 'app/appearance' },
-      { en: 'Approvals and permissions', zh: '审批与权限', link: 'app/permissions' },
-    ],
-  },
-  {
-    en: 'Tools and extensions', zh: '工具与扩展',
+    en: 'Add tools', zh: '技能与工具',
     items: [
       { en: 'Skills and built-in tools', zh: '技能与内置工具', link: 'app/capabilities' },
       { en: 'Connect MCP tools', zh: '接入 MCP 工具', link: 'app/mcp' },
     ],
   },
   {
-    en: 'Data and help', zh: '数据与帮助',
+    en: 'Maintain your Mac', zh: '数据与排错',
     items: [
-      { en: 'Data and backups', zh: '数据与备份', link: 'app/config' },
+      { en: 'Keyboard shortcuts', zh: '常用快捷键', link: 'reference/features' },
+      { en: 'Back up or move to a new Mac', zh: '备份与换机', link: 'app/config' },
       { en: 'Troubleshooting', zh: '常见故障', link: 'app/troubleshooting' },
-      { en: 'Find a task', zh: '按问题查找', link: 'reference/features' },
     ],
   },
 ]
 
 const iphone: Group[] = [
   {
-    en: 'Get connected', zh: '下载与连接',
+    en: 'Get started', zh: '安装与登录',
     items: [
       { en: 'Download and install', zh: '下载与安装', link: 'iphone/' },
-      { en: 'Mac and iPhone setup', zh: '配置多端访问', link: 'app/clients' },
+      { en: 'Connect to a server', zh: '填写服务器与令牌', link: 'iphone/connect' },
     ],
   },
   {
-    en: 'On your iPhone', zh: '在手机上跟进',
+    en: 'Work from iPhone', zh: '用手机接手任务',
     items: [
-      { en: 'Inbox and approvals', zh: '收件箱与审批', link: 'iphone/inbox' },
-      { en: 'Offline access and sign-out', zh: '离线阅读与退出', link: 'iphone/offline' },
+      { en: 'Continue work from Mac', zh: '接着 Mac 上的对话', link: 'app/clients' },
+      { en: 'Find conversations', zh: '工作区、对话与搜索', link: 'iphone/inbox' },
+      { en: 'Review actions and questions', zh: '处理审批和提问', link: 'iphone/approvals' },
+    ],
+  },
+  {
+    en: 'Manage a connection', zh: '网络与本地数据',
+    items: [
+      { en: 'Reconnect or sign out', zh: '断线排查与清除缓存', link: 'iphone/offline' },
     ],
   },
 ]
 
 const cloud: Group[] = [
   {
-    en: 'Run your own server', zh: '自建服务器',
+    en: 'Plan a deployment', zh: '部署前准备',
     items: [
-      { en: 'Deployment options', zh: '选择部署方案', link: 'integrate/' },
-      { en: 'Local or remote?', zh: '本机与远端', link: 'intro/overview' },
-      { en: 'Linux and Docker', zh: '云主机与 Docker', link: 'operate/docker' },
-      { en: 'Always-on Mac', zh: '常开 Mac 部署', link: 'operate/server' },
+      { en: 'Pick a deployment', zh: '选择部署方案', link: 'integrate/' },
+      { en: 'Files and execution', zh: '文件、会话与执行位置', link: 'intro/overview' },
+      { en: 'Set up a runner', zh: '配置执行环境', link: 'operate/providers' },
     ],
   },
   {
-    en: 'Operations and scaling', zh: '运维与扩容',
+    en: 'Run a server', zh: '启动与接入',
     items: [
-      { en: 'Operations', zh: '运维检查', link: 'integrate/operations' },
+      { en: 'Linux and Docker', zh: '云主机与 Docker', link: 'operate/docker' },
+      { en: 'Always-on Mac', zh: '常开 Mac 部署', link: 'operate/server' },
+      { en: 'Gateway access and tokens', zh: '网关地址、身份与令牌', link: 'operate/access' },
+    ],
+  },
+  {
+    en: 'Keep it running', zh: '维护与扩容',
+    items: [
+      { en: 'Backup and recovery', zh: '备份、升级与恢复', link: 'operate/backup' },
+      { en: 'Monitor and troubleshoot', zh: '监控与故障排查', link: 'integrate/operations' },
       { en: 'Capacity and limits', zh: '容量与限流', link: 'integrate/capacity' },
       { en: 'Deploy shards', zh: '多分片部署', link: 'integrate/deploy' },
     ],
@@ -167,38 +189,38 @@ const cloud: Group[] = [
 
 const journal: Group[] = [
   {
-    en: 'Project history', zh: '项目记录',
+    en: 'Engineering journal', zh: '开发记录',
     items: [
-      { en: 'Timeline', zh: '开发年表', link: 'journal/' },
-      { en: 'Implementation notes', zh: '实现笔记索引', link: 'journal/library' },
-      { en: 'Open questions', zh: '后续探索', link: 'roadmap' },
+      { en: 'Selected notes', zh: '按问题读手记', link: 'journal/' },
+      { en: 'Project timeline', zh: '开发年表', link: 'journal/library' },
     ],
   },
   {
-    en: 'Systems engineering', zh: '系统工程',
+    en: 'Conversations and collaboration', zh: '会话与协作',
     items: [
-      { en: 'Per-user limits', zh: '有配额，为什么还会排队？', link: 'journal/fairness' },
-      { en: 'Fencing stale writers', zh: '旧进程醒来后还能写吗？', link: 'journal/takeover' },
-      { en: 'Ordered delivery', zh: '慢订阅者与单写连接', link: 'journal/ordering' },
-      { en: 'A queue for slow tools', zh: '长命令不堵住新会话', link: 'journal/slots' },
-      { en: 'Recovering without repeating', zh: '未知结果如何恢复', link: 'journal/recovery' },
-    ],
-  },
-  {
-    en: 'Agent behavior', zh: '会话与协作',
-    items: [
-      { en: 'Which project owns this?', zh: '先读项目，再分派', link: 'journal/routing' },
       { en: 'A lost reply', zh: '断线后，消息发出去了吗？', link: 'journal/submission' },
+      { en: 'Which project owns this?', zh: '先读项目，再分派', link: 'journal/routing' },
       { en: 'Keeping fresh input intact', zh: '摘要不能吞掉新附件', link: 'journal/context' },
       { en: 'What to remember', zh: '记忆要经得起复核', link: 'journal/memory' },
     ],
   },
   {
-    en: 'Essays', zh: '产品随笔', collapsed: true,
+    en: 'Scheduling and recovery', zh: '调度与恢复',
+    items: [
+      { en: 'Per-user limits', zh: '有配额，为什么还会排队？', link: 'journal/fairness' },
+      { en: 'A queue for slow tools', zh: '长命令不堵住新会话', link: 'journal/slots' },
+      { en: 'Ordered delivery', zh: '慢订阅者与单写连接', link: 'journal/ordering' },
+      { en: 'Recovering without repeating', zh: '未知结果如何恢复', link: 'journal/recovery' },
+      { en: 'Fencing stale writers', zh: '旧进程醒来后还能写吗？', link: 'journal/takeover' },
+    ],
+  },
+  {
+    en: 'Essays and open questions', zh: '随笔与下一步',
     items: [
       { en: 'All essays', zh: '随笔目录', link: 'articles/' },
       { en: 'AI Knows You. Who Gets Paid?', zh: '你的用户画像会被谁赚走', link: 'articles/user-profile' },
       { en: 'Head in the Cloud, Hands at Home', zh: '水在青天云在瓶', link: 'articles/head-in-the-cloud' },
+      { en: 'Open questions', zh: '后续探索', link: 'roadmap' },
     ],
   },
 ]

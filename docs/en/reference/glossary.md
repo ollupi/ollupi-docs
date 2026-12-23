@@ -51,4 +51,4 @@ The [Chinese glossary](/zh/reference/glossary) includes additional code identifi
 - [Core concepts](/intro/concepts)
 - [Execution model](/engine/execution)
 - [Sandbox providers](/engine/sandbox)
-- [Feature index](/reference/features)
+- [Mac reference](/app/)

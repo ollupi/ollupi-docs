@@ -37,3 +37,11 @@
 - 本地文件夹项目绑定原环境，关联 GitHub 仓库后才可以在其他环境检出。
 
 [在工作区里开始对话](/zh/app/sessions) · [查看文件与改动](/zh/app/panels)
+
+## 修改本机执行环境
+
+在 **设置 → 环境 → 添加环境 → Sandbox 服务配置** 调整端口、令牌或基目录。本机设置在下次启动本机服务时生效。保存 Cloudflare 设置会重启桌面端管理的 Ollupi。
+
+桌面端管理的 Mac runner 默认把检出目录放在 `~/.ollupi/users` 下，拒绝读取 `~/.ollupi/data`。更改基目录只影响新建的环境和检出。私有仓库凭据要配置给运行 runner 的账户。
+
+远端执行环境由服务器管理员维护。要添加 Cloudflare 沙箱或独立 Mac runner，查看[服务器执行环境](/zh/operate/providers)。

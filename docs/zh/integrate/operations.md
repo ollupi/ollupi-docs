@@ -1,33 +1,13 @@
-# 运维
+# 监控服务并定位故障
 
-这一页讲引擎上线之后的日常运维：怎样关闭、备份和升级，怎样结合稀疏的结构化日志、返回错误、会话状态与 feed 观察运行，以及出了问题怎样排查。
+客户端连不上时先检查网关。能对话却不能操作文件时，直接检查执行环境。<span id="关闭、备份与升级"></span>升级和恢复步骤见[服务器备份](/zh/operate/backup)。
 
-## 关闭、备份与升级
-
-关闭顺序：先让 `Run` 和 `Serve` 停下，再放掉分片租约，最后关库。用 [最小宿主](/zh/integrate/embed#最小宿主程序)和[分片部署](/zh/integrate/deploy#最小的多进程部署)的写法，取消一个 ctx 就按这个顺序走完：
-
-| 顺序 | 动作 | 原因 |
-|---|---|---|
-| 1 | 取消 `h.Run` 和 `h.Gateway.Serve` 共用的 ctx | 网关关掉入口，以 1001 `server shutting down` 关掉现有连接，最多等 5 秒；调度器取消正在跑的轮次，等它们的 goroutine 退出；定时任务和记忆提炼停下 |
-| 2 | 等两者都返回 | 被取消的轮次原样留在库里，下次启动由调度器接着跑；在 ctx 结束后才停下的运行不会把轮次判成失败 |
-| 3 | `member.Run` 返回（分片部署时） | 它在返回前 `Release` 租约，备用进程最多等一次轮询（TTL/3）就能接管 |
-| 4 | `h.Close()` | 关掉每个用户的 MCP 服务器和所有打开的执行环境的 Box，最后关库。`Config.Tools` 里有资源的 provider 由宿主自己关 |
-
-顺序错了后果很具体：先关库，还在跑的运行写不进去，以错误结束；不等 `member.Run` 返回就退出进程，租约没放掉，备用要等它过期才接管。
-
-**备份。** 一个分片的用户数据在 `<Home>/data/store.sqlite` 和 `<Home>/attachments/`；部署的模型 provider、limits、明文 API key，以及独立 launcher 保存的 sandbox endpoint token 在 `<Home>/data/deployment.sqlite`。部署库必须保持普通文件且权限不宽于 `0600`。要恢复一致状态，应把两库和附件作为一组，在停止相关进程后复制；运行中分别做 `sqlite3 .backup` 不能保证跨两个 WAL 数据库是同一目录 revision。分片目录库是另一份文件，也要备份。
-
-**升级。** 升级到 v0.35.49 前先备份。关于会话表迁移和回退，请看[升级数据库](/zh/engine/persistence#migration)。 `store.sqlite` 打开时按 `PRAGMA user_version` 执行 `store/sqlite/migrations` 的编号步骤，只往前走，没有回滚；`deployment.sqlite` 用自己的 `deployment_migrations` 标记部署配置迁移。main 库版本高于程序知道的步数时打开直接失败：
-
-```
-store: /srv/ollupi/data/store.sqlite: the database is at schema version 3, from a newer version of this program; this one knows up to 2
-```
-
-升级前先备份库，回退二进制时也要恢复升级前的库。新版首次打开旧数据时会把模型目录从 `store.sqlite` 迁入 `deployment.sqlite`，并一次性导入旧的 `sandbox-settings.sqlite`。升级分片时先停掉它的全部进程，因为 `host.New` 在 `member.Run` 取得租约之前就打开并迁移库。
-
-::: info 演进
-v0.16.0 把引擎重建为以对话日志为中心，库换成 `data/store.sqlite`，不从旧库迁移。`c6a54b2`（v0.16.1）补上导入：一个 `Home` 第一次被新引擎打开、旁边有旧的 `data/ollupi.sqlite` 时，从它的只读快照里在一个事务中导入用户、设置、工作区、执行环境、MCP 服务器、定时任务、记忆和每个会话的日志，旧文件原样留着；旧引擎没结束的轮次以 interrupted 结束，不重跑。`d43d78b`（v0.17.2）去掉了这个导入：现在只有旧库的 `Home` 打开后是空的，要带过旧数据得先用 v0.16.1 到 v0.17.1 之间的版本打开一次（从代码推断）。
-:::
+| 现象 | 从哪里查 |
+|---|---|
+| 主机上的 `/healthz` 没有返回 200 | 检查网关进程、监听端口和[执行环境配置](/zh/operate/providers) |
+| 主机正常，手机连不上 | 检查 [WSS 入口、身份和 Access 凭据](/zh/operate/access) |
+| 能收到文字，无法读写文件 | 检查 runner 地址、令牌、工作区和挂载权限 |
+| 能接收消息，迟迟不开始执行 | 区分等待审批和排队，再检查[容量与限流](/zh/integrate/capacity) |
 
 ## 日志
 

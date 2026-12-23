@@ -125,7 +125,7 @@ Cloudflare is loaded from its saved `cloudflare` row. If both Mac and
 Cloudflare providers are available, `ollupi serve` requires
 `--default-sandbox mac` or `--default-sandbox cloudflare`. With exactly one
 provider it is selected automatically. Details for a standalone or container
-deployment are on [Multi-user deployment](/integrate/deploy).
+deployment are on [Docker setup](/operate/docker).
 
 ## macOS execution policy
 

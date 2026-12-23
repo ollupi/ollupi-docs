@@ -9,7 +9,7 @@
 | 怎样在 Mac 上安装和使用？ | [macOS 桌面端](docs/zh/app/index.md) | [macOS](docs/en/app/index.md) |
 | 怎样在手机上跟进任务？ | [iOS App](docs/zh/iphone/index.md) | [iOS App](docs/en/iphone/index.md) |
 | 怎样让服务持续运行？ | [云服务部署 Ollupi](docs/zh/integrate/index.md) | [Cloud deployment](docs/en/integrate/index.md) |
-| 引擎、宿主和客户端怎样配合？ | [Ollupi 架构设计](docs/zh/engine/architecture.md) | [Architecture](docs/en/engine/architecture.md) |
+| 引擎、宿主和客户端怎样配合？ | [Ollupi 架构设计](docs/zh/architecture/index.md) | [Architecture](docs/en/architecture/index.md) |
 | 有哪些工程取舍可以验证？ | [开发手记](docs/zh/journal/index.md) | [Journal](docs/en/journal/index.md) |
 
 ## Local development

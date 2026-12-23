@@ -112,4 +112,4 @@
 
 - [核心概念](/zh/intro/concepts)：四层数据结构、会话状态与存储。
 - [执行模型](/zh/engine/execution)：槽位、轮次怎样一步步运行、恢复。
-- [功能索引](/zh/reference/features)
+- [桌面端手册](/zh/app/)
