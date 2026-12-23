@@ -1,19 +1,25 @@
-# Connect Ollupi on iPhone
+# Download Ollupi for iOS
 
-Read conversations from your Mac, follow up across projects and approve actions. Your server runs the tasks. Check that your phone can reach it before installing the app.
+Continue conversations from Mac, check progress and approve actions on iPhone. Install on a physical device by signing the app with Xcode on a Mac. Your Ollupi server runs the tasks.
 
-## Choose a build
+<a class="ios-source" href="https://github.com/ollupi/ollupi-ios/archive/refs/tags/v1.0.11.zip">Download iOS source · v1.0.11</a> [View on GitHub](https://github.com/ollupi/ollupi-ios)
 
-| Device | Requirements | Installation |
-|---|---|---|
-| Physical iPhone | iOS 27 or later and Xcode with the iOS 27 SDK | Sign a build with your team |
-| Simulator on an Apple silicon Mac | Xcode and an iOS 27 simulator | [Download the arm64 simulator build](https://github.com/ollupi/ollupi-ios/releases/tag/v1.0.11) |
+## Install on your iPhone {#choose-a-build}
 
-For a physical device, build from source. The simulator ZIP only runs in the simulator.
+You need an iPhone running iOS 27 or later and a Mac with Xcode and the iOS 27 SDK.
 
-1. [Download v1.0.11](https://github.com/ollupi/ollupi-ios/archive/refs/tags/v1.0.11.zip), unzip it and open `Ollupi/Ollupi.xcodeproj`.
-2. Select the **Ollupi** target and your team under **Signing & Capabilities**.
-3. Connect the phone, enable Developer Mode, select it as the run destination and press **⌘R**.
+1. Unzip the source on your Mac. Open `Ollupi/Ollupi.xcodeproj` in Xcode.
+2. Select the **Ollupi** target and choose your team under **Signing & Capabilities**.
+3. Connect your iPhone and enable Developer Mode if prompted. Select the phone as the run destination and press **⌘R** to install and launch.
+
+::: details Try the simulator build on a Mac
+On an Apple silicon Mac, start an iOS 27 simulator in Xcode. [Download the arm64 simulator build](https://github.com/ollupi/ollupi-ios/releases/download/v1.0.11/Ollupi-iOS-1.0.11-arm64-simulator.zip), unzip it and run the following commands in the folder containing `Ollupi.app`. This build only runs in the simulator.
+
+```sh
+xcrun simctl install booted Ollupi.app
+xcrun simctl launch booted ai.ollupi.ios
+```
+:::
 
 ## Connect to the same server as your Mac
 

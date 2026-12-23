@@ -1,6 +1,6 @@
 # 多用户与分片部署
 
-只需一台长期运行的服务？先走[单机部署](/zh/operate/server)。本页适合要接入自有路由、目录和故障转移的宿主。
+只需一台长期运行的服务？先[选择部署方案](/zh/integrate/)。本页适合要接入自有路由、目录和故障转移的宿主。
 
 这一页讲怎样把引擎部署成多进程、多分片的服务：分片进程、路由层和目录库各起几个，用户怎样被放到分片上，进程挂掉时备用进程怎样接管。机制的细节（租约、epoch 围栏、放置算法）见[分片与租约](/zh/engine/sharding)。
 
@@ -84,34 +84,7 @@ OLLUPI_MAC_SANDBOX_MODE=workspace
 
 ### Linux 容器镜像
 
-带 tag 的发布会生成 `ghcr.io/0xfakespike/ollupi:<版本>` 的 Linux
-`amd64`、`arm64` 镜像及对应的离线 `.docker.tar.gz`。镜像以 UID/GID
-`10001:10001` 运行，`OLLUPI_HOME` 是 `/var/lib/ollupi`，只包含引擎；
-Agent 的命令与文件仍在保存的 Cloudflare sandbox 或外部 Mac runner 中
-执行。
-
-先建只允许自己读取的 `ollupi.env`，写入彼此不同的
-`OLLUPI_GATEWAY_TOKEN`、`OLLUPI_OPERATOR_TOKEN`，再运行已经拉取或
-`docker load` 的镜像：
-
-```sh
-docker volume create ollupi-data
-docker run -d --name ollupi --restart unless-stopped \
-  --publish 127.0.0.1:7777:7777 \
-  --volume ollupi-data:/var/lib/ollupi \
-  --env-file ./ollupi.env \
-  --pull never ghcr.io/0xfakespike/ollupi:<版本>
-```
-
-数据卷里要么已有可用的 Cloudflare 行，要么 `ollupi.env` 首次启动时要
-提供可达的 Mac runner。换成绑定目录时，让 `10001:10001` 可读写，同时
-保持数据库私有权限。Mac runner 使用私有 CA 时，要把 CA 放进容器可用的
-Go 信任库；不支持关闭 TLS 校验。
-
-对外访问应把容器端口留在回环地址，经 HTTPS/WebSocket 反向代理或 SSH
-隧道进入。网关自己直接监听非回环地址时，另行配置允许的 Host、Origin
-和网关 TLS。网关 TLS 与 Mac runner TLS 是两条独立边界，前者不会保护
-后者。
+单机部署和各分片的容器配置见[用 Docker 部署 Ollupi](/zh/operate/docker)。
 
 ## 最小的多进程部署
 

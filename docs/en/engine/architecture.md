@@ -4,7 +4,7 @@ The Ollupi engine is a Go library at `github.com/0xfakeSpike/ollupi`. A host ope
 
 ![Single-shard architecture. The gateway submits commands through app. The feed wakes the agent and tool schedulers. Model and tool results return to SQLite.](/images/message-path.svg)
 
-[View components and feed subscribers](/images/architecture.svg)
+[View components and feed subscribers](/images/architecture.svg) · [Explore the runtime experiments](/runtime)
 
 The deployment catalog is the source of model providers and limits. User settings choose the default conversation model and optional learning model. Workspaces identify projects; a GitHub project is checked out under the environment selected for each thread, so the same workspace can run in more than one environment. The engine has no built-in local sandbox: environments are opened through configured `sandbox.Provider` implementations.
 

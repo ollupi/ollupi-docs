@@ -2,8 +2,8 @@
 layout: page
 sidebar: false
 footer: false
-title: Ollupi Help
-description: Set up Ollupi on Mac and iPhone. Find guides for models, workspaces, approvals, schedules, memory and deployment.
+title: Ollupi for Mac
+description: Download Ollupi for macOS, connect a model, choose a workspace and manage conversations, schedules, permissions and local data.
 image: /dusk.webp
 ---
 

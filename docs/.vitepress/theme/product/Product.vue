@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 import { useData, withBase } from 'vitepress'
-import { ArrowDown, ArrowRight, ArrowUpRight, Globe, Menu, X, Plus, Clock3, FolderOpen, ShieldCheck } from '@lucide/vue'
+import { ArrowDown, ArrowRight, ArrowUpRight, Laptop, Smartphone, Globe, Menu, X, Plus, Clock3, FolderOpen, ShieldCheck } from '@lucide/vue'
 import { desktopRepo, github, download, releases, useProduct } from './site'
 import Demo from './Demo.vue'
 import './product.css'
@@ -10,6 +10,13 @@ const { t, doc } = useProduct()
 const { lang, site } = useData()
 const open = ref(false)
 const menuButton = ref<HTMLButtonElement>()
+const downloads = ref<HTMLDetailsElement>()
+function closeDownloads() {
+  if (downloads.value) downloads.value.open = false
+}
+function leaveDownloads(event: FocusEvent) {
+  if (!downloads.value?.contains(event.relatedTarget as Node | null)) closeDownloads()
+}
 const questions = [
   [
     '只在 Mac 上用，需要部署服务器吗？', 'Do I need a separate server to use Ollupi?',
@@ -66,9 +73,10 @@ const questions = [
         <span v-if="lang.startsWith('zh')" class="brand-zh">欧噜比</span>
       </a>
       <nav id="main-links" :class="{ open }" @click="open = false">
-        <a href="#iphone">{{ t('多端协作', 'Mac & iPhone') }}</a>
+        <a href="#demo">{{ t('多端协作', 'Mac & iPhone') }}</a>
         <a href="#features">{{ t('产品功能', 'Features') }}</a>
         <a href="#faq">{{ t('常见问题', 'FAQ') }}</a>
+        <a :href="doc('app/')">{{ t('文档', 'Docs') }}</a>
         <a :href="doc('runtime')">{{ t('开发者', 'Developers') }} <ArrowUpRight :size="14" /></a>
       </nav>
       <div class="tools">
@@ -80,13 +88,20 @@ const questions = [
             <path d="M12 .6A11.7 11.7 0 0 0 8.3 23.4c.6.1.8-.3.8-.6v-2.2c-3.3.7-4-1.4-4-1.4-.5-1.4-1.3-1.7-1.3-1.7-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.8-1.6-2.6-.3-5.4-1.3-5.4-5.8 0-1.3.5-2.4 1.2-3.2-.1-.3-.5-1.5.1-3.1 0 0 1-.3 3.2 1.2a11 11 0 0 1 5.9 0c2.2-1.5 3.2-1.2 3.2-1.2.6 1.6.2 2.8.1 3.1.8.8 1.2 1.9 1.2 3.2 0 4.5-2.8 5.5-5.4 5.8.4.4.8 1.1.8 2.2v3.2c0 .3.2.7.8.6A11.7 11.7 0 0 0 12 .6Z"/>
           </svg>
         </a>
-        <a class="pill dark-button small" :href="download">{{ t('下载', 'Download') }} <ArrowDown :size="15" /></a>
-        <button ref="menuButton" class="menu" :aria-expanded="open" aria-controls="main-links" :aria-label="t('导航菜单', 'Navigation menu')" @click="open = !open">
+        <details ref="downloads" class="download-picker" @toggle="downloads?.open && (open = false)" @focusout="leaveDownloads"
+          @keydown.esc.stop="closeDownloads(); downloads?.querySelector('summary')?.focus()">
+          <summary class="pill dark-button small">{{ t('下载', 'Download') }} <ArrowDown :size="15" /></summary>
+          <div @click="closeDownloads">
+            <a :href="download"><Laptop :size="17" />{{ t('下载 Mac 版', 'Download for Mac') }}</a>
+            <a :href="doc('iphone/')"><Smartphone :size="17" />{{ t('下载 iOS App', 'Get the iOS app') }}</a>
+          </div>
+        </details>
+        <button ref="menuButton" class="menu" :aria-expanded="open" aria-controls="main-links" :aria-label="t('导航菜单', 'Navigation menu')" @click="closeDownloads(); open = !open">
           <X v-if="open" /><Menu v-else />
         </button>
       </div>
     </header>
-    <main id="intro" @click="open = false">
+    <main id="intro" @click="open = false; closeDownloads()">
       <section class="hero">
         <div class="landscape" aria-hidden="true">
           <img :src="withBase('/dusk.webp')" alt="" fetchpriority="high">
@@ -94,16 +109,17 @@ const questions = [
         <h1>{{ t('交给它，', 'Hand it over. ') }}<em>{{ t('你走开。', 'Walk away.') }}</em></h1>
         <p>{{ t('在 Mac 上把任务交给你的 AI 助手。', 'Give your AI assistant a task on Mac.') }}<br>
           {{ t('也可自建服务器，在 iPhone 上跟进和审批。', 'Add your own server to follow up and approve work on iPhone.') }}</p>
-        <div class="actions">
+        <div id="downloads" class="actions">
           <a :href="download" class="pill dark-button">
             <svg width="19" height="21" viewBox="0 0 22 24" fill="currentColor" aria-hidden="true">
               <path d="M16.7.6c.1 1.5-.5 2.9-1.4 4-1 1.1-2.4 1.9-3.9 1.8-.2-1.4.5-3 1.4-4C13.7 1.4 15.3.6 16.7.6ZM20.6 8.4c-.2.1-3 1.8-3 5.1 0 4 3.5 5.2 3.6 5.2-.1.2-.6 1.9-1.9 3.6-1 1.5-2.1 3-3.8 3-1.7.1-2.3-1-4.4-1s-2.8 1-4.4 1.1c-1.6 0-2.9-1.7-4-3.2C.6 19-.9 13.1 1.3 9.3c1-1.9 3-3.1 5.1-3.1 1.6 0 3.2 1.1 4.3 1.1 1 0 3-1.4 5-1.2.9 0 3.2.3 4.9 2.3Z" transform="scale(.93)"/>
             </svg>
             {{ t('下载 Mac 版', 'Download for Mac') }}
           </a>
-          <a class="pill light-button" href="#demo">{{ t('体验多端协作', 'Try the demo') }} <ArrowDown :size="17" /></a>
+          <a class="pill light-button" :href="doc('iphone/')"><Smartphone :size="20" />{{ t('下载 iOS App', 'Get the iOS app') }}</a>
+          <a class="requirements" :href="doc('app/install')">{{ t('Apple 芯片 · macOS 12+', 'Apple silicon · macOS 12+') }}</a>
+          <a class="requirements" :href="doc('iphone/')">{{ t('iOS 27+ · 需 Xcode 签名', 'iOS 27+ · Sign with Xcode') }}</a>
         </div>
-        <a class="requirements" :href="doc('app/install')">{{ t('Apple 芯片 · macOS 12 及以上 · 自备模型密钥', 'Apple silicon · macOS 12+ · Bring your own API key') }}</a>
       </section>
 
       <Demo />
@@ -119,7 +135,7 @@ const questions = [
           </ol>
           <div class="connect-links">
             <a :href="doc('app/clients')">{{ t('配置多端访问', 'Set up both devices') }} <ArrowRight /></a>
-            <a :href="doc('operate/server')">{{ t('部署服务器', 'Deploy a server') }} <ArrowRight /></a>
+            <a :href="doc('integrate/')">{{ t('云端部署', 'Cloud deployment') }} <ArrowRight /></a>
             <a :href="doc('iphone/')">{{ t('连接 iPhone', 'Connect iPhone') }} <ArrowRight /></a>
           </div>
           <small>{{ t('合盖后，文件和执行环境需在常开的机器上。使用 Mac 内置浏览器时，桌面端仍需在线。iPhone 版目前需用 Xcode 签名安装。', 'Keep files and execution on the always-on machine. The built-in browser still needs Desktop online. Installing on iPhone currently requires signing with Xcode.') }}</small>
@@ -154,7 +170,7 @@ const questions = [
       <section id="faq" class="wrap questions">
         <div>
           <h2>{{ t('常见问题', 'FAQ') }}</h2>
-          <a :href="doc('app/')">{{ t('前往帮助中心', 'Visit the help center') }} <ArrowRight /></a>
+          <a :href="doc('app/')">{{ t('查看桌面端文档', 'Browse Mac docs') }} <ArrowRight /></a>
         </div>
         <div>
           <details v-for="[cn, en, answer, reply, path, label, action] in questions" :key="en">
@@ -169,7 +185,7 @@ const questions = [
           <h2>{{ t('用 Ollupi 构建', 'Build on the Ollupi runtime') }}<wbr>{{ t('你的 Agent 服务', '') }}</h2>
           <p>{{ t('把开源运行时嵌入 Go 服务，或独立部署。用本机实验看看多个用户怎样共享执行资源。', 'Embed the open-source Go runtime or run it as a service. Try a local experiment to see how users share execution slots.') }}</p>
         </div>
-        <a class="pill dark-button" :href="doc('runtime')">{{ t('开发者入口', 'For developers') }} <ArrowRight /></a>
+        <a class="pill dark-button" :href="doc('engine/architecture')">{{ t('查看架构设计', 'Explore the architecture') }} <ArrowRight /></a>
       </section>
     </main>
     <footer class="wrap">
@@ -178,7 +194,7 @@ const questions = [
         <img :src="withBase('/logo/wordmark.svg')" alt="">
       </a>
       <span>{{ t('读作「欧噜比」', 'oh-LOO-pee') }}</span>
-      <a :href="doc('app/')">{{ t('帮助中心', 'Help center') }}</a>
+      <a :href="doc('app/')">{{ t('macOS 桌面端', 'macOS') }}</a>
       <a :href="doc('journal/')">{{ t('开发手记', 'Journal') }}</a>
       <a :href="releases">{{ t('版本更新', 'Releases') }}</a>
       <a :href="desktopRepo">GitHub</a>

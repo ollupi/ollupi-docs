@@ -2,8 +2,8 @@
 layout: page
 sidebar: false
 footer: false
-title: Ollupi 帮助中心
-description: 在 Mac 上安装 Ollupi，在 iPhone 上跟进进度。查找模型、工作区、审批、定时任务、记忆与部署文档。
+title: macOS 桌面端
+description: 下载并安装 Ollupi，连接模型，选择工作区。在 Mac 上管理对话、自动化、权限和本地数据。
 image: /dusk.webp
 ---
 

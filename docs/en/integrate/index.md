@@ -1,26 +1,27 @@
-# Choose an integration
+# Deploy Ollupi in the cloud
 
-Run Ollupi on an always-on machine to keep tasks going while your Mac is off. If you already run a Go service, you can embed the engine in that process and manage users, tools and execution environments in your host.
+To keep work running with your laptop closed, **both the server and the execution environment need to stay online**. Ollupi stores conversations and schedules tasks. The execution environment runs commands and works with your files. Mac and iPhone each connect directly to the server.
 
-## Connect a Mac and iPhone to one server
+## Choose where to run Ollupi
 
-1. Follow the [standalone deployment guide](/operate/server) to prepare the workspace, set up execution and start the gateway.
-2. Connect Desktop, add a model and ask it to list files without changing them. Reconnect and check that the conversation is still there.
-3. Configure an address your phone can reach and [connect your iPhone](/iphone/). Use the same profile and check for the same message on both devices.
-
-## Embed the engine in Go
-
-Start with the [minimal host](/integrate/embed). Submit a message, wait for the turn to finish on the event feed and read back the result. The repository’s Go quickstart uses a Cloudflare sandbox and requires credentials.
-
-Review [extension points](/integrate/extend) to add a model, tool or execution environment, then set limits in the [host configuration](/integrate/config). For mutually untrusted users the host must handle authentication, execution isolation and resource limits.
-
-## Test before launch
-
-| Question | What to try |
+| What you have | Where to start |
 |---|---|
-| Can one user slow down the others? | The [local scheduling lab](/app/experiment) uses simulated models and temporary workspaces to compare how long five users wait for their first model request. |
-| What could run twice after a restart? | Use the [recovery tests](/journal/takeover) to check open turns, calls already in progress and stale writes. |
-| Where should I set concurrency limits? | Start with [capacity planning](/integrate/capacity) and compare your workload with the [benchmarks](/benchmarks/). |
-| How do I scale across machines? | [Test backup and recovery](/integrate/operations) before [deploying shards](/integrate/deploy). |
+| A Linux cloud host or a NAS with Docker | [Run the gateway in Docker](/operate/docker) and connect an external execution environment. |
+| An always-on Mac mini | [Run the gateway and runner on one Mac](/operate/server) and use project folders on that machine. |
+| An existing server address and token | [Connect Mac and iPhone](/app/clients) directly to that server. |
 
-Follow a request through the system in the [runtime overview](/runtime) and [Desktop architecture](/desktop/architecture).
+For local use, [install the Mac app](/app/install). To decide where your files belong, compare [local and remote execution](/intro/overview).
+
+## Connect both devices
+
+1. Start the gateway and runner. In **Settings → Servers** on Mac, add the server and configure a model. Check that it can list the project files in your workspace.
+2. Set up a `wss://` address your phone can reach. Your Mac’s loopback address and local SSH tunnel only work on that Mac.
+3. In the [iOS app](/iphone/), use the same profile and workspace. Find the conversation from your Mac, ask a follow-up on your phone and check for the reply on Mac.
+
+Closing your laptop can still interrupt a task that relies on files or the built-in browser on that laptop.
+
+## Operate and scale
+
+- Check service health, backups and recovery in [Operations](/integrate/operations).
+- For a shared service, set [capacity limits](/integrate/capacity) before considering [multiple shards](/integrate/deploy).
+- To use your own models or tools in an existing Go service, see [Embed the engine](/integrate/embed) under Architecture.

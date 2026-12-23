@@ -23,10 +23,21 @@ for (const name of new Set([...en, ...zh])) {
 const menus = new Map()
 const owner = new Map()
 function checkNavigation(route, html) {
-  if (!/class="VPDoc[ "]/.test(html)) return
+  const article = /class="VPDoc[ "]/.test(html)
+  if (!article && !/^(zh\/)?(runtime|app\/)$/.test(route)) return
   const tabs = [...html.matchAll(/<a [^>]*class="[^"]*VPNavBarMenuLink active[^"]*"[^>]*href="([^"]+)"/g)]
   if (tabs.length !== 1) return errors.add(route + ': expected one active section')
   const tab = tabs[0][1]
+  const locale = route.startsWith('zh/') ? 'zh/' : ''
+  const path = route.slice(locale.length)
+  const entry = {
+    'app/': 'app/', 'iphone/': 'iphone/', 'app/clients': 'iphone/',
+    'integrate/': 'integrate/', 'operate/server': 'integrate/', 'operate/docker': 'integrate/',
+    'runtime': 'engine/architecture', 'integrate/embed': 'engine/architecture',
+    'desktop/architecture': 'engine/architecture', 'journal/': 'journal/',
+  }[path]
+  if (entry && tab !== prefix + locale + entry) errors.add(route + ': incorrect section ' + tab)
+  if (!article) return
   owner.set(prefix + route, tab)
   const sidebar = html.match(/<nav [^>]*id="VPSidebarNav"[^>]*>([\s\S]*?)<\/nav>/)?.[1]
   const items = [...(sidebar ?? '').matchAll(/<a [^>]*href="([^"]+)"/g)].map(m => m[1])
@@ -45,6 +56,14 @@ for (const file of await files(dist, '.html')) {
   checkNavigation(route, html)
   const ids = new Set([...html.matchAll(/\sid="([^"]+)"/g)].map(m => m[1]))
   const links = [...html.matchAll(/<a\s[^>]*?href="([^"]+)"/g)].map(m => m[1])
+  if (route === '' || route === 'zh/') {
+    const downloads = html.match(/id="downloads"[^>]*>([\s\S]*?)<\/div>/)?.[1] ?? ''
+    const actions = [...downloads.matchAll(/<a [^>]*href="([^"]+)"[^>]*>/g)]
+      .filter(m => m[0].includes('class="pill ')).map(m => m[1])
+    if (actions.length !== 2 || !actions.includes(prefix + route + 'iphone/') || !actions.some(a => a.endsWith('.dmg'))) {
+      errors.add(route + ': expected Mac and iOS download buttons')
+    }
+  }
   pages.set(route, { ids, links })
 }
 const articles = [...en].filter(name => !['index.md', 'runtime.md', 'app/index.md'].includes(name))
@@ -65,7 +84,7 @@ for (const locale of ['', 'zh/']) {
       errors.add(locale + path + ': missing direct Mac download')
     }
   }
-  for (const path of ['app/clients', 'operate/server', 'iphone/']) {
+  for (const path of ['app/clients', 'operate/server', 'iphone/', 'integrate/', 'engine/architecture', 'journal/']) {
     if (!pages.get(locale)?.links.includes(prefix + locale + path)) errors.add(locale + ': missing home link to ' + path)
   }
   for (const retired of ['app/review', 'app/desktop']) {
@@ -81,7 +100,12 @@ for (const locale of ['', 'zh/']) {
   const links = new Set(pages.get(route)?.links)
   const topics = menus.get(hub)
   if (!topics) errors.add(route + ': missing guide section')
-  for (const item of [...(topics ?? []), prefix + locale + 'iphone/', prefix + locale + 'integrate/']) {
+  const iosLinks = pages.get(locale + 'iphone/')?.links ?? []
+  const iosRepo = 'https://github.com/ollupi/ollupi-ios'
+  if (!iosLinks.includes(iosRepo) || !iosLinks.some(h => h.startsWith(iosRepo + '/archive/refs/tags/'))) {
+    errors.add(locale + ': missing iOS source or repository')
+  }
+  for (const item of topics ?? []) {
     if (!links.has(item)) errors.add(route + ': missing guide link ' + item)
   }
 }

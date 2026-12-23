@@ -1,17 +1,15 @@
 # Ollupi 官网与文档
 
-[中文站](https://ollupi.github.io/ollupi-docs/zh/) · [English](https://ollupi.github.io/ollupi-docs/) · [Engine](https://github.com/0xfakeSpike/ollupi) · [Desktop](https://github.com/0xfakeSpike/ollupi-desktop)
+[中文站](https://ollupi.app/zh/) · [English](https://ollupi.app/) · [Engine](https://github.com/0xfakeSpike/ollupi) · [Desktop](https://github.com/0xfakeSpike/ollupi-desktop)
 
-[产品首页](docs/.vitepress/theme/product/Product.vue)介绍 Mac 和 iPhone 上的个人助手。[交互演示](docs/.vitepress/theme/product/Demo.vue)使用本地示例数据，不会连接网关、调用模型或读写用户文件。iPhone 截图来自 [ollupi-ios](https://github.com/ollupi/ollupi-ios/tree/main/docs/screenshots)。原首页的调度实验保留在 [开发者入口](docs/zh/runtime.md)。
+[产品首页](docs/.vitepress/theme/product/Product.vue)介绍 Mac 和 iPhone 上的个人助手。[交互演示](docs/.vitepress/theme/product/Demo.vue)使用本地示例数据，不会连接网关、调用模型或读写用户文件。iPhone 截图来自 [ollupi-ios](https://github.com/ollupi/ollupi-ios/tree/main/docs/screenshots)。原首页的调度实验保留在 [运行时实验页](docs/zh/runtime.md)。
 
 | 读者的问题 | 中文 | English |
 |---|---|---|
-| 为什么长会话可以共享执行资源？ | [运行时设计](docs/zh/intro/why.md) | [Design](docs/en/intro/why.md) |
-| 一个用户会不会让整个服务排队？ | [复现实验](docs/zh/app/experiment.md) | [Local lab](docs/en/app/experiment.md) |
-| 从哪里开始？ | [帮助中心](docs/zh/app/index.md) | [Help center](docs/en/app/index.md) |
-| 怎样在 Mac 上安装？ | [下载安装](docs/zh/app/install.md) | [Install on Mac](docs/en/app/install.md) |
-| 怎样用手机处理请求？ | [连接 iPhone](docs/zh/iphone/index.md) | [iPhone setup](docs/en/iphone/index.md) |
-| 怎样接入或部署？ | [接入与部署](docs/zh/integrate/index.md) | [Integration and deployment](docs/en/integrate/index.md) |
+| 怎样在 Mac 上安装和使用？ | [macOS 桌面端](docs/zh/app/index.md) | [macOS](docs/en/app/index.md) |
+| 怎样在手机上跟进任务？ | [iOS App](docs/zh/iphone/index.md) | [iOS App](docs/en/iphone/index.md) |
+| 怎样让服务持续运行？ | [云服务部署 Ollupi](docs/zh/integrate/index.md) | [Cloud deployment](docs/en/integrate/index.md) |
+| 引擎、宿主和客户端怎样配合？ | [Ollupi 架构设计](docs/zh/engine/architecture.md) | [Architecture](docs/en/engine/architecture.md) |
 | 有哪些工程取舍可以验证？ | [开发手记](docs/zh/journal/index.md) | [Journal](docs/en/journal/index.md) |
 
 ## Local development
@@ -27,7 +25,7 @@ pnpm dev
 
 本地开发与默认构建使用根路径，英文在 `/`，中文在 `/zh/`。默认正式地址为 `https://ollupi.app/`。构建产物位于 `docs/.vitepress/dist/`。
 
-GitHub Actions 在未配置仓库变量时使用项目路径 `/ollupi-docs/`。切换域名时，在 Pages 配置自定义域名和对应 DNS，将 Actions 仓库变量 `OLLUPI_SITE_URL` 设为 `https://ollupi.app/`，再运行 Deploy。变量只用于生成资源链接、规范网址和站点地图，不会配置 DNS。可在本机用 `OLLUPI_SITE_URL=https://ollupi.github.io/ollupi-docs/ pnpm build` 验证子路径。
+GitHub Actions 在未配置仓库变量时使用项目路径 `/ollupi-docs/`。切换域名时，在 Pages 配置自定义域名和对应 DNS，将 Actions 仓库变量 `OLLUPI_SITE_URL` 设为 `https://ollupi.app/`，再运行 Deploy。变量只用于生成资源链接、规范网址和站点地图，不会配置 DNS。可在本机用 `OLLUPI_SITE_URL=https://ollupi.app/ pnpm build` 验证子路径。
 
 ## Before publishing
 

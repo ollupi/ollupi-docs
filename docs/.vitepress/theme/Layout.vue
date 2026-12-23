@@ -15,8 +15,6 @@ const group = computed(() => {
   const route = page.value.relativePath.replace(/^zh\//, '').replace(/(\/|^)index\.md$/, '$1').replace(/\.md$/, '')
   return sections.flatMap(s => s.groups).find(g => g.items.some(item => item.link === route))
 })
-const guides = computed(() => page.value.relativePath.startsWith('zh/') ? '/zh/app/' : '/app/')
-
 // A direct link can open a previously collapsed group below the fold.
 // Move only the sidebar, leaving document and anchor scrolling to VitePress.
 onContentUpdated(async () => {
@@ -45,12 +43,9 @@ onContentUpdated(async () => {
       </a>
     </template>
     <template #doc-before>
-      <nav v-if="section" class="crumb" :aria-label="guides === '/app/' ? 'Breadcrumbs' : '导航路径'">
-        <a :href="withBase(guides)">{{ guides === '/app/' ? 'Docs' : '文档' }}</a>
-        <template v-if="section.link !== guides">
-          <span>/</span><a :href="withBase(section.link)">{{ section.text }}</a>
-        </template>
-        <template v-if="group"><span>/</span>{{ guides === '/app/' ? group.en : group.zh }}</template>
+      <nav v-if="section" class="crumb" :aria-label="lang.startsWith('zh') ? '导航路径' : 'Breadcrumbs'">
+        <a :href="withBase(section.link)">{{ section.text }}</a>
+        <template v-if="group"><span>/</span>{{ lang.startsWith('zh') ? group.zh : group.en }}</template>
       </nav>
     </template>
     <template #doc-footer-before><EngineVersion /></template>
@@ -74,7 +69,7 @@ onContentUpdated(async () => {
 @media (min-width: 768px) {
   .mobile-section { display: none; }
 }
-@media (max-width: 399px) {
-  :lang(zh).mobile-section { display: none; }
+@media (max-width: 479px) {
+  .mobile-section { display: none; }
 }
 </style>

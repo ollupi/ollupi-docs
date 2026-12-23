@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { withBase } from 'vitepress'
-import { ArrowUpRight, ArrowRight, ArrowDown, Search, Laptop, Smartphone, Server, ChevronRight } from '@lucide/vue'
+import { ArrowUpRight, ArrowRight, ArrowDown, Search, Laptop, Brain, FolderOpen, ChevronRight } from '@lucide/vue'
 import { sections } from '../navigation'
 import { download, useProduct } from './product/site'
 
@@ -9,8 +9,8 @@ const { doc, t } = useProduct()
 const language = computed(() => t('zh', 'en') as 'zh' | 'en')
 const starts = computed(() => [
   { icon: Laptop, title: t('下载 Mac 版', 'Download for Mac'), detail: t('Apple 芯片 · macOS 12+', 'Apple silicon · macOS 12+'), link: download },
-  { icon: Server, title: t('部署服务器', 'Deploy a server'), detail: t('合上笔记本后继续运行', 'Keep tasks running'), link: 'operate/server' },
-  { icon: Smartphone, title: t('连接 Mac 和 iPhone', 'Connect Mac & iPhone'), detail: t('在手机上跟进和审批', 'Review tasks on the go'), link: 'app/clients' },
+  { icon: Brain, title: t('连接模型', 'Connect a model'), detail: t('添加提供方和 API 密钥', 'Providers and API keys'), link: 'app/models' },
+  { icon: FolderOpen, title: t('打开工作区', 'Open a workspace'), detail: t('选择文件夹或代码仓库', 'Choose a folder or repository'), link: 'app/workspaces' },
 ])
 // Reuse the theme's search dialog, index, translations and keyboard navigation.
 function openSearch() {
@@ -22,10 +22,10 @@ function openSearch() {
   <main class="guide-home">
     <section class="guide-sky">
       <img :src="withBase('/dusk.webp')" alt="" fetchpriority="high">
-      <h1>{{ t('Ollupi 帮助中心', 'Ollupi Help') }}</h1>
+      <h1>{{ t('macOS 桌面端', 'Ollupi for Mac') }}</h1>
       <button @click="openSearch">
         <Search :size="19" />
-        {{ t('搜索问题、设置和故障排查', 'Search Ollupi help') }}
+        {{ t('搜索 Ollupi 文档', 'Search the docs') }}
         <kbd>/</kbd>
       </button>
     </section>
@@ -44,15 +44,6 @@ function openSearch() {
           <a v-for="item in group.items" :key="item.link" :href="doc(item.link)">
             {{ item[language] }} <ChevronRight :size="15" />
           </a>
-        </section>
-        <section>
-          <h2>{{ t('深入了解', 'Go deeper') }}</h2>
-          <a :href="doc('iphone/')">{{ t('安装 iPhone 版', 'Install on iPhone') }} <ChevronRight :size="15" /></a>
-          <a :href="doc('integrate/')">{{ t('开发者接入', 'Developer setup') }} <ChevronRight :size="15" /></a>
-          <a :href="doc('runtime')">{{ t('运行时概览', 'Runtime overview') }} <ChevronRight :size="15" /></a>
-          <a :href="doc('benchmarks/')">{{ t('性能基准', 'Benchmarks') }} <ChevronRight :size="15" /></a>
-          <a :href="doc('journal/')">{{ t('开发手记', 'Engineering journal') }} <ChevronRight :size="15" /></a>
-          <a :href="doc('articles/')">{{ t('产品随笔', 'Essays') }} <ChevronRight :size="15" /></a>
         </section>
       </div>
       <footer>

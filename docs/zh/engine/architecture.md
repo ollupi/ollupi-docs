@@ -4,7 +4,7 @@ Ollupi 是一个 Go 库。宿主负责装配存储、模型、调度器和工具
 
 ![单分片架构图。网关通过 app 提交消息，Feed 唤醒会话和工具调度器。模型和工具分别申请名额，结果写回 SQLite。](/images/message-path-zh.svg)
 
-[查看各组件与订阅关系](/images/architecture.svg)
+[查看各组件与订阅关系](/images/architecture.svg) · [查看运行时调度实验](/zh/runtime)
 
 ## 为什么这样设计
 

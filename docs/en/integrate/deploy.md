@@ -1,6 +1,6 @@
 # Multi-user deployment
 
-For a single always-on machine, start with [one server](/operate/server). This page covers custom routing, placement and failover.
+For a single always-on machine, see [deployment options](/integrate/). This page covers custom routing, placement and failover.
 
 How to deploy the engine as a service of several processes and several shards: how many shard processes, routing layers and catalogs to run, how users are placed on shards, and how a standby process takes over when a process dies. The details of the mechanism (leases, epoch fencing, the placement algorithm) are on [shards and leases](/engine/sharding).
 
@@ -79,34 +79,7 @@ saved row; Desktop uses it for the loopback runner it owns.
 
 ## Linux container image
 
-Tagged releases publish `ghcr.io/0xfakespike/ollupi:<version>` for Linux
-`amd64` and `arm64`, plus matching offline `.docker.tar.gz` archives. The image
-runs as UID/GID `10001:10001`, uses `/var/lib/ollupi` as `OLLUPI_HOME`, exposes
-7777, and contains the engine only. Commands and files still run in the saved
-Cloudflare sandbox or an external Mac runner.
-
-Prepare a private environment file with different gateway and operator tokens,
-then run the already pulled or loaded image:
-
-```sh
-docker volume create ollupi-data
-docker run -d --name ollupi --restart unless-stopped \
-  --publish 127.0.0.1:7777:7777 \
-  --volume ollupi-data:/var/lib/ollupi \
-  --env-file ./ollupi.env \
-  --pull never ghcr.io/0xfakespike/ollupi:<version>
-```
-
-The volume must already contain a usable Cloudflare row, or `ollupi.env` must
-provide a reachable Mac runner on first start. For a bind mount, give UID/GID
-`10001:10001` read/write access while preserving the private database mode. If
-a Mac runner uses a private CA, make that CA available to the container's Go
-trust store; disabling TLS verification is not supported.
-
-Keep the published port on loopback and use an HTTPS/WebSocket reverse proxy or
-an SSH tunnel. If the gateway itself listens beyond loopback, configure its
-allowed Host and Origin values and TLS separately. Gateway TLS does not secure
-the independent Mac runner connection; each endpoint has its own TLS boundary.
+For a single server or the container for each shard, see [Deploy with Docker](/operate/docker).
 
 ## Shards and provider configuration
 

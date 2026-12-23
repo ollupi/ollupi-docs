@@ -3,17 +3,18 @@ import type { DefaultTheme } from 'vitepress'
 type Label = { en: string; zh: string }
 type Article = Label & { link: string }
 type Group = Label & { items: Article[]; collapsed?: boolean }
-type Section = Label & { groups: Group[]; home?: string }
+type Section = Label & { groups: Group[]; home?: string; related?: string[] }
 
 // Public routes can span several source directories. The same section owns the
 // top tab, its first article, the local reading order and the mobile label.
-const runtime: Group[] = [
+const architecture: Group[] = [
   {
     en: 'Overview', zh: '设计概览',
     items: [
+      { en: 'Engine architecture', zh: '引擎架构', link: 'engine/architecture' },
       { en: 'Why pool agents?', zh: '为什么要池化 Agent', link: 'intro/why' },
       { en: 'Core concepts', zh: '核心概念', link: 'intro/concepts' },
-      { en: 'Engine architecture', zh: '引擎架构', link: 'engine/architecture' },
+      { en: 'Local scheduling lab', zh: '本机调度实验', link: 'app/experiment' },
       { en: 'Performance benchmarks', zh: '性能基准', link: 'benchmarks/' },
       { en: 'Glossary', zh: '术语表', link: 'reference/glossary' },
     ],
@@ -55,6 +56,26 @@ const runtime: Group[] = [
       { en: 'Redaction', zh: '脱敏', link: 'engine/redaction' },
     ],
   },
+  {
+    en: 'Embed in Go', zh: '集成到 Go 服务', collapsed: true,
+    items: [
+      { en: 'Embed the engine', zh: '嵌入引擎', link: 'integrate/embed' },
+      { en: 'Extension points', zh: '扩展点', link: 'integrate/extend' },
+      { en: 'Host configuration', zh: '宿主配置参考', link: 'integrate/config' },
+    ],
+  },
+  {
+    en: 'Inside Desktop', zh: '桌面端架构与实现', collapsed: true,
+    items: [
+      { en: 'Desktop architecture', zh: '桌面端架构', link: 'desktop/architecture' },
+      { en: 'Local runtime', zh: '本机运行时', link: 'desktop/sidecar' },
+      { en: 'Main process', zh: '主进程', link: 'desktop/main-process' },
+      { en: 'Renderer', zh: '渲染进程', link: 'desktop/renderer' },
+      { en: 'Configuration internals', zh: '配置的实现', link: 'desktop/config' },
+      { en: 'Side panels', zh: '侧边面板', link: 'desktop/side-panels' },
+      { en: 'Built-in browser', zh: '内置浏览器', link: 'desktop/browser' },
+    ],
+  },
 ]
 
 const mac: Group[] = [
@@ -72,7 +93,6 @@ const mac: Group[] = [
       { en: 'Conversations and shortcuts', zh: '对话与快捷键', link: 'app/sessions' },
       { en: 'Review files and changes', zh: '查看文件与改动', link: 'app/panels' },
       { en: 'Browse together', zh: '使用内置浏览器', link: 'app/browser' },
-      { en: 'Approvals and permissions', zh: '审批与权限', link: 'app/permissions' },
     ],
   },
   {
@@ -85,9 +105,15 @@ const mac: Group[] = [
     ],
   },
   {
-    en: 'Customize Ollupi', zh: '个性化与扩展',
+    en: 'Preferences', zh: '偏好设置',
     items: [
       { en: 'Themes and scenery', zh: '主题与风景', link: 'app/appearance' },
+      { en: 'Approvals and permissions', zh: '审批与权限', link: 'app/permissions' },
+    ],
+  },
+  {
+    en: 'Tools and extensions', zh: '工具与扩展',
+    items: [
       { en: 'Skills and built-in tools', zh: '技能与内置工具', link: 'app/capabilities' },
       { en: 'Connect MCP tools', zh: '接入 MCP 工具', link: 'app/mcp' },
     ],
@@ -95,7 +121,6 @@ const mac: Group[] = [
   {
     en: 'Data and help', zh: '数据与帮助',
     items: [
-      { en: 'Local or remote?', zh: '本机与远端', link: 'intro/overview' },
       { en: 'Data and backups', zh: '数据与备份', link: 'app/config' },
       { en: 'Troubleshooting', zh: '常见故障', link: 'app/troubleshooting' },
       { en: 'Find a task', zh: '按问题查找', link: 'reference/features' },
@@ -105,51 +130,37 @@ const mac: Group[] = [
 
 const iphone: Group[] = [
   {
-    en: 'Ollupi on iPhone', zh: '在 iPhone 上使用',
+    en: 'Get connected', zh: '下载与连接',
     items: [
-      { en: 'Install and connect', zh: '安装与连接', link: 'iphone/' },
+      { en: 'Download and install', zh: '下载与安装', link: 'iphone/' },
       { en: 'Mac and iPhone setup', zh: '配置多端访问', link: 'app/clients' },
+    ],
+  },
+  {
+    en: 'On your iPhone', zh: '在手机上跟进',
+    items: [
       { en: 'Inbox and approvals', zh: '收件箱与审批', link: 'iphone/inbox' },
       { en: 'Offline access and sign-out', zh: '离线阅读与退出', link: 'iphone/offline' },
     ],
   },
 ]
 
-const developers: Group[] = [
+const cloud: Group[] = [
   {
-    en: 'Get started', zh: '开始开发',
+    en: 'Run your own server', zh: '自建服务器',
     items: [
-      { en: 'Choose an integration', zh: '选择接入方式', link: 'integrate/' },
-      { en: 'Local scheduling lab', zh: '本机调度实验', link: 'app/experiment' },
+      { en: 'Deployment options', zh: '选择部署方案', link: 'integrate/' },
+      { en: 'Local or remote?', zh: '本机与远端', link: 'intro/overview' },
+      { en: 'Linux and Docker', zh: '云主机与 Docker', link: 'operate/docker' },
+      { en: 'Always-on Mac', zh: '常开 Mac 部署', link: 'operate/server' },
     ],
   },
   {
-    en: 'Embed in Go', zh: '集成到 Go 服务',
+    en: 'Operations and scaling', zh: '运维与扩容',
     items: [
-      { en: 'Embed the engine', zh: '嵌入引擎', link: 'integrate/embed' },
-      { en: 'Extension points', zh: '扩展点', link: 'integrate/extend' },
-      { en: 'Host configuration', zh: '宿主配置参考', link: 'integrate/config' },
-    ],
-  },
-  {
-    en: 'Deploy and operate', zh: '部署与运维',
-    items: [
-      { en: 'Standalone service', zh: '独立部署', link: 'operate/server' },
+      { en: 'Operations', zh: '运维检查', link: 'integrate/operations' },
       { en: 'Capacity and limits', zh: '容量与限流', link: 'integrate/capacity' },
       { en: 'Deploy shards', zh: '多分片部署', link: 'integrate/deploy' },
-      { en: 'Operations', zh: '运维检查', link: 'integrate/operations' },
-    ],
-  },
-  {
-    en: 'Inside Desktop', zh: 'Desktop 实现笔记', collapsed: true,
-    items: [
-      { en: 'Desktop architecture', zh: '桌面端架构', link: 'desktop/architecture' },
-      { en: 'Local runtime', zh: '本机运行时', link: 'desktop/sidecar' },
-      { en: 'Main process', zh: '主进程', link: 'desktop/main-process' },
-      { en: 'Renderer', zh: '渲染进程', link: 'desktop/renderer' },
-      { en: 'Configuration internals', zh: '配置的实现', link: 'desktop/config' },
-      { en: 'Side panels', zh: '侧边面板', link: 'desktop/side-panels' },
-      { en: 'Built-in browser', zh: '内置浏览器', link: 'desktop/browser' },
     ],
   },
 ]
@@ -193,10 +204,10 @@ const journal: Group[] = [
 ]
 
 export const sections: Section[] = [
-  { en: 'Help', zh: '帮助中心', home: 'app/', groups: mac },
-  { en: 'iPhone', zh: 'iPhone', groups: iphone },
-  { en: 'Developers', zh: '接入与部署', groups: developers },
-  { en: 'Runtime', zh: '运行时', groups: runtime },
+  { en: 'macOS', zh: 'macOS 桌面端', home: 'app/', groups: mac },
+  { en: 'iOS App', zh: 'iOS App', groups: iphone },
+  { en: 'Cloud deployment', zh: '云服务部署 Ollupi', groups: cloud },
+  { en: 'Architecture', zh: 'Ollupi 架构设计', groups: architecture, related: ['runtime'] },
   { en: 'Journal', zh: '开发手记', groups: journal },
 ]
 
@@ -215,9 +226,14 @@ export function navigation(lang: 'en' | 'zh') {
     nav.push({
       text: section[lang],
       link: prefix + home,
-      activeMatch: '^' + prefix + '(?:' + [...new Set([home, ...paths])].join('|') + ')(?:index)?(?:[.]md)?$',
+      activeMatch: '^' + prefix + '(?:' + [...new Set([home, ...paths, ...(section.related ?? [])])].join('|') + ')(?:index)?(?:[.]md)?$',
     })
-    for (const path of paths) sidebar[prefix + path] = groups
+    // Match VitePress's full relativePath. A directory prefix such as
+    // integrate/ would also capture the Go articles in Architecture.
+    for (const path of paths) {
+      const file = path.endsWith('/') ? path + 'index.md' : path + '.md'
+      sidebar[prefix + file] = groups
+    }
   }
   return { nav, sidebar }
 }
