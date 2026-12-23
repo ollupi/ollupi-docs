@@ -16,9 +16,9 @@ const collect = text => {
   return links.map(match => match[0]).sort()
 }
 
-const landing = read('.vitepress/theme/Landing.vue')
-const archive = landing.match(/const results = '([^']+)'/)[1]
-for (const [, file] of landing.matchAll(/results \+ '([^']+)'/g)) collect(archive + file)
+if (collect(read('zh/runtime.md')).join() !== collect(read('en/runtime.md')).join()) {
+  failures.push('Runtime measurements have different sources')
+}
 
 for (const name of readdirSync(join(root, 'docs/zh/journal')).filter(f => f.endsWith('.md'))) {
   const zh = read('zh/journal/' + name)

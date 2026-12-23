@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 import { useData, withBase } from 'vitepress'
-import { ArrowDown, ArrowRight, ArrowUpRight, Laptop, Smartphone, Globe, Menu, X, Plus, Clock3, FolderOpen, ShieldCheck } from '@lucide/vue'
+import { ArrowDown, ArrowRight, Laptop, Smartphone, Globe, Menu, X, Plus, Clock3, FolderOpen, ShieldCheck } from '@lucide/vue'
 import { desktopRepo, github, download, releases, useProduct } from './site'
 import Demo from './Demo.vue'
 import './product.css'
@@ -77,7 +77,6 @@ const questions = [
         <a href="#features">{{ t('产品功能', 'Features') }}</a>
         <a href="#faq">{{ t('常见问题', 'FAQ') }}</a>
         <a :href="doc('app/')">{{ t('文档', 'Docs') }}</a>
-        <a :href="doc('architecture/')">{{ t('开发者', 'Developers') }} <ArrowUpRight :size="14" /></a>
       </nav>
       <div class="tools">
         <a class="locale" :href="withBase(t('/', '/zh/'))" :lang="t('en', 'zh-CN')" :aria-label="t('English', '简体中文')">

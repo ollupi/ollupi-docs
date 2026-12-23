@@ -2,7 +2,7 @@
 
 [中文站](https://ollupi.app/zh/) · [English](https://ollupi.app/) · [Engine](https://github.com/0xfakeSpike/ollupi) · [Desktop](https://github.com/0xfakeSpike/ollupi-desktop)
 
-[产品首页](docs/.vitepress/theme/product/Product.vue)介绍 Mac 和 iPhone 上的个人助手。[交互演示](docs/.vitepress/theme/product/Demo.vue)使用本地示例数据，不会连接网关、调用模型或读写用户文件。iPhone 截图来自 [ollupi-ios](https://github.com/ollupi/ollupi-ios/tree/main/docs/screenshots)。原首页的调度实验保留在 [运行时实验页](docs/zh/runtime.md)。
+[产品首页](docs/.vitepress/theme/product/Product.vue)介绍 Mac 和 iPhone 上的个人助手。[交互演示](docs/.vitepress/theme/product/Demo.vue)使用本地示例数据，不会连接网关、调用模型或读写用户文件。iPhone 截图来自 [ollupi-ios](https://github.com/ollupi/ollupi-ios/tree/main/docs/screenshots)。[调度实验](docs/zh/runtime.md)归入架构设计。
 
 | 读者的问题 | 中文 | English |
 |---|---|---|
@@ -38,7 +38,7 @@ DOCS_STRICT=1 pnpm build
 pnpm preview
 ```
 
-The build checks matching source paths, rendered internal links and anchors. Each article must belong to one tab. Every sidebar in a section must list the same articles in the same order, with cross-section links kept in the body. The [guide hub](docs/.vitepress/theme/GuideHome.vue) shares its topic lists with the Mac sidebar. The benchmark report belongs to the runtime section. Strict mode also fails on version or schema drift. A push to main publishes the site. The scheduled build reports drift without changing the reviewed baseline. See [deployment workflow](.github/workflows/deploy.yml).
+The build checks matching source paths, rendered internal links and anchors. Each article must belong to one tab. Every sidebar in a section must list the same articles in the same order, with cross-section links kept in the body. Section entries are ordinary articles with the same navigation, search, outline and pagination as their detail pages. The benchmark report and scheduling chart belong to Architecture. Strict mode also fails on version or schema drift. A push to main publishes the site. The scheduled build reports drift without changing the reviewed baseline. See [deployment workflow](.github/workflows/deploy.yml).
 
 
 ## 续写开发手记

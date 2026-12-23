@@ -3,7 +3,7 @@ import type { DefaultTheme } from 'vitepress'
 type Label = { en: string; zh: string }
 type Article = Label & { link: string }
 type Group = Label & { items: Article[]; collapsed?: boolean }
-type Section = Label & { groups: Group[]; home?: string; related?: string[] }
+type Section = Label & { compact: Label; groups: Group[] }
 
 // Public routes can span several source directories. The same section owns the
 // top tab, its first article, the local reading order and the mobile label.
@@ -77,6 +77,7 @@ const architecture: Group[] = [
   {
     en: 'Measurements and reference', zh: '实验与参考',
     items: [
+      { en: 'Scheduling under load', zh: '多用户调度实验', link: 'runtime' },
       { en: 'Local scheduling lab', zh: '本机调度实验', link: 'app/experiment' },
       { en: 'Performance benchmarks', zh: '性能基准', link: 'benchmarks/' },
       { en: 'Glossary', zh: '术语表', link: 'reference/glossary' },
@@ -84,10 +85,11 @@ const architecture: Group[] = [
   },
 ]
 
-export const mac: Group[] = [
+const mac: Group[] = [
   {
     en: 'Set up your Mac', zh: '安装与连接',
     items: [
+      { en: 'Get started on Mac', zh: '开始使用 Mac 版', link: 'app/' },
       { en: 'Install Ollupi', zh: '安装与更新', link: 'app/install' },
       { en: 'Local or remote server', zh: '选择本机或连接服务器', link: 'app/connection' },
       { en: 'Connect a model', zh: '连接模型', link: 'app/models' },
@@ -226,11 +228,11 @@ const journal: Group[] = [
 ]
 
 export const sections: Section[] = [
-  { en: 'macOS', zh: 'macOS 桌面端', home: 'app/', groups: mac },
-  { en: 'iOS App', zh: 'iOS App', groups: iphone },
-  { en: 'Cloud deployment', zh: '云服务部署 Ollupi', groups: cloud },
-  { en: 'Architecture', zh: 'Ollupi 架构设计', groups: architecture, related: ['runtime'] },
-  { en: 'Journal', zh: '开发手记', groups: journal },
+  { en: 'macOS', zh: 'macOS 桌面端', compact: { en: 'Mac', zh: 'Mac' }, groups: mac },
+  { en: 'iOS App', zh: 'iOS App', compact: { en: 'iOS', zh: 'iOS' }, groups: iphone },
+  { en: 'Cloud deployment', zh: '云服务部署 Ollupi', compact: { en: 'Deploy', zh: '部署' }, groups: cloud },
+  { en: 'Architecture', zh: 'Ollupi 架构设计', compact: { en: 'Design', zh: '架构' }, groups: architecture },
+  { en: 'Journal', zh: '开发手记', compact: { en: 'Journal', zh: '手记' }, groups: journal },
 ]
 
 export function navigation(lang: 'en' | 'zh') {
@@ -244,11 +246,10 @@ export function navigation(lang: 'en' | 'zh') {
       items: group.items.map(item => ({ text: item[lang], link: prefix + item.link })),
     }))
     const paths = section.groups.flatMap(group => group.items.map(item => item.link))
-    const home = section.home ?? paths[0]
     nav.push({
       text: section[lang],
-      link: prefix + home,
-      activeMatch: '^' + prefix + '(?:' + [...new Set([home, ...paths, ...(section.related ?? [])])].join('|') + ')(?:index)?(?:[.]md)?$',
+      link: prefix + paths[0],
+      activeMatch: '^' + prefix + '(?:' + paths.join('|') + ')(?:index)?(?:[.]md)?$',
     })
     // Match VitePress's full relativePath. A directory prefix such as
     // integrate/ would also capture the Go articles in Architecture.

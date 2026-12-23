@@ -23,11 +23,21 @@ for (const name of new Set([...en, ...zh])) {
 const menus = new Map()
 const owner = new Map()
 function checkNavigation(route, html) {
-  const article = /class="VPDoc[ "]/.test(html)
-  if (!article && !/^(zh\/)?(runtime|app\/)$/.test(route)) return
+  if (!/class="VPDoc[ "]/.test(html)) return
+  if (!html.includes('class="crumb"') || !html.includes('id="VPSidebarNav"')) {
+    errors.add(route + ': document is missing the shared breadcrumb or chapter navigation')
+  }
   const tabs = [...html.matchAll(/<a [^>]*class="[^"]*VPNavBarMenuLink active[^"]*"[^>]*href="([^"]+)"/g)]
   if (tabs.length !== 1) return errors.add(route + ': expected one active section')
   const tab = tabs[0][1]
+  const mobile = html.match(/<nav class="chapters"[^>]*>([\s\S]*?)<\/nav>/)?.[1] ?? ''
+  const chapters = [...mobile.matchAll(/<a [^>]*href="([^"]+)"[^>]*>/g)]
+  const selected = chapters.filter(m => m[0].includes('aria-current="location"'))
+  const desktop = [...html.matchAll(/<a [^>]*class="[^"]*VPNavBarMenuLink[^"]*"[^>]*href="([^"]+)"/g)]
+  if (chapters.length !== 5 || chapters.map(m => m[1]).join() !== desktop.map(m => m[1]).join()
+      || selected.length !== 1 || selected[0][1] !== tab) {
+    errors.add(route + ': mobile sections must match the desktop navigation and active section')
+  }
   const locale = route.startsWith('zh/') ? 'zh/' : ''
   const path = route.slice(locale.length)
   const entry = {
@@ -40,7 +50,6 @@ function checkNavigation(route, html) {
     'operate/backup': 'integrate/', 'operate/access': 'integrate/', 'operate/providers': 'integrate/',
   }[path]
   if (entry && tab !== prefix + locale + entry) errors.add(route + ': incorrect section ' + tab)
-  if (!article) return
   owner.set(prefix + route, tab)
   const sidebar = html.match(/<nav [^>]*id="VPSidebarNav"[^>]*>([\s\S]*?)<\/nav>/)?.[1]
   const items = [...(sidebar ?? '').matchAll(/<a [^>]*href="([^"]+)"/g)].map(m => m[1])
@@ -60,6 +69,11 @@ for (const file of await files(dist, '.html')) {
   const ids = new Set([...html.matchAll(/\sid="([^"]+)"/g)].map(m => m[1]))
   const links = [...html.matchAll(/<a\s[^>]*?href="([^"]+)"/g)].map(m => m[1])
   if (route === '' || route === 'zh/') {
+    const mast = html.match(/<nav [^>]*id="main-links"[^>]*>([\s\S]*?)<\/nav>/)?.[1] ?? ''
+    const docs = [...mast.matchAll(/href="([^"#]+)"/g)].map(m => m[1])
+    if (docs.length !== 1 || docs[0] !== prefix + route + 'app/') {
+      errors.add(route + ': expected one Docs link in the main menu')
+    }
     const downloads = html.match(/id="downloads"[^>]*>([\s\S]*?)<\/div>/)?.[1] ?? ''
     const actions = [...downloads.matchAll(/<a [^>]*href="([^"]+)"[^>]*>/g)]
       .filter(m => m[0].includes('class="pill ')).map(m => m[1])
@@ -69,7 +83,7 @@ for (const file of await files(dist, '.html')) {
   }
   pages.set(route, { ids, links })
 }
-const articles = [...en].filter(name => !['index.md', 'runtime.md', 'app/index.md'].includes(name))
+const articles = [...en].filter(name => name !== 'index.md')
 if (owner.size !== 2 * articles.length) errors.add('Expected one section for every article in both languages')
 for (const [tab, items] of menus) {
   for (const item of items) {
@@ -77,8 +91,7 @@ for (const [tab, items] of menus) {
   }
 }
 if (!pages.has('') || !pages.has('zh/')) throw Error('Build both home pages first')
-// The guide hub replaces the article sidebar. Check both entry points and
-// ensure every topic remains reachable when the sidebar groups change.
+// All section entries are articles. Check downloads and links between tasks.
 const { desktop } = JSON.parse(await readFile(join(root, '.vitepress/engine.json'), 'utf8'))
 const installer = `https://github.com/ollupi/ollupi-desktop/releases/download/${desktop}/Ollupi-${desktop.slice(1)}-arm64.dmg`
 for (const locale of ['', 'zh/']) {
@@ -100,6 +113,8 @@ for (const locale of ['', 'zh/']) {
   // These are the handoffs after installation. Each step should lead to the
   // relevant task directly, even when the next page belongs to another section.
   const handoffs = {
+    'app/': ['app/install', 'app/models', 'app/connection#remote', 'app/workspaces'],
+    'runtime': ['app/experiment', 'benchmarks/#shared-window'],
     'app/install': ['app/connection#remote', 'app/models'],
     'iphone/': ['iphone/connect'],
     'iphone/connect': ['app/clients', 'operate/access'],
@@ -114,19 +129,14 @@ for (const locale of ['', 'zh/']) {
       if (!links.includes(prefix + locale + to)) errors.add(locale + from + ': missing link to ' + to)
     }
   }
-  const route = locale + 'app/'
-  const hub = prefix + route
-  if (!pages.get(locale)?.links.includes(hub)) errors.add(locale + ': missing link to guides')
-  const links = new Set(pages.get(route)?.links)
-  const topics = menus.get(hub)
-  if (!topics) errors.add(route + ': missing guide section')
+  for (const path of ['app/', 'iphone/', 'integrate/', 'architecture/', 'journal/']) {
+    const entry = prefix + locale + path
+    if (menus.get(entry)?.[0] !== entry) errors.add(entry + ': section must open at its first article')
+  }
   const iosLinks = pages.get(locale + 'iphone/')?.links ?? []
   const iosRepo = 'https://github.com/ollupi/ollupi-ios'
   if (!iosLinks.includes(iosRepo) || !iosLinks.some(h => h.startsWith(iosRepo + '/archive/refs/tags/'))) {
     errors.add(locale + ': missing iOS source or repository')
-  }
-  for (const item of topics ?? []) {
-    if (!links.has(item)) errors.add(route + ': missing guide link ' + item)
   }
 }
 for (const [route, { links }] of pages) {
