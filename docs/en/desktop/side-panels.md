@@ -24,6 +24,10 @@ The renderer attaches through the authenticated `/terminals/{terminal}` WebSocke
 
 ## Other panels
 
-Tasks derives the latest completed `update_plan` call from the timeline. Context summarizes recorded model-call and compaction statistics. Todos is available in the Super Agent hub. Conversation Permissions edits the most specific policy and rule layer; reporting-subagent conversations remain read-only and do not have this panel.
+Tasks uses `turnTasks` to select the active turn or show the last ended turn as history. `latestPlan` takes the last successful built-in `update_plan` in that turn. The panel labels plans that predate a follow-up message. The completion count covers all steps the main agent marked complete.
+
+A launch links to its plan step by `step_id`. Selecting that step opens its conversation. Legacy launches without IDs appear separately. `reportOf` matches reports by launch ID. A report never marks a plan step complete. An ended turn with a missing report shows “No report”. The panel indicates when older messages are still unloaded.
+
+Context summarizes recorded model-call and compaction statistics. Todos is available in the Super Agent hub. Conversation Permissions edits the most specific policy and rule layer. Reporting-subagent conversations remain read-only and do not have this panel.
 
 The Browser implementation is documented separately in [Built-in browser](/desktop/browser).

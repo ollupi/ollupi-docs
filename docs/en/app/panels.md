@@ -46,6 +46,8 @@ One terminal is shared by a workspace and environment. It keeps running on the s
 
 ## Tasks, context and todos
 
-**Tasks** shows the agent's latest plan and completion count. **Context** shows current prompt usage and compaction history. **Todos** belongs to the hub and tracks work assigned to project conversations.
+**Tasks** shows this turn's plan, completed steps and update time. The plan identifies who owns each step before work is assigned. Once a subagent starts, select its step to open its conversation. **Reported** means the result arrived. **Accepted** means the main agent marked the step complete after review. When the turn ends, its record stays visible until the next turn starts.
+
+**Context** shows current prompt usage and compaction history. **Todos** belongs to the hub and tracks work assigned to project conversations.
 
 Open **Usage** in the sidebar to see tokens by day, workspace, API and model. Choose today, the last 7 or 30 days, this month, or a custom range including both dates.

@@ -60,9 +60,9 @@
 | `workspace` | `run_command`、`claude`、`edit_file`、`write_file` | 否 | 两段式；前两个后台可选 |
 | `workspace` | `read_file`、`glob`、`grep` | 是 | 见[读文件和搜索](#读文件和搜索) |
 | `web` | `web_fetch` | 否 | 见[网页](#网页) |
-| `plan` | `update_plan` | 是 | `explanation`（≤500）、`plan[]`（1 到 12 步） |
+| `plan` | `update_plan` | 是 | `explanation`（≤500）、`plan[]`（1 到 12 步），委派步骤须有 `id`、`owner` |
 | `user_input` | `request_user_input` | 是 | 1 到 4 个问题，见[提问的请求与类型](https://github.com/0xfakeSpike/ollupi/blob/v0.35.49/gateway/protocol.go) |
-| `subagents` | `general-sub-agent`、`explore-sub-agent`、`verify-sub-agent` | 是 | `description`（1 到 80）、`prompt`（1 到 20000） |
+| `subagents` | `general-sub-agent`、`explore-sub-agent`、`verify-sub-agent` | 是 | `step_id`、`description`（1 到 80）、`prompt`（1 到 20000） |
 | `context` | `read_tool_output` | 是 | `output_id`、`offset`、`length`（默认 8000，上限 20000） |
 | `deferred_tools` | `load_tools` | 是 | `names[]`，见[延迟加载](#延迟加载) |
 | `memory` | `memory_search` | 是 | 见[记忆](/zh/engine/memory) |
@@ -72,7 +72,7 @@
 | `cron` | `create_scheduled_job`、`pause_scheduled_job`、`delete_scheduled_job`、`list_scheduled_jobs` | `list_scheduled_jobs` | 见[定时任务](/zh/engine/cron) |
 | `tool_registry` | `list_tool_providers`、`list_tools_for_provider` | 是 | 自省 |
 
-子 agent 工具只在这类子 agent 自己要用的工具（除 `context` 以外）还对当前角色可见时出现（`agent.Launchable`），否则删掉同名工具；子 agent 都看不到 `subagents`、`cron`、`hub`。
+主 agent 须能使用 `update_plan`，且子角色有可用的工作工具，才会看到对应的派发工具。先写计划，再以 `step_id` 派发给计划中标记的 `general`、`explore` 或 `verify` 角色。两次调用可在同一回复中按顺序提交。委派步骤在主方验收前保持 `pending`。子 agent 都看不到 `subagents`、`cron`、`hub`。
 
 ### 读文件和搜索
 

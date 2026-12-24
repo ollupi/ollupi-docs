@@ -6,6 +6,8 @@ When definitions exceed 10% of input, roles with a core set and `load_tools` sen
 
 Each call has one durable item with approval, start and result details. After a restart the engine checks this item to determine where execution stopped. See [Execution model](/engine/execution) and [Persistence and recovery](/engine/persistence).
 
+Delegation requires access to `update_plan` and usable tools for the child role. Assign each delegated step a unique `id` and an `owner` of `general`, `explore` or `verify`. Pass the same ID as `step_id` to that role's launch tool. The plan and the launches can appear in order in one response. Keep the step pending until the main agent checks its report.
+
 [Full guide in Chinese](/zh/engine/tools)
 
 The full page covers:
