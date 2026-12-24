@@ -36,7 +36,7 @@ interface PanelState {
 | `tasks` | `TasksPanel` | `normal`，320px | 会话 |
 | `todos` | `TodosPanel` | `normal`，320px | Super Agent 的工作区 |
 | `context` | `ContextPanel` | `normal`，320px | 会话 |
-| `permissions` | `PermissionsPanel` | `normal`，320px | 会话，子 agent 会话没有；不占标题栏胶囊，从输入框的审批策略菜单进 |
+| `permissions` | `PermissionsPanel` | `normal`，320px | 会话，子 agent 会话没有；不占标题栏按钮位置，从输入框的审批策略菜单进 |
 
 草稿页总能打开浏览器；普通草稿即使显示“无工作区”，也已经解析为所选环境的 scratch workspace，所以文件和终端仍能出现。**面板开关和当前文件按会话保存，资源则按工作区与环境一起解析**：`WorkspacePanel` 用 `${workspace.id}:${environmentId}` 做 React key，并把 `environmentId` 传给每个 gateway 调用。同一仓库在两个环境里是两份 checkout，不共享文件树、Git 改动或终端；只有同一用户、工作区和环境组合才会复用服务端终端。浏览器仍按会话 ID 分标签页，并由 Desktop 设备执行。
 
@@ -48,7 +48,7 @@ interface PanelState {
 - **持久化**：每个面板的宽度分别存在 `localStorage` 的 `ollupi.panelWidths`，读取时丢掉小于 `MIN_WIDTH` 的值。
 - 浏览器页面和 PDF 阅读器会抢指针：拖动时浏览器隐藏页面视图，PDF 的 `iframe` 加 `pointer-events-none`。主进程盖在面板上的内容从手柄右边开始（`CLEAR_OF_EDGE`，`ml-1.5`）。
 
-屏幕根（`@container/screen`）不到 768px 时，面板不再并排，改为从右边盖在对话上：绝对定位、左边 22px 圆角（`rounded-l-3xl`）、`shadow-lg`，最宽 `calc(100%-3rem)`，总给对话留出看得到的部分。
+屏幕根（`@container/screen`）不到 768px 时，面板不再并排，改为从右边盖在对话上：绝对定位、左边 12px 圆角（`rounded-l-2xl`）、`shadow-lg`，最宽 `calc(100%-3rem)`，总给对话留出看得到的部分。
 
 ## 文件
 
@@ -76,7 +76,7 @@ PDF 字节转成 blob URL 放进 `iframe`，使用 Chromium 阅读器；图片�
 
 ## 待办
 
-只在 Super Agent 的工作区有：它没有项目文件，列的是分给各个会话的事。标题栏里它是第一个胶囊。
+只在 Super Agent 的工作区有：它没有项目文件，列的是分给各个会话的事。标题栏里它是第一个按钮。
 
 数据来自 `todo/list`（`LIMIT` = 2000；返回的 `more` 为真时面板说"待办比这里列出的更多"），之后跟着 `todo/changed`，哪条变了换哪行。读不出来时显示原因（`loadFailed`），不伪装成空列表。
 
@@ -84,7 +84,7 @@ PDF 字节转成 blob URL 放进 `iframe`，使用 Chromium 阅读器；图片�
 
 每行两行：第一行复选框和标题（最多两行），第二行是项目区域色的标签、备注、结果、那个会话的状态胶囊和打开会话的按钮；指针停上去或聚焦时，右侧浮出完成、放弃、指派三个动作（指派是一个 `Picker`，选"不分派"就回到未分派）。
 
-勾选完成或放弃调 `todo/update` 改 `status`，再点一次恢复；指派只改 `threadId`，不改状态。结束的待办落在下面的**归档**里，按月分胶囊（`endedAt`，没有时用 `updatedAt` 的前 7 位），月份新的在前，点开才列。协议见 [待办](https://github.com/0xfakeSpike/ollupi/blob/v0.35.39/gateway/protocol.go)。
+勾选完成或放弃调 `todo/update` 改 `status`，再点一次恢复；指派只改 `threadId`，不改状态。结束的待办落在下面的**归档**里，用月份按钮切换（`endedAt`，没有时用 `updatedAt` 的前 7 位），月份新的在前，点开才列。协议见 [待办](https://github.com/0xfakeSpike/ollupi/blob/v0.35.39/gateway/protocol.go)。
 
 ## 上下文
 

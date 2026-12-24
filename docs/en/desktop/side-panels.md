@@ -10,6 +10,8 @@ Workspace resources are not keyed by `workspaceId` alone. `WorkspacePanel` const
 
 Browser tabs follow the conversation but belong to the Desktop device rather than the Sandbox. The draft's panel and browser tabs are handed to the new conversation after its first message. Archiving or deleting a conversation forgets its panel and browser tabs.
 
+When the main area is narrower than 768px, the panel overlays the conversation from the right. Its left corners have a 12px radius (`rounded-l-2xl`).
+
 ## Files
 
 `domains/files.ts` calls the Ollupi gateway rather than reading Desktop's filesystem. Returning to a conversation leaves the Files and Terminal panels closed until you reopen them. The Files panel remembers the selected file. Both `workspace/listFiles` and `workspace/readFile` carry the workspace and environment; the engine canonicalizes every relative path through that Sandbox and rejects paths that leave the checkout, including symlinks.
