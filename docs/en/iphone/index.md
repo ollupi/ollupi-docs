@@ -2,7 +2,7 @@
 
 Sign the app in Xcode on a Mac to install it on your iPhone. Already installed? [Connect your server](/iphone/connect).
 
-<a class="ios-source" href="https://github.com/ollupi/ollupi-ios/archive/refs/tags/v1.0.11.zip">Download iOS source · v1.0.11</a> [View on GitHub](https://github.com/ollupi/ollupi-ios)
+<a class="ios-source" href="https://github.com/ollupi/ollupi-ios/archive/refs/tags/v1.0.12.zip">Download iOS source · v1.0.12</a> [View on GitHub](https://github.com/ollupi/ollupi-ios)
 
 ## Install on your iPhone {#choose-a-build}
 
@@ -13,7 +13,7 @@ You need an iPhone running iOS 27 or later and a Mac with Xcode and the iOS 27 S
 3. Connect your iPhone and enable Developer Mode if prompted. Select the phone as the run destination and press **⌘R** to install and launch.
 
 ::: details Try the simulator build on a Mac
-On an Apple silicon Mac, start an iOS 27 simulator in Xcode. [Download the arm64 simulator build](https://github.com/ollupi/ollupi-ios/releases/download/v1.0.11/Ollupi-iOS-1.0.11-arm64-simulator.zip), unzip it and run the following commands in the folder containing `Ollupi.app`. This build only runs in the simulator.
+On an Apple silicon Mac, start an iOS 27 simulator in Xcode. [Download the arm64 simulator build](https://github.com/ollupi/ollupi-ios/releases/download/v1.0.12/Ollupi-iOS-1.0.12-arm64-simulator.zip), unzip it and run the following commands in the folder containing `Ollupi.app`. This build only runs in the simulator.
 
 ```sh
 xcrun simctl install booted Ollupi.app
