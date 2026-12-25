@@ -27,6 +27,20 @@ pnpm dev
 
 GitHub Actions 在未配置仓库变量时使用项目路径 `/ollupi-docs/`。切换域名时，在 Pages 配置自定义域名和对应 DNS，将 Actions 仓库变量 `OLLUPI_SITE_URL` 设为 `https://ollupi.app/`，再运行 Deploy。变量只用于生成资源链接、规范网址和站点地图，不会配置 DNS。可在本机用 `OLLUPI_SITE_URL=https://ollupi.app/ pnpm build` 验证子路径。
 
+## 共享图片资产（统一存放在本仓库）
+
+`ollupi-docs` 是 Ollupi 品牌 Logo 与客户端截图的**唯一源头**：
+
+- **品牌 SVG**：`docs/public/logo/` → 分发到 `ollupi-desktop/assets/brand/`
+- **iOS 截图**：`docs/public/screenshots/ios/` → 分发到 `ollupi-ios/docs/screenshots/` 与 `docs/.vitepress/theme/product/`
+
+在本仓库更新图片后运行（支持通过 `OLLUPI_SOURCES` 指定父目录）：
+
+```bash
+pnpm sync:assets
+pnpm check:assets
+```
+
 ## Before publishing
 
 1. Read the [version baseline](docs/.vitepress/engine.json). Compare changes in both source repositories since those tags. The Mac download URL uses the reviewed Desktop version. Verify the arm64 DMG is available on the stable release before updating that version. Check UI labels in Desktop’s renderer messages, runtime behavior against the scheduler and store, and deployment examples against the launcher. Preserve benchmark versions and historical articles.
