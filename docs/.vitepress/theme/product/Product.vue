@@ -115,9 +115,9 @@ const questions = [
         <div class="landscape" aria-hidden="true">
           <img :src="withBase('/dusk.webp')" alt="" fetchpriority="high">
         </div>
-        <h1>{{ t('不在电脑前，', 'Hand it over. ') }}<em>{{ t('也在掌控中。', 'Walk away.') }}</em></h1>
-        <p>{{ t('在 Mac 上把任务交给你的 AI 助手。', 'Give your AI assistant a task on Mac.') }}<br>
-          {{ t('也可自建服务器，在 iPhone 上跟进和审批。', 'Add your own server to follow up and approve work on iPhone.') }}</p>
+        <h1>{{ t('就算你一下子给我一万个任务，', 'Throw ten thousand tasks at me at once — ') }}<em>{{ t('我也接得住。', 'I can handle them all.') }}</em></h1>
+        <p>{{ t('面向高并发场景的开源 Agent 框架。在 Mac 上轻松开启任务，', 'An open-source agent framework built for high concurrency.') }}<br>
+          {{ t('自建服务器后可跨设备持续运行，在 iPhone 上跟进与审批。', 'Start on Mac, keep thousands running on your server, and approve from iPhone.') }}</p>
         <a class="local-model" href="#qwen4">
           {{ t('接入本地 Qwen4，无需购买 Token', 'Use local Qwen4 with no per-token fees') }}
           <ArrowRight :size="17" aria-hidden="true" />

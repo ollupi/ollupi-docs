@@ -1,14 +1,14 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# `ollupi-docs` is the single source of truth for shared Ollupi media assets:
-#   - Brand SVGs:       docs/public/logo/*.svg        -> ollupi-desktop/assets/brand/
-#   - iOS screenshots:  docs/public/screenshots/ios/  -> ollupi-ios/docs/screenshots/
-#                                                        & docs/.vitepress/theme/product/
+# Shared Ollupi media assets sync script:
+#   - Brand SVGs (source: ollupi-desktop/assets/brand/) -> docs/public/logo/
+#   - iOS screenshots (source: docs/public/screenshots/ios/) -> ollupi-ios/docs/screenshots/
+#                                                               & docs/.vitepress/theme/product/
 #
 # Usage:
-#   bash scripts/sync-assets.sh          # propagate assets from ollupi-docs to sibling repos
-#   bash scripts/sync-assets.sh --check  # verify sibling repos match ollupi-docs
+#   bash scripts/sync-assets.sh          # sync all shared assets
+#   bash scripts/sync-assets.sh --check  # verify all shared assets are in sync
 
 MODE="sync"
 if [[ "${1:-}" == "--check" ]]; then
@@ -18,10 +18,10 @@ fi
 DOCS_ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 SOURCES="${OLLUPI_SOURCES:-$(cd "$DOCS_ROOT/.." && pwd)}"
 
-LOGO_SRC="$DOCS_ROOT/docs/public/logo"
+LOGO_DST="$DOCS_ROOT/docs/public/logo"
 IOS_SHOTS_SRC="$DOCS_ROOT/docs/public/screenshots/ios"
 
-DESKTOP_BRAND_DST="$SOURCES/ollupi-desktop/assets/brand"
+DESKTOP_BRAND_SRC="$SOURCES/ollupi-desktop/assets/brand"
 IOS_SHOTS_DST="$SOURCES/ollupi-ios/docs/screenshots"
 PRODUCT_DST="$DOCS_ROOT/docs/.vitepress/theme/product"
 
@@ -83,7 +83,7 @@ sync_file() {
 }
 
 for name in "${BRAND_FILES[@]}"; do
-  sync_file "$LOGO_SRC/$name" "$DESKTOP_BRAND_DST/$name" "ollupi-desktop/assets/brand/$name"
+  sync_file "$DESKTOP_BRAND_SRC/$name" "$LOGO_DST/$name" "docs/public/logo/$name"
 done
 
 for name in "${IOS_SHOT_FILES[@]}"; do

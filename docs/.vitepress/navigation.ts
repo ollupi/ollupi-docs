@@ -228,11 +228,11 @@ const journal: Group[] = [
 ]
 
 export const sections: Section[] = [
-  { en: 'macOS', zh: 'macOS 桌面端', compact: { en: 'Mac', zh: 'Mac' }, groups: mac },
-  { en: 'iOS App', zh: 'iOS App', compact: { en: 'iOS', zh: 'iOS' }, groups: iphone },
-  { en: 'Cloud deployment', zh: '云服务部署 Ollupi', compact: { en: 'Deploy', zh: '部署' }, groups: cloud },
-  { en: 'Architecture', zh: 'Ollupi 架构设计', compact: { en: 'Design', zh: '架构' }, groups: architecture },
-  { en: 'Journal', zh: '开发手记', compact: { en: 'Journal', zh: '手记' }, groups: journal },
+  { en: 'Mac', zh: 'Mac', compact: { en: 'Mac', zh: 'Mac' }, groups: mac },
+  { en: 'iOS', zh: 'iOS', compact: { en: 'iOS', zh: 'iOS' }, groups: iphone },
+  { en: 'Deploy', zh: '部署', compact: { en: 'Deploy', zh: '部署' }, groups: cloud },
+  { en: 'Architecture', zh: '架构', compact: { en: 'Design', zh: '架构' }, groups: architecture },
+  { en: 'Journal', zh: '手记', compact: { en: 'Journal', zh: '手记' }, groups: journal },
 ]
 
 export function navigation(lang: 'en' | 'zh') {
