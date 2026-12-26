@@ -32,10 +32,7 @@ BRAND_FILES=(
   app-icon-small.svg
   app-icon.svg
   favicon.svg
-  logo-dark.svg
-  logo.svg
   mark-dusk.svg
-  mark-mono.svg
   mark.svg
   wordmark-dark.svg
   wordmark.svg
