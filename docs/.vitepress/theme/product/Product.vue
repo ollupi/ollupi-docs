@@ -6,6 +6,7 @@ import { desktopRepo, github, download, releases, useProduct } from './site'
 import Demo from './Demo.vue'
 import LocalModel from './LocalModel.vue'
 import Concurrency from './Concurrency.vue'
+import WolfBreakout from './WolfBreakout.vue'
 import './product.css'
 
 const { t, doc } = useProduct()
@@ -215,5 +216,6 @@ const questions = [
       <a :href="releases">{{ t('版本更新', 'Releases') }}</a>
       <a :href="desktopRepo">GitHub</a>
     </footer>
+    <WolfBreakout />
   </div>
 </template>
