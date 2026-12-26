@@ -77,7 +77,7 @@ const questions = [
     <a class="skip" href="#intro">{{ t('跳至主要内容', 'Skip to content') }}</a>
     <header class="mast" @keydown.esc="open = false; menuButton?.focus()">
       <a class="brand" :href="doc('')" :aria-label="site.title">
-        <img :src="withBase('/logo/mark-dusk.svg')" alt="">
+        <WolfBreakout />
         <img :src="withBase('/logo/wordmark.svg')" alt="">
         <span v-if="lang.startsWith('zh')" class="brand-zh">欧噜比</span>
       </a>
@@ -216,6 +216,5 @@ const questions = [
       <a :href="releases">{{ t('版本更新', 'Releases') }}</a>
       <a :href="desktopRepo">GitHub</a>
     </footer>
-    <WolfBreakout />
   </div>
 </template>
