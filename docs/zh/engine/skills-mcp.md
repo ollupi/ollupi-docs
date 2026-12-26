@@ -13,11 +13,11 @@
 | `Name` | 1–64 个小写字母、数字与连字符 |
 | `Description` | 必填，最多 1024 rune |
 | `Version` | 可选 |
-| `Instructions` | 必填，最多 20000 rune、500 行 |
+| `Instructions` | 必填，最多 32768 rune、500 行 |
 | `Roles` | 至少一个当前角色，不能重复 |
-| `Files` | 最多 200 个可读 UTF-8 文件；说明与文件合计最多 2 MiB |
+| `Files` | 最多 200 个普通文件，说明与文件合计最多 2 MiB |
 
-资源路径必须是 package 内的相对路径，不能是 `SKILL.md`，允许的扩展名包括 `.md`、`.txt`、`.json`、`.yaml`、`.yml`、`.toml`、`.go`、`.py`、`.js`、`.ts`、`.sh`。保存时按内容计算 digest。
+支持二进制资源的新版引擎对资源扩展名没有限制。文件路径必须是技能内的相对路径，根目录的 `SKILL.md` 和 `.digest` 分别用于说明和沙箱缓存。保存时按内容计算 digest。目录导入忽略隐藏路径，不跟随符号链接。
 
 可分配的角色只有六个：
 
@@ -39,19 +39,21 @@
 
 `skill/parse` 接收 folder 名和 base64 文件；`SKILL.md` 的 frontmatter/正文只负责导入，保存后以结构化 package 为事实。`app.SetSkill` 会以当前 `agent.Names` 校验角色，因此旧角色名会被拒绝。
 
+新版协议的 `skill/parse` 返回值、`skill/read` 返回值和 `skill/set` 参数中，每个资源必须提供 `text` 或 `data` 其中一项。空文件可写成 `"text": ""`。二进制字节通过 `data` 的 Base64 字符串传输，在数据库和沙箱中按原始字节保存。
+
 ## 技能怎样进入一轮
 
 `skills` provider 暴露三个只读工具：
 
 | 工具 | 作用 |
 |---|---|
-| `list_skills` | 只列调用者角色拥有的技能 |
+| `list_skills` | 按名称和描述搜索调用者角色可用的技能，分页返回名称和描述 |
 | `activate_skill` | 校验角色，返回元数据，把完整 instructions 作为 `agent_skill` artifact 写入会话 |
-| `read_skill_resource` | 分页读取技能列出的资源，默认 12000、最多 30000 rune |
+| `read_skill_resource` | 分页读取当前已激活技能的文本资源，默认 12000、最多 30000 rune |
 
 激活有资源文件的技能时，provider 通过会话环境的 `sandbox.Box` 把文件写入第一个 root 下的 `.ollupi/skills/<name>`，并用 `.digest` 避免重复写同一版本。文件在哪里、能否执行、能否联网都由该环境的 provider 决定；引擎没有宿主本地技能目录。
 
-artifact 随 `ToolResult` 落库，重启后仍在。提示词按角色列出可用技能；激活后的说明在上下文窗口预算内保持有效。支持文件仍需用返回的目录或 `read_skill_resource` 按需读取。
+artifact 随 `ToolResult` 落库，重启后仍在。提示词按角色列出可用技能；激活后的说明在上下文窗口预算内保持有效。脚本可从返回的目录读取二进制资源。
 
 技能属于用户。工作区的 provider 开关可以整体禁用 `skills` 工具，但不会改变数据库里保存的 package。角色和权限的细节见[执行模型](/zh/engine/execution#子-agent)与[审批与权限](/zh/engine/permissions)。
 

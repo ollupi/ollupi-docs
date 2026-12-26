@@ -8,7 +8,11 @@ A skill is a name, a description that tells an agent when to use it, instruction
 
 A skill can be assigned to the main agent, Super Agent, general subagent, explore subagent and verify subagent. Assigning it to the main agent covers both the full and compact main-agent roles, so changing models does not drop it.
 
-Create a skill in the editor or import a folder whose `SKILL.md` is accompanied by scripts or references. Ollupi validates the whole package before replacing anything. Desktop's managed local server does not inject a built-in illustration skill; a standalone deployment only seeds new profiles when its operator starts `ollupi serve` with `--starter-skills`.
+Create a skill in the editor or import a folder whose `SKILL.md` is accompanied by scripts or references. Ollupi validates the whole package before replacing anything.
+
+On engines with binary resource support, imported skills can include images, fonts, Office templates and other regular files. Scripts can use the original bytes in the skill directory after activation. Folder imports ignore hidden paths and symbolic links. Each skill allows up to 200 files and 2 MiB of instructions and resources combined. Reimport the original folder to recover files skipped by older engines.
+
+Desktop's managed local server does not inject a built-in illustration skill; a standalone deployment only seeds new profiles when its operator starts `ollupi serve` with `--starter-skills`.
 
 ## Built-in tools
 
