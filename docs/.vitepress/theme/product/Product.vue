@@ -113,9 +113,12 @@ const questions = [
     </header>
     <main id="intro" @click="open = false; closeDownloads()">
       <section class="hero">
-        <div class="landscape" aria-hidden="true">
-          <img :src="withBase('/dusk.webp')" alt="" fetchpriority="high">
-        </div>
+        <div class="hero-backdrop" aria-hidden="true" />
+        <a class="hero-eyebrow" href="#concurrency">
+          <span class="hero-dot" aria-hidden="true" />
+          {{ t('MIT 开源 · 10,000 并发实测回放', 'Open source · 10k concurrency benchmark') }}
+          <ArrowRight :size="14" aria-hidden="true" />
+        </a>
         <h1>{{ t('就算你一下子给我一万个任务，', 'Throw ten thousand tasks at me at once — ') }}<em>{{ t('我也接得住。', 'I can handle them all.') }}</em></h1>
         <p>{{ t('面向高并发场景的开源 Agent 框架。在 Mac 上轻松开启任务，', 'An open-source agent framework built for high concurrency.') }}<br>
           {{ t('自建服务器后可跨设备持续运行，在 iPhone 上跟进与审批。', 'Start on Mac, keep thousands running on your server, and approve from iPhone.') }}</p>
