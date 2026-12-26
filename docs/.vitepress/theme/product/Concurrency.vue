@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, onUnmounted, ref } from 'vue'
 import { ArrowRight, Pause, Play, RotateCcw } from '@lucide/vue'
+import SchedulingFlow from './SchedulingFlow.vue'
 import { data as samples } from './burst.data'
 import { useProduct } from './site'
 
@@ -45,7 +46,7 @@ const fill = computed(() => {
     <div class="story">
       <h2 id="burst-title">{{ t('1 万个对话，', '10,000 chats.') }}<br>{{ t('忙而不乱。', 'Under control.') }}</h2>
       <p>
-        <strong>{{ t('LLM 调用和工具调用都异步执行。', 'LLM and tool calls run asynchronously.') }}</strong>{{ t('一个对话在等模型回复或工具结果时，会让出执行名额，其他对话可以继续。Ollupi 分别控制模型和工具的并发，超出名额的请求先排队。', ' While one chat waits for a model response or a tool result, other chats can use its execution slot. Model and tool calls have separate limits. Extra requests queue until a slot opens.') }}
+        <strong>{{ t('大量对话同时进入就绪队列。', 'Incoming chats enter a shared ready queue.') }}</strong>{{ t('调度器并行取出对话，按需把 LLM 调用和工具调用送入各自的队列。两组执行器分别取任务，各有并发上限。对话等待结果时会让出执行名额，其他对话可以继续。', ' Schedulers pick up chats in parallel and route LLM and tool calls to separate queues. Each queue has its own workers and concurrency limit. While a chat waits for a result, its slot is free for another chat.') }}
       </p>
       <p>{{ t('我们在一台 Mac 上给 1 万个对话各发了一条消息，等全部提交后才让模拟模型开始回复。95.6 秒后，1 万轮全部完成。', 'On one Mac, we sent a message to each of 10,000 chats before letting a mock model respond. All 10,000 turns finished in 95.6 seconds after release.') }}</p>
       <div class="links">
@@ -53,7 +54,7 @@ const fill = computed(() => {
         <a :href="doc('benchmarks/#burst-10k')">{{ t('查看压测报告', 'Benchmark report') }} <ArrowRight /></a>
       </div>
     </div>
-    <div class="replay" role="group" :aria-label="t('万级会话压测回放', '10,000-chat benchmark replay')">
+    <div class="panel replay" role="group" :aria-label="t('万级会话压测回放', '10,000-chat benchmark replay')">
       <div class="line">
         <strong>{{ t('压测回放 · 模拟模型', 'Test replay · Mock model') }}</strong>
         <span>10×</span>
@@ -78,6 +79,7 @@ const fill = computed(() => {
       </div>
     </div>
     <small>{{ t('本次压测将模型并发设为 32，未调用工具。实际等待时间取决于模型、工具耗时和服务器负载。', 'This test used a model concurrency limit of 32 and no tools. Actual wait times depend on model speed, tool duration and server load.') }}</small>
+    <SchedulingFlow class="panel flow" />
   </section>
 </template>
 
@@ -98,7 +100,7 @@ const fill = computed(() => {
 .story strong { color: var(--ink); }
 .links, .line, .controls button { display: flex; align-items: center; }
 .links { gap: 8px 20px; flex-wrap: wrap; margin-top: 24px; }
-.replay {
+.panel {
   min-width: 0;
   padding: clamp(20px, 2.2vw, 32px);
   background: linear-gradient(145deg, #27243f, #483761);
@@ -108,6 +110,7 @@ const fill = computed(() => {
   font-variant-numeric: tabular-nums;
   box-shadow: 0 18px 40px -15px #301f5755;
 }
+.flow { grid-column: 1/-1; }
 .line { justify-content: space-between; gap: 8px; }
 .line strong { font-weight: 660; }
 .numbers { margin: 18px 0 12px; flex-wrap: wrap; }
@@ -131,7 +134,7 @@ const fill = computed(() => {
   .product .burst { width: 93%; padding: 26px 12px; gap: 18px; border-radius: 24px; }
   .story, .burst small { padding: 0 9px; }
   .burst .story h2 { font-size: clamp(28px, 8.2vw, 36px); }
-  .replay { padding: 16px 12px; font-size: 13px; border-radius: 17px; }
+  .panel { padding: 16px 12px; font-size: 13px; border-radius: 17px; }
   .controls { gap: 7px; font-size: 12px; }
   .controls button { padding: 10px; }
   .numbers { font-size: 12px; }
