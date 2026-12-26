@@ -1,9 +1,9 @@
 <script setup lang="ts">
-import { onBeforeUnmount, onMounted, ref } from 'vue'
+import { nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
 import { withBase } from 'vitepress'
 import { renderWolf, WolfAnimator, type WolfState } from './wolfEngine'
 
-const STORAGE_KEY = 'ollupi:breakout-seen:v2'
+const STORAGE_KEY = 'ollupi:breakout-seen:v3'
 const SIZE = 180
 const TOTAL_SEC = 4.1
 
@@ -28,8 +28,8 @@ function stop() {
 function play() {
   stop()
   playing.value = true
-  requestAnimationFrame(() => {
-    const canvas = canvasRef.current
+  void nextTick(() => {
+    const canvas = canvasRef.value
     if (!canvas) return
     const ctx = canvas.getContext('2d')
     if (!ctx) return
@@ -125,12 +125,12 @@ onMounted(() => {
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
   if (reduced) return
   try {
-    if (!window.localStorage.getItem(STORAGE_KEY)) {
-      window.localStorage.setItem(STORAGE_KEY, '1')
+    if (!window.sessionStorage.getItem(STORAGE_KEY)) {
+      window.sessionStorage.setItem(STORAGE_KEY, '1')
       window.setTimeout(play, 260)
     }
   } catch {
-    // ignore storage restrictions
+    window.setTimeout(play, 260)
   }
 })
 
