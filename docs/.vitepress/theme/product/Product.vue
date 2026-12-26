@@ -7,6 +7,7 @@ import Demo from './Demo.vue'
 import LocalModel from './LocalModel.vue'
 import Concurrency from './Concurrency.vue'
 import WolfBreakout from './WolfBreakout.vue'
+import HeroHillWolf from './HeroHillWolf.vue'
 import './product.css'
 
 const { t, doc } = useProduct()
@@ -115,6 +116,7 @@ const questions = [
       <section class="hero">
         <div class="landscape" aria-hidden="true">
           <img :src="withBase('/dusk.webp')" alt="" fetchpriority="high">
+          <HeroHillWolf />
         </div>
         <h1>{{ t('就算你一下子给我一万个任务，', 'Throw ten thousand tasks at me at once — ') }}<em>{{ t('我也接得住。', 'I can handle them all.') }}</em></h1>
         <p>{{ t('面向高并发场景的开源 Agent 框架。在 Mac 上轻松开启任务，', 'An open-source agent framework built for high concurrency.') }}<br>
