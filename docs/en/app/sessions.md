@@ -18,7 +18,7 @@ Go to **Settings → General** to see the cache size for this profile. Choose **
 
 Attachments upload to the connected Ollupi server and stay with the conversation. Uploading a copy does not grant access to the enclosing folder. Workspace files live in the selected environment, which may be remote.
 
-New conversation drafts are separate per workspace. The selected workspace controls approvals and existing drafts retain their model. Reattach files after reloading the window.
+Desktop keeps separate drafts for each server, profile and workspace. Switching servers or profiles clears the search box. The selected workspace controls approvals and existing drafts retain their model. Reattach files after reloading the window.
 
 ## After sending
 

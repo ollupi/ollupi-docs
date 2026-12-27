@@ -13,7 +13,7 @@ Each research conversation includes the source link, an excerpt, photo links and
 
 ## Repeated posts and privacy
 
-Desktop saves your focus. Radar keeps no separate post log. The scan and project conversations remain in normal conversation history and their contents go to the configured server and model. Radar remembers up to 1,000 recently reviewed post IDs in memory per connection. After reconnecting, it may review a post again. Sending the same post to the same project reuses the existing conversation without adding a duplicate task.
+Desktop saves your focus separately for each server and profile. If you used a shared focus in an earlier version, enter it again for the profiles that need it. Radar keeps no separate post log. The scan and project conversations remain in normal conversation history and their contents go to the configured server and model. Radar remembers up to 1,000 recently reviewed post IDs in memory per connection. After reconnecting, it may review a post again. Sending the same post to the same project reuses the existing conversation without adding a duplicate task.
 
 ## If Radar cannot read posts
 
