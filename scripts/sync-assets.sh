@@ -27,7 +27,10 @@ PRODUCT_DST="$DOCS_ROOT/docs/.vitepress/theme/product"
 
 BRAND_FILES=(
   app-icon-16.svg
+  app-icon-dusk-dark-square.svg
+  app-icon-dusk-small.svg
   app-icon-dusk-square.svg
+  app-icon-dusk-tinted-square.svg
   app-icon-dusk.svg
   app-icon-small.svg
   app-icon.svg
@@ -83,6 +86,9 @@ for name in "${BRAND_FILES[@]}"; do
   sync_file "$DESKTOP_BRAND_SRC/$name" "$LOGO_DST/$name" "docs/public/logo/$name"
 done
 
+sync_file "$SOURCES/ollupi-desktop/apps/desktop/src/renderer/src/views/common/wolf/wolfEngine.ts" \
+  "$PRODUCT_DST/wolfEngine.ts" "docs/.vitepress/theme/product/wolfEngine.ts"
+
 for name in "${IOS_SHOT_FILES[@]}"; do
   sync_file "$IOS_SHOTS_SRC/$name" "$IOS_SHOTS_DST/$name" "ollupi-ios/docs/screenshots/$name"
 done
@@ -98,5 +104,5 @@ if [[ "$MODE" == "check" ]]; then
     echo "Assets are out of sync with ollupi-docs. Run: pnpm sync:assets" >&2
     exit 1
   fi
-  echo "OK: all shared brand SVGs and iOS screenshots match ollupi-docs."
+  echo "OK: brand SVGs, wolf renderer and iOS screenshots are in sync."
 fi

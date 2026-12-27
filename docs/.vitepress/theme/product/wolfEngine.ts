@@ -4,10 +4,10 @@
 //   2. 22° orthographic projection -> ~110 2D ellipsoids -> smooth-min SDF grid
 //   3. Stitched closed-loop Marching Squares + Laplacian smoothing + quadratic
 //      Bézier contour rendering (silky-smooth die-cut sticker & silhouette)
-//   4. Depth-aware internal twilight rim highlights (#4E4670)
+//   4. Pose-relative silver highlight along the back
 //   5. True 3D eye foreshortening & rear-eye occlusion along head yaw/pitch
 
-export type WolfState = 'sleep' | 'stretch' | 'wake' | 'sit' | 'trot' | 'alert' | 'happy' | 'turn'
+export type WolfState = 'sleep' | 'stretch' | 'wake' | 'sit' | 'think' | 'trot' | 'alert' | 'happy' | 'turn'
 
 interface Vec3 {
   x: number
@@ -181,6 +181,31 @@ export function evaluateWolfPose(state: WolfState, time: number, gazeX: number, 
         zzAlpha: 0,
         shadowScale: 1.02,
         shadowAlpha: 0.23,
+      }
+    }
+    case 'think': {
+      const sway = Math.sin(time * 0.9) * 0.08
+      const blinkPhase = time % 4.4
+      const blink = blinkPhase > 4.22 && blinkPhase < 4.34 ? 0 : 0.84
+      return {
+        pelvis: { x: -0.26, y: 0.31, z: 0 },
+        chest: { x: 0.05, y: 0.73 + breath * 0.9, z: 0.02 },
+        head: { x: 0.14, y: 1.15 + breath * 1.1, z: 0.05 },
+        headYaw: 0.12 + sway + gazeX * 0.2,
+        headPitch: 0.24 + Math.sin(time * 1.3) * 0.05 + gazeY * 0.12,
+        earPerk: 0.86 + Math.sin(time * 1.6) * 0.08,
+        pawFL: { x: 0.30, y: 0.10, z: 0.16 },
+        pawFR: { x: 0.22, y: 0.05, z: -0.16 },
+        pawBL: { x: -0.38, y: 0.05, z: 0.22 },
+        pawBR: { x: -0.40, y: 0.05, z: -0.22 },
+        tailLift: 0.78,
+        tailCurl: 0.82,
+        tailWag: Math.sin(time * 1.4) * 0.08,
+        eyeOpen: blink,
+        eyeSmile: 0,
+        zzAlpha: 0,
+        shadowScale: 1.0,
+        shadowAlpha: 0.24,
       }
     }
     case 'trot': {
@@ -613,10 +638,95 @@ function drawSmoothLoops(ctx: CanvasRenderingContext2D, loops: Pt2[][], fill: st
   ctx.restore()
 }
 
+function fieldDistance(blobs: Blob2D[], px: number, py: number, k: number): number {
+  let d = 1e4
+  for (let i = 0; i < blobs.length; i++) {
+    const b = blobs[i]!
+    const dx = (px - b.x) / b.rx
+    const dy = (py - b.y) / b.ry
+    const bd = (Math.hypot(dx, dy) - 1) * Math.min(b.rx, b.ry)
+    d = smin(d, bd, k)
+  }
+  return d
+}
+
+// Follow the same blended torso surface as the fur. Excluding the tail, head
+// and legs keeps the stripe attached when a limb crosses the silhouette.
+function drawBackHighlight(
+  ctx: CanvasRenderingContext2D,
+  blobs: Blob2D[],
+  scale: number,
+  k: number,
+  yaw: number,
+  color: string,
+): void {
+  const facing = Math.sin(yaw)
+  const visibility = smoothstep((0.92 - facing) / 0.42)
+  if (visibility === 0) return
+  const torso = blobs.filter(b => b.part === 'body')
+  const hip = torso[0]!
+  const chest = torso[3]!
+  const length = Math.hypot(chest.x - hip.x, chest.y - hip.y)
+  const extent = smoothstep((length / scale - 0.13) / 0.28)
+  if (extent === 0) return
+  const ux = (chest.x - hip.x) / length
+  const uy = (chest.y - hip.y) / length
+  const side = Math.cos(yaw)
+  const nx = uy * Math.sign(side)
+  const ny = -ux * Math.sign(side)
+  const start = -0.19 * scale
+  const end = length + (0.03 + 0.13 * Math.max(0, -uy)) * scale
+
+  // Sample a level just inside the coat along cross-sections of the spine.
+  const count = 24
+  const offsets: number[] = []
+  for (let i = 0; i <= count; i++) {
+    const s = lerp(start, end, i / count)
+    const x = hip.x + ux * s
+    const y = hip.y + uy * s
+    let lo = 0
+    let hi = 0.5 * scale
+    for (let j = 0; j < 10; j++) {
+      const h = (lo + hi) / 2
+      if (fieldDistance(torso, x + nx * h, y + ny * h, k) < -0.074 * scale) lo = h
+      else hi = h
+    }
+    offsets.push(lo * Math.abs(side))
+  }
+
+  // Soften the joins between torso ellipses without fixing the curvature.
+  for (let pass = 0; pass < 4; pass++) {
+    const prev = offsets.slice()
+    for (let i = 1; i < count; i++) {
+      offsets[i] = (prev[i - 1]! + 2 * prev[i]! + prev[i + 1]!) / 4
+    }
+  }
+  const edge = (sign: number) => offsets.map((h, i) => {
+    const t = i / count
+    const s = lerp(start, end, t)
+    const distance = h + sign * 0.041 * scale * 4 * t * (1 - t)
+    return { x: hip.x + ux * s + nx * distance, y: hip.y + uy * s + ny * distance }
+  })
+  const outer = edge(1)
+  const rump = outer[0]!
+  const nape = outer[count]!
+  const highlight = ctx.createLinearGradient(rump.x, rump.y, nape.x, nape.y)
+  highlight.addColorStop(0, 'transparent')
+  highlight.addColorStop(0.225, color)
+  highlight.addColorStop(0.745, color)
+  highlight.addColorStop(1, 'transparent')
+  ctx.save()
+  ctx.clip('evenodd')
+  ctx.globalAlpha *= visibility * extent * 0.92
+  drawSmoothLoops(ctx, [outer.concat(edge(-1).reverse())], highlight)
+  ctx.restore()
+}
+
 export interface RenderOptions {
   furColor?: string
   outlineColor?: string
   rimColor?: string
+  /** Optional single-colour override for both eyes. */
   eyeRingColor?: string
   time?: number
   /** Full 3D body turntable yaw in radians (0 = side profile facing right,
@@ -635,7 +745,6 @@ export function renderWolf(
 ): void {
   const fur = opts.furColor ?? '#1B172C'
   const outline = opts.outlineColor ?? '#F6F3EC'
-  const eyeRing = opts.eyeRingColor ?? '#F2C06B'
   const t = opts.time ?? 0
 
   ctx.clearRect(0, 0, width, height)
@@ -677,15 +786,7 @@ export function renderWolf(
     const row = gy * gw
     for (let gx = 0; gx < gw; gx++) {
       const px = gx * cell
-      let d = 1e4
-      for (let i = 0; i < blobs.length; i++) {
-        const b = blobs[i]!
-        const dx = (px - b.x) / b.rx
-        const dy = (py - b.y) / b.ry
-        const bd = (Math.hypot(dx, dy) - 1) * Math.min(b.rx, b.ry)
-        d = smin(d, bd, k)
-      }
-      grid[row + gx] = d
+      grid[row + gx] = fieldDistance(blobs, px, py, k)
     }
   }
 
@@ -701,17 +802,17 @@ export function renderWolf(
   drawSmoothLoops(ctx, outerLoops, outline)
   ctx.restore()
 
-  // 4. Fill silhouette with smooth vertical twilight gradient so volume looks
-  //    natural from every 360° angle (no floating ridge lines on the back).
+  // 4. Twilight fur and a silver highlight along the back.
   const furGrad = ctx.createLinearGradient(0, baseY - scale * 1.45, 0, baseY)
   furGrad.addColorStop(0, '#2B2446')
   furGrad.addColorStop(0.5, fur)
   furGrad.addColorStop(1, '#130F21')
   drawSmoothLoops(ctx, innerLoops, furGrad)
+  if (innerLoops.length) drawBackHighlight(ctx, blobs, scale, k, bodyYaw, opts.rimColor ?? '#AAAAB7')
 
-  // 5. True 3D foreshortened symmetric amber ring-eyes with rear-eye occlusion
+  // 5. Keep each colour attached to its eye as the head turns or blinks.
   const er = scale * 0.088
-  const drawEye = (pt: { x: number; y: number; facing: number }) => {
+  const drawEye = (pt: typeof eyeL, eyeRing: string) => {
     if (pt.facing < 0.06) return // Naturally occluded behind cheek/snout!
     const squish = Math.max(0.32, Math.min(1, pt.facing / 0.88))
     const rx = er * squish
@@ -749,8 +850,8 @@ export function renderWolf(
     ctx.restore()
   }
 
-  drawEye(eyeL)
-  drawEye(eyeR)
+  drawEye(eyeL, opts.eyeRingColor ?? '#F2C06B')
+  drawEye(eyeR, opts.eyeRingColor ?? '#72C5FF')
 
   // Tiny warm peach-gold nose tip (only when snout faces forward)
   if (snoutTip.facing > -0.15) {
