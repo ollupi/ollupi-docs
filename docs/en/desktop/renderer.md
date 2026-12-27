@@ -1,6 +1,10 @@
 # Renderer
 
-The renderer retains loaded timelines on disconnect and refreshes stale pages on reconnect. It transfers draft tabs to a fresh UUID before submitting the first message. On close or timeout, `submit` retries once against the same backend with a matching contract. See [Lost replies](/journal/submission). The attachment cache has a 64 MiB budget.
+The renderer retains loaded timelines on disconnect and refreshes stale pages on reconnect. It transfers draft tabs to a fresh UUID before submitting the first message. On close or timeout, `submit` retries once against the same backend with a matching contract. See [Lost replies](/journal/submission). The in-memory attachment cache has a 64 MiB budget.
+
+The main process stores the sidebar index and loaded timelines in a dedicated SQLite database. The renderer restores the index before connecting. Opening a conversation reads local messages first and reconciles with the gateway. The server address and token determine the cache partition.
+
+The renderer stores workspace and attachment media in IndexedDB with a 2 GiB disk budget and least-recently-used eviction. Desktop checks ETag or Last-Modified when available. Without a validator, it reuses same-size files for up to five minutes before downloading them on the next open. Refresh in the Files panel to fetch an updated copy sooner.
 
 The renderer is the React 19 interface, running in a sandbox. It mirrors the engine's state locally and draws the mirror. Server state comes from the gateway into per-domain Zustand stores; pure logic lives in `@ollupi/core`, and components only read stores.
 

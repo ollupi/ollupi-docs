@@ -2,6 +2,8 @@
 
 Open the original conversation to keep its instructions and history. **Both devices connect independently to one server.** Switching servers leaves local history where it was.
 
+Each device keeps its own copies of messages and media. Before going offline, open the conversation on the device you plan to use. Let the images load and start each video you need. Watching a video on Mac does not download it to iPhone.
+
 ## Check where you started on Mac
 
 Open **Settings → Servers** and confirm the server and profile. Note the workspace, conversation title and most recent message. Before closing the laptop, check [where the files and execution environment live](/intro/overview).

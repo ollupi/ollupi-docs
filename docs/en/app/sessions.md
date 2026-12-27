@@ -2,6 +2,12 @@
 
 Press **⌘K** to find a previous conversation by title or message. For a separate goal, press **⌘N** and check the [workspace and environment](/app/workspaces) below the composer.
 
+**Offline reading**. Desktop saves the conversation list and loaded messages locally. After restarting with the same server and profile, open a cached conversation from the sidebar. Messages refresh on reconnect. Search and history you have yet to load require a connection.
+
+Desktop caches workspace images when displayed and downloads videos in replies when you press play. The media cache holds up to 2 GiB and clears the least recently used files first. The browser handles external links. Save a separate copy of files you need to keep.
+
+Go to **Settings → General** to see the cache size for this profile. Choose **Clear** beside **Messages**, **Media** or **All caches**. Confirm to remove the selected offline copies on this Mac. Drafts, sign-in details and server records stay intact. Opening conversations again can rebuild the cache.
+
 ## Attach a copy or open a folder
 
 | Goal | Action |
