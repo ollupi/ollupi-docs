@@ -1,20 +1,21 @@
 # Review files and changes
 
-Open **Files** next to a project conversation to inspect the result alongside the instructions. Check the [workspace and environment](/app/workspaces) first. Each checkout can have different edits.
+In a project conversation, choose **More** (…) → **Files** in the upper right to inspect the result alongside the instructions. Check the [workspace and environment](/app/workspaces) first. Each checkout can have different edits.
 
 ## Choose a panel
 
 | Goal | Panel |
 |---|---|
-| Read a report, table or code | Files |
-| Review a Git diff or run commands | Terminal, if available in this environment |
-| Check the plan or token budget | Tasks or Context, under More on narrow windows |
+| Read a report, table or code | More → Files |
+| Review a Git diff or run commands | More → Terminal, if available in this environment |
+| Check progress | Expand the steps in the conversation to see the plan |
+| Check the token budget | More → Context |
 | Take over a web page | [Browser](/app/browser) |
 | Follow up across projects | [Super Agent’s to-dos](/app/delegate) |
 
 Drag the panel edge to resize it. Double-click to reset.
 
-In a narrow window, open **More** (…) in the conversation header for **Tasks**, **Context**, **Export as Markdown** and **Export all as JSON**. When space allows, the header shows Tasks, Context and the export menu directly.
+Open **Browser** directly from the header. In Super Agent, **Todos** is beside it. In a new project conversation, **More** includes Files and Terminal even before you send the first message. Once a conversation starts, the menu also includes **Context**, **Export as Markdown** and **Export all as JSON**.
 
 ## Files
 
