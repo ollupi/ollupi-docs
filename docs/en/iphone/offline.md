@@ -21,6 +21,6 @@ Keep the draft and check the end of the original conversation after reconnecting
 | Choice | Effect on iPhone |
 |---|---|
 | **断开连接** (Disconnect) | Stops automatic sign-in and keeps the saved connection, cache and drafts |
-| Disconnect, then **忘记此服务器** (Forget this server) | Removes this connection and all its local conversation caches, media and drafts |
+| Disconnect, then **忘记此服务器** (Forget this server) | Starting in 1.0.25, removes this connection’s credentials, cached conversations, media and drafts. Other connections keep their data. |
 
 Save important drafts before clearing the cache. The server manages its own conversations and attachments. See [Data and backups](/operate/backup).
