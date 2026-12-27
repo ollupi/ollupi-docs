@@ -175,7 +175,8 @@ const cloud: Group[] = [
     items: [
       { en: 'Linux and Docker', zh: '云主机与 Docker', link: 'operate/docker' },
       { en: 'Always-on Mac', zh: '常开 Mac 部署', link: 'operate/server' },
-      { en: 'Gateway access and tokens', zh: '网关地址、身份与令牌', link: 'operate/access' },
+      { en: 'Home network deployment', zh: '家庭局域网部署', link: 'operate/access' },
+      { en: 'Secure Cloudflare Tunnel setup', zh: 'Cloudflare Tunnel 安全接入', link: 'operate/cloudflare-tunnel' },
     ],
   },
   {

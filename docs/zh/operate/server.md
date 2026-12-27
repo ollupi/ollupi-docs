@@ -30,7 +30,7 @@ ollupi serve --home "$HOME/.ollupi-server" --listen 127.0.0.1:7777 --allow-origi
 
 ## 3. 验证服务并设为常驻
 
-先按[验证网关与客户端连接](/zh/operate/access)进行一次完整检查。能收到回复、列出工作区文件并在重新连接后找到原会话，再设为常驻。
+选择[局域网访问](/zh/operate/access)或[通过 Cloudflare Tunnel 从外网连接](/zh/operate/cloudflare-tunnel)，按指南验证连接。能收到回复、列出工作区文件并在重新连接后找到原会话，再设为常驻。
 
 退出桌面端后也要运行时，先停掉手工进程，再用 [launchd](https://github.com/0xfakeSpike/ollupi/tree/main/examples/launchd) 分别托管 runner 和网关。保持主机唤醒。检查服务账户、数据目录、密钥和端口与刚才的设置一致。重启后再检查一次 `/healthz` 和工作区文件。
 

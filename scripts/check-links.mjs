@@ -48,6 +48,7 @@ function checkNavigation(route, html) {
     'app/connection': 'app/', 'app/config': 'app/', 'reference/features': 'app/',
     'iphone/connect': 'iphone/', 'iphone/approvals': 'iphone/', 'engine/architecture': 'architecture/',
     'operate/backup': 'integrate/', 'operate/access': 'integrate/', 'operate/providers': 'integrate/',
+    'operate/cloudflare-tunnel': 'integrate/',
   }[path]
   if (entry && tab !== prefix + locale + entry) errors.add(route + ': incorrect section ' + tab)
   owner.set(prefix + route, tab)
@@ -126,9 +127,10 @@ for (const locale of ['', 'zh/']) {
     'runtime': ['app/experiment', 'benchmarks/#shared-window'],
     'app/install': ['app/connection#remote', 'app/models'],
     'iphone/': ['iphone/connect'],
-    'iphone/connect': ['app/clients', 'operate/access'],
+    'iphone/connect': ['app/clients', 'operate/access', 'operate/cloudflare-tunnel'],
+    'app/connection': ['operate/access', 'operate/cloudflare-tunnel'],
     'app/clients': ['iphone/approvals', 'iphone/offline'],
-    'integrate/': ['operate/providers', 'operate/docker', 'operate/server', 'operate/access', 'operate/backup'],
+    'integrate/': ['operate/providers', 'operate/docker', 'operate/server', 'operate/access', 'operate/cloudflare-tunnel', 'operate/backup'],
     'architecture/': ['engine/architecture', 'engine/execution', 'integrate/embed', 'desktop/architecture'],
     'journal/': ['journal/library', 'journal/submission', 'journal/recovery', 'journal/takeover'],
   }

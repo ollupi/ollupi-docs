@@ -17,7 +17,7 @@ Requires an Apple silicon Mac running macOS 12 or later.
 ## First launch
 
 - **No server yet?** Select “Start on this Mac” and [connect a model](/app/models).
-- **Already have an address and token?** Select “Connect to server” and [sign in](/app/connection#remote) to use the models already configured there.
+- **Already have an address and token?** Select “Choose a server” and [sign in](/app/connection#remote) to use the models already configured there.
 
 Once you see the conversation list, you can start chatting. To work in a particular folder, [choose a workspace](/app/workspaces) first.
 

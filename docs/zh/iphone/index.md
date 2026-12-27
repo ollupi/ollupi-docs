@@ -23,4 +23,4 @@ xcrun simctl launch booted ai.ollupi.ios
 
 ## 打开 App 之后
 
-看到服务器地址和用户令牌输入框，就已安装成功。接下来[填写连接信息](/zh/iphone/connect)。如果只有本机运行的 Mac 版，请先确认[手机能否访问服务](/zh/operate/access)。
+看到服务器地址和用户令牌输入框，就已安装成功。接下来[填写连接信息](/zh/iphone/connect)。自己搭建服务时，可选择[家庭局域网部署](/zh/operate/access)或[Cloudflare Tunnel 公网访问](/zh/operate/cloudflare-tunnel)。

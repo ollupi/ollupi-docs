@@ -19,7 +19,7 @@ import MacDownload from '../../.vitepress/theme/MacDownload.vue'
 双击 DMG，把 Ollupi 拖进「应用程序」并打开。如果系统阻止启动，查看[安装与更新](/zh/app/install)。
 
 - **在这台 Mac 上开始**。Ollupi 会自动启动本机服务。可以[接入本地 Qwen4](/zh/app/models#qwen4)，无需购买 Token。也可以用 API 密钥[连接云端模型](/zh/app/models#cloud)。
-- **连接服务器**。按[服务器连接步骤](/zh/app/connection#remote)填写地址和令牌。选择已有的模型和工作区，即可继续那里的对话。
+- **选择服务器**。按[服务器连接步骤](/zh/app/connection#remote)填写地址和令牌。选择已有的模型和工作区，即可继续那里的对话。
 
 ## 处理自己的文件
 

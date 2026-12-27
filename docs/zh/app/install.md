@@ -17,7 +17,7 @@ import MacDownload from '../../.vitepress/theme/MacDownload.vue'
 ## 第一次启动
 
 - **还没有服务器**。选「在这台 Mac 上开始」，然后[连接模型](/zh/app/models)。
-- **手上已有地址和令牌**。选「连接服务器」，按[远端连接步骤](/zh/app/connection#remote)登录，直接使用服务器已有的模型。
+- **手上已有地址和令牌**。点「选择服务器」，按[远端连接步骤](/zh/app/connection#remote)登录，直接使用服务器已有的模型。
 
 进入会话列表后，可以开始对话。要让 Ollupi 在指定文件夹里工作，先[选择工作区](/zh/app/workspaces)。
 

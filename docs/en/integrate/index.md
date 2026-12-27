@@ -12,10 +12,14 @@ To keep work running with your laptop closed, **both the server and the executio
 
 For local use, [install the Mac app](/app/install). To decide where your files belong, compare [local and remote execution](/intro/overview).
 
+## Connect at home and away
+
+You can keep the server at home. For home use, [deploy Ollupi on your LAN](/operate/access) without a public domain. To use your own domain away from home, [set up Cloudflare Tunnel](/operate/cloudflare-tunnel). Both devices can use one address without a public IP at home.
+
 ## Bring the service online
 
 1. [Choose an execution provider](/operate/providers) based on where the files live. Set up a Mac runner or a Cloudflare sandbox. The gateway image alone cannot run file operations.
-2. Start the gateway using your chosen guide. Check local health before [setting up addresses and tokens](/operate/access).
+2. Start the gateway using your chosen guide. Check local health before setting up addresses and tokens in your chosen guide.
 3. Verify model replies, file access and handoff to iPhone separately. Check [which dependencies need the laptop](/intro/overview) before closing it.
 
 ## Maintenance

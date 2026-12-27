@@ -30,7 +30,7 @@ Look for the address and profile list. Leave the process running. In another ter
 
 ## 3. Verify the service and keep it running
 
-[Verify the gateway and clients](/operate/access). Check that a model replies, the runner lists workspace files and the conversation survives reconnection before enabling supervision.
+Verify [LAN access](/operate/access) or [remote access through Cloudflare Tunnel](/operate/cloudflare-tunnel). Check that a model replies, the runner lists workspace files and the conversation survives reconnection before enabling supervision.
 
 Stop the manual processes first. Use [launchd](https://github.com/0xfakeSpike/ollupi/tree/main/examples/launchd) to supervise the runner and gateway independently. Keep the host awake. Use the same account, home directory, keys and ports as the manual run. After restarting, check `/healthz` and workspace access again.
 

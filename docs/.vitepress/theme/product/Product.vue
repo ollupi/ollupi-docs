@@ -40,10 +40,16 @@ const questions = [
     'app/models', '查看模型设置', 'Model settings',
   ],
   [
-    'Mac 能连接，为什么 iPhone 连不上？', 'Why does the connection work on Mac but not on iPhone?',
-    '手机上的 localhost 指向手机自己。请填写手机能访问的 wss:// 网关地址，再核对两端的用户身份。连接成功后，打开同一工作区查看最近的对话。',
-    'On iPhone, localhost points to the phone itself. Use a wss:// gateway address the phone can reach. Check that both devices use the same profile and workspace.',
-    'iphone/connect', '检查手机连接', 'Check iPhone setup',
+    '没有域名，iPhone 在家怎么连？', 'Can I connect my iPhone at home without a domain?',
+    '让 Mac 和 iPhone 加入同一个家庭网络。为独立网关配置局域网证书后，两端都可以用服务器的局域网地址连接。',
+    'Yes. Join the same home network on both devices. Set up a trusted certificate for the gateway and use its LAN address on Mac and iPhone.',
+    'operate/access', '查看局域网部署指南', 'Deploy on your home network',
+  ],
+  [
+    '离开家还能连上 Ollupi 吗？', 'How do I reach Ollupi away from home?',
+    '保持家里的服务器在线，用自己的域名配置 Cloudflare Tunnel 和 Access。Mac 和 iPhone 在家和外面都填同一个地址，每台设备使用自己的服务令牌。',
+    'Keep the server online and use your domain with Cloudflare Tunnel and Access. Mac and iPhone use the same address everywhere, each with its own service token.',
+    'operate/cloudflare-tunnel', '安全配置 Cloudflare Tunnel', 'Secure your Cloudflare Tunnel',
   ],
   [
     '怎样让 Ollupi 改文件前先问我？', 'Can I review file changes before they happen?',

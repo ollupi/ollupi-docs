@@ -1,6 +1,6 @@
 # Choose where to work on Mac
 
-Choose where to keep your conversations when you first open Ollupi. Use **Start on this Mac** for local files. Choose **Connect to server** if you have an address and user token. You can switch later. Each server keeps its own history.
+Choose where to keep your conversations when you first open Ollupi. Use **Start on this Mac** for local files. If you have an address and user token, click **Choose a server**. You can switch later. Each server keeps its own history.
 
 ## Work locally
 
@@ -12,15 +12,17 @@ Closing the window lets tasks continue. **⌘Q** stops the local services. Befor
 
 ## Connect to an existing server {#remote}
 
-Choose **Connect to server** at launch or add a connection in **Settings → Servers**.
+Running your own server and need an address? [Deploy Ollupi on your LAN](/operate/access) for home use, or [use your domain with Cloudflare Tunnel](/operate/cloudflare-tunnel) for access away from home.
+
+Open **Choose a server** at launch or **Settings → Servers** later. Click **Add server**.
 
 | Field | What to enter |
 |---|---|
-| Server address | The supplied `wss://` address. A local SSH forward can also use its own `ws://127.0.0.1:port` |
-| User token | The complete token from your administrator, including the profile suffix. A model API key cannot sign you in |
+| Address | The server’s `wss://` address. Only a local server or SSH forward can use `ws://127.0.0.1:port` |
+| Gateway token | The complete user token, including the profile suffix. A model API key cannot sign you in |
 | Cloudflare Access | Supply the service token’s Client ID and Client Secret only if your administrator enabled Access |
 
-Check the workspaces and models after connecting. Pick an existing model if available. A regular connection cannot manage the model catalog. If you run the server, see [tokens and profiles](/operate/access).
+Check the workspaces and models after connecting. Pick an existing model if available. A regular connection cannot manage the model catalog. If you run the server, see [LAN credentials](/operate/access#clients) or [remote credentials](/operate/cloudflare-tunnel#clients).
 
 ## Find work after switching servers
 

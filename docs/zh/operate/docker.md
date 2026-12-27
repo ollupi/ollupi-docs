@@ -28,5 +28,5 @@ docker run -d --name ollupi --restart unless-stopped \
 ## 验证与连接
 
 1. 在主机上运行 `curl -i http://127.0.0.1:7777/healthz`。预期返回 200。启动失败时用 `docker logs ollupi` 检查执行环境和卷权限。
-2. 保持端口只绑定到回环地址。用支持 WebSocket 的 HTTPS 反向代理提供 `wss://` 地址，或先用 SSH 隧道从 Mac 验证。
-3. [配置网关地址和用户令牌](/zh/operate/access)，在工作区验证能读取文件。健康检查只验证网关，文件读取还会用到执行环境。
+2. 保持端口只绑定到回环地址。在宿主机上按需配置[家庭局域网访问](/zh/operate/access)或[外出访问的 Cloudflare Tunnel](/zh/operate/cloudflare-tunnel)。
+3. 按所选指南配置地址和用户令牌，在工作区验证能读取文件。健康检查只验证网关，文件读取还会用到执行环境。

@@ -23,4 +23,4 @@ xcrun simctl launch booted ai.ollupi.ios
 
 ## After launch
 
-The server address and user token fields confirm the app launched. [Set up your connection](/iphone/connect). If you only run Ollupi on a Mac, first check [whether the phone can reach it](/operate/access).
+The server address and user token fields confirm the app launched. [Set up your connection](/iphone/connect). For your own server, choose [home network deployment](/operate/access) or [remote access with Cloudflare Tunnel](/operate/cloudflare-tunnel).

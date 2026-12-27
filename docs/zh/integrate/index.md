@@ -12,10 +12,14 @@
 
 只在当前 Mac 上使用，直接[安装桌面端](/zh/app/install)即可。需要决定文件放在哪里，可以先看[本机与远端](/zh/intro/overview)。
 
+## 在家和外出时怎么连
+
+服务器可以一直放在家里。只在家用，可以[在家庭局域网部署 Ollupi](/zh/operate/access)，无需公网域名。有域名、出门也要用，按[Cloudflare Tunnel 配置](/zh/operate/cloudflare-tunnel)给 Mac 和 iPhone 一个通用地址，无需家庭公网 IP。
+
 ## 部署顺序
 
 1. [选执行环境](/zh/operate/providers)。根据文件所在的位置配置 Mac runner 或 Cloudflare 沙箱。只有网关镜像还不能处理文件。
-2. 启动上面所选的网关。先在服务器本机检查健康状态，再[配置设备地址与用户令牌](/zh/operate/access)。
+2. 启动上面所选的网关。先在服务器本机检查健康状态，再按所选连接方式配置设备地址与用户令牌。
 3. 分别验证模型回复、文件访问、手机接手。最后按[合盖检查表](/zh/intro/overview)核对有没有步骤仍依赖笔记本。
 
 ## 日常维护

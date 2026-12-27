@@ -5,7 +5,7 @@
 | 现象 | 从哪里查 |
 |---|---|
 | 主机上的 `/healthz` 没有返回 200 | 检查网关进程、监听端口和[执行环境配置](/zh/operate/providers) |
-| 主机正常，手机连不上 | 检查 [WSS 入口、身份和 Access 凭据](/zh/operate/access) |
+| 主机正常，手机连不上 | 检查 [局域网证书和地址](/zh/operate/access)或[公网入口与 Access 凭据](/zh/operate/cloudflare-tunnel#verify) |
 | 能收到文字，无法读写文件 | 检查 runner 地址、令牌、工作区和挂载权限 |
 | 能接收消息，迟迟不开始执行 | 区分等待审批和排队，再检查[容量与限流](/zh/integrate/capacity) |
 

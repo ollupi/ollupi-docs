@@ -3,7 +3,7 @@
 | Symptom | First check |
 |---|---|
 | The local `/healthz` check fails | Process, listening port and [execution provider](/operate/providers) |
-| Local health passes but the phone cannot connect | [WSS endpoint, user token and Access credentials](/operate/access) |
+| Local health passes but the phone cannot connect | [LAN address and certificate](/operate/access) or [Tunnel and Access checks](/operate/cloudflare-tunnel#verify) |
 | Replies work but files cannot be read | Runner URL and token, workspace and mount permissions |
 | Messages arrive but a turn takes a long time to start | Look for a pending approval, then check [capacity limits](/integrate/capacity) |
 

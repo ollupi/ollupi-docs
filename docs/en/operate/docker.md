@@ -28,5 +28,5 @@ For a bind mount, grant read/write access to UID/GID `10001:10001`. The deployme
 ## Verify the deployment
 
 1. Run `curl -i http://127.0.0.1:7777/healthz` on the host and expect HTTP 200. If startup fails, check the provider and volume permissions with `docker logs ollupi`.
-2. Keep the published port on loopback. Provide a `wss://` address through an HTTPS reverse proxy with WebSocket support, or test from Mac with an SSH tunnel first.
-3. [Configure gateway access and tokens](/operate/access) and check that the workspace can list files. The health check only tests the gateway. Listing files also tests the execution environment.
+2. Keep the published port on loopback. On the Docker host, set up [home LAN access](/operate/access) or [Cloudflare Tunnel for access away from home](/operate/cloudflare-tunnel).
+3. Configure the address and tokens in your chosen guide and check that the workspace can list files. The health check only tests the gateway. Listing files also tests the execution environment.

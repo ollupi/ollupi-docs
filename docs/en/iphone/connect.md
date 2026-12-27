@@ -1,6 +1,9 @@
 # Connect your iPhone to Ollupi
 
-Have the **server address** and **user token** from your operator ready. If Desktop shows “This Mac,” the service is local by default. Set up a [gateway your phone can reach](/operate/access) first. You can use the server’s models directly.
+Have the **server address** and **user token** ready. If Desktop shows “This Mac,” the service is local by default. Connect both devices to the same independent gateway.
+
+- **At home only**, [set up LAN access and certificate trust](/operate/access), then enter an address like `wss://192.168.1.20:8443`. No public domain required.
+- **Away from home too**, [set up Cloudflare Tunnel](/operate/cloudflare-tunnel) with your domain. Use one address like `wss://ollupi.example.com` on both Wi-Fi and cellular.
 
 ## Sign in
 
