@@ -5,8 +5,10 @@ Open **对话** (Conversations). Pending requests come first, followed by active
 ## Find a conversation
 
 - Tap the title to switch workspaces. Search by title or workspace with the magnifying glass. Pull down to refresh.
-- Use the compose button for a new conversation. Open an existing one to keep its instructions and history.
-- Change models from the conversation menu. The change applies to the next send. Running and queued work keeps its original model.
+- Close search and tap the pencil at the bottom right. Choose a workspace and model in the draft. The first message creates the conversation on the server. Open an existing one to keep its instructions and history.
+- Change models beside the message field. The change applies to the next send. Running and queued work keeps its original model.
+
+Preview images and videos in replies. Expand a tool call or subagent report to see what happened.
 
 ## Choose what to open
 

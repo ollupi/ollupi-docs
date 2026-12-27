@@ -141,7 +141,7 @@ const questions = [
           </a>
           <a class="pill light-button" :href="doc('iphone/')"><Smartphone :size="20" />{{ t('下载 iOS App', 'Get the iOS app') }}</a>
           <a class="requirements" :href="doc('app/install')">{{ t('Apple 芯片 · macOS 12+', 'Apple silicon · macOS 12+') }}</a>
-          <a class="requirements" :href="doc('iphone/')">{{ t('iOS 27+ · 需 Xcode 签名', 'iOS 27+ · Sign with Xcode') }}</a>
+          <a class="requirements" :href="doc('iphone/')">{{ t('iOS 27+ · 电脑自签安装', 'iOS 27+ · Self-sign on a computer') }}</a>
         </div>
       </section>
 
@@ -161,7 +161,7 @@ const questions = [
             <a :href="doc('integrate/')">{{ t('云端部署', 'Cloud deployment') }} <ArrowRight /></a>
             <a :href="doc('iphone/connect')">{{ t('连接 iPhone', 'Connect iPhone') }} <ArrowRight /></a>
           </div>
-          <small>{{ t('合盖后，文件和执行环境需在常开的机器上。使用 Mac 内置浏览器时，桌面端仍需在线。iPhone 版目前需用 Xcode 签名安装。', 'Keep files and execution on the always-on machine. The built-in browser still needs Desktop online. Installing on iPhone currently requires signing with Xcode.') }}</small>
+          <small>{{ t('合盖后，文件和执行环境需在常开的机器上。使用 Mac 内置浏览器时，桌面端仍需在线。可在 Mac 或 Windows 上用免费 Apple 账户为 iPhone 签名安装。', 'Keep files and execution on the always-on machine. The built-in browser still needs Desktop online. Sign the iPhone app on Mac or Windows with a free Apple Account.') }}</small>
         </div>
         <a class="device" :href="doc('iphone/inbox')"><img src="./iphone.jpg" loading="lazy" :alt="t('查看 iPhone 上的待办和审批流程', 'Explore the Ollupi inbox and approvals on iPhone')"></a>
       </section>

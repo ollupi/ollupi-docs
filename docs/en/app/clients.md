@@ -8,7 +8,7 @@ Open **Settings → Servers** and confirm the server and profile. Note the works
 
 ## Continue on your phone
 
-1. [Sign in to the same server](/iphone/connect), open **对话** and tap the title to select the workspace. Pull down to refresh.
+1. [Install the iPhone app](/iphone/), then [sign in to the same server](/iphone/connect), open **对话** and tap the title to select the workspace. Pull down to refresh.
 2. Find the original conversation and check the last message. For work assigned through Super Agent, read the summary and open the project conversation for specific file operations.
 3. Send follow-ups in that conversation. If the task is waiting for you, [review the request or answer the question](/iphone/approvals).
 

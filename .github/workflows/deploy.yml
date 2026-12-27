@@ -53,6 +53,18 @@ jobs:
 
       - run: pnpm install --frozen-lockfile
 
+      - name: Resolve the latest iOS downloads
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag=$(gh api repos/ollupi/ollupi-ios/releases/latest | jq -er '
+            .tag_name as $tag | ($tag | ltrimstr("v")) as $v |
+            [.assets[] | select(.state == "uploaded") | .name] as $files |
+            select($tag | test("^v[0-9]+[.][0-9]+[.][0-9]+$")) |
+            select((["Ollupi-iOS-\($v)-unsigned.ipa", "Ollupi-iOS-\($v)-arm64-simulator.zip", "SHA256SUMS"] - $files) == []) |
+            $tag')
+          echo "VITE_IOS_TAG=$tag" >> "$GITHUB_ENV"
+
       - run: pnpm build
         env:
           OLLUPI_SOURCES: .sources

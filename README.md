@@ -7,12 +7,18 @@
 | 读者的问题 | 中文 | English |
 |---|---|---|
 | 怎样在 Mac 上安装和使用？ | [macOS 桌面端](docs/zh/app/index.md) | [macOS](docs/en/app/index.md) |
-| 怎样在手机上跟进任务？ | [iOS App](docs/zh/iphone/index.md) | [iOS App](docs/en/iphone/index.md) |
+| 怎样在 iPhone 上安装、续签和跟进任务？ | [下载 IPA 与自签](docs/zh/iphone/index.md) · [连接服务器](docs/zh/iphone/connect.md) | [Install and renew](docs/en/iphone/index.md) · [Connect](docs/en/iphone/connect.md) |
 | 怎样在家部署 Ollupi？ | [家庭局域网部署](docs/zh/operate/access.md) | [Home network deployment](docs/en/operate/access.md) |
 | 离开家怎么安全访问 Ollupi？ | [Cloudflare Tunnel 安全接入](docs/zh/operate/cloudflare-tunnel.md) | [Secure remote access](docs/en/operate/cloudflare-tunnel.md) |
 | 怎样让服务持续运行？ | [云服务部署 Ollupi](docs/zh/integrate/index.md) | [Cloud deployment](docs/en/integrate/index.md) |
 | 引擎、宿主和客户端怎样配合？ | [Ollupi 架构设计](docs/zh/architecture/index.md) | [Architecture](docs/en/architecture/index.md) |
 | 有哪些工程取舍可以验证？ | [开发手记](docs/zh/journal/index.md) | [Journal](docs/en/journal/index.md) |
+
+## iPhone 下载与更新
+
+[最新 GitHub Release](https://github.com/ollupi/ollupi-ios/releases/latest) 提供真机用的未签名 IPA、Apple 芯片 Mac 用的模拟器 ZIP 和 `SHA256SUMS`。iPhone 需要 iOS 27 或更高版本。用 Mac 或 Windows 电脑和免费 Apple 账户签名安装，每 7 天续签一次。[中文用户指南](https://ollupi.app/zh/iphone/) · [English guide](https://ollupi.app/iphone/)
+
+[站点部署](.github/workflows/deploy.yml)在每次构建时读取最新正式版，检查三个附件，再用 `VITE_IOS_TAG` 给中英文页面生成同一版本的下载链接。发布新 IPA 后，可等待每日部署或手动运行 Deploy。本地离线构建默认使用 [engine.json](docs/.vitepress/engine.json) 的 `ios` 版本。更新本地基线时，先确认三个附件都能下载。
 
 ## Local development
 

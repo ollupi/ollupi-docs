@@ -5,7 +5,7 @@ Each connection has a separate local cache on iPhone. You can read cached messag
 ## Messages stopped updating
 
 1. Bring the app to the foreground. Open **对话**, tap the title to confirm the workspace and pull down to refresh.
-2. Open **网络诊断** to check connection, request and send acknowledgment times. Shared diagnostics omit message text and credentials.
+2. Open **设置 → 网络诊断** to check connection, request and send acknowledgment times. Shared diagnostics omit message text and credentials.
 3. If you still cannot connect, [review the setup](/iphone/connect) and check gateway reachability, the user token and Access settings.
 
 ## Disconnected just after sending

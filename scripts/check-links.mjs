@@ -102,7 +102,7 @@ for (const [tab, items] of menus) {
 }
 if (!pages.has('') || !pages.has('zh/')) throw Error('Build both home pages first')
 // All section entries are articles. Check downloads and links between tasks.
-const { desktop } = JSON.parse(await readFile(join(root, '.vitepress/engine.json'), 'utf8'))
+const { desktop, ios } = JSON.parse(await readFile(join(root, '.vitepress/engine.json'), 'utf8'))
 const installer = `https://github.com/ollupi/ollupi-desktop/releases/download/${desktop}/Ollupi-${desktop.slice(1)}-arm64.dmg`
 for (const locale of ['', 'zh/']) {
   for (const path of ['', 'app/', 'app/install']) {
@@ -146,8 +146,15 @@ for (const locale of ['', 'zh/']) {
   }
   const iosLinks = pages.get(locale + 'iphone/')?.links ?? []
   const iosRepo = 'https://github.com/ollupi/ollupi-ios'
-  if (!iosLinks.includes(iosRepo) || !iosLinks.some(h => h.startsWith(iosRepo + '/archive/refs/tags/'))) {
-    errors.add(locale + ': missing iOS source or repository')
+  const tag = process.env.VITE_IOS_TAG || ios
+  const assets = `${iosRepo}/releases/download/${tag}`
+  for (const url of [
+    iosRepo, iosRepo + '/releases/latest', `${iosRepo}/archive/refs/tags/${tag}.zip`,
+    `${assets}/Ollupi-iOS-${tag.slice(1)}-unsigned.ipa`,
+    `${assets}/Ollupi-iOS-${tag.slice(1)}-arm64-simulator.zip`,
+    `${assets}/SHA256SUMS`,
+  ]) {
+    if (!iosLinks.includes(url)) errors.add(locale + 'iphone/: missing ' + url)
   }
 }
 for (const [route, { links }] of pages) {
