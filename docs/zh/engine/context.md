@@ -22,7 +22,7 @@ answer  = min(Output, max(reserve, Context - 估算输入))
 
 `prompt.NewWindow(model, limits)` 只记模型名和 `limits.Input()`，之后所有预算从这个 `input` 算出；`Limits` 怎么声明见[模型接入](/zh/engine/models#每模型配置项)。
 
-从 `input` 派生的份额用 `percentOf(input, pct) = max(256, input * pct / 100)`。以 `input = 119808` 为例：自动压缩阈值（`CompactAtTokens`）80%（95846），常规压缩要求可替换部分至少占 10%；一次回答的全部工具结果 25%，全部工具定义（`toolsFit`）10%，技能目录 4%，技能内容（`artifactBudget`）15%；记忆快照（`MemoryBudget`）`min(3200, percentOf(input, 2))`；单条用户消息 `max(256, input * 25 / 100)`（`app/turns.go`），超限的消息在入库前被拒绝，错误提示把长文本作为文件附件发送。
+从 `input` 派生的份额用 `percentOf(input, pct) = max(256, input * pct / 100)`。以 `input = 119808` 为例：自动压缩阈值（`CompactAtTokens`）80%（95846），常规压缩要求可替换部分至少占 10%；一次回答的全部工具结果 25%，技能目录 4%，技能内容（`artifactBudget`）15%；记忆快照（`MemoryBudget`）`min(3200, percentOf(input, 2))`；单条用户消息 `max(256, input * 25 / 100)`（`app/turns.go`），超限的消息在入库前被拒绝，错误提示把长文本作为文件附件发送。
 
 ### Token 估算
 
@@ -83,17 +83,17 @@ answer  = min(Output, max(reserve, Context - 估算输入))
 
 第 3 段对所有角色都有，包括子 agent，所以工作区的约定对交给子 agent 的活也生效；它只是提示词，不参与权限判定，见[工作区](/zh/engine/workspace)。`# ENVIRONMENT` 和 `# PROJECT` 都要求这一轮真有 `workspace` provider 的工具（`run.input` 在发出和延迟的工具里找），工作区工具被权限拿掉时没有这两节。`# ENVIRONMENT` 的文字由 `host` 按会话的环境现写（`workspace.Describe`），要先打开那个环境的沙箱，所以环境的沙箱最晚在它的会话第一次带着工作区工具调模型之前建出来；打开失败时这一轮以 `run: the environment of the conversation: ...` 失败，见[提供者与执行环境](/zh/engine/sandbox#提供者与执行环境)。工具的描述对所有会话相同，随环境变化的说明只在这一节里。
 
-每个角色的规则都有 `Safety` 一节，安全规则不依赖 agent 提示词。主 agent 的规则以 `Final answer` 收尾，子 agent 的以 `Report` 收尾；子 agent 不带 agent 提示词，规则开头说明它是子 agent、回复是给启动它的 agent 的报告。技能按角色装在 `host.Config.SkillsDir` 下每个角色自己的子目录，目录超过输入预算的 4% 时从末尾删。系统提示词每次调用前重新写（`run.input`），每次都重读技能目录；输入不变时文字逐字节相同，缓存照常命中，运行中途出现或消失的工具、新装的技能从下一次请求起出现，代价是一次缓存失效。
+每个角色的规则都有 `Safety` 一节，安全规则不依赖 agent 提示词。主 agent 的规则以 `Final answer` 收尾，子 agent 的以 `Report` 收尾；子 agent 不带 agent 提示词，规则开头说明它是子 agent、回复是给启动它的 agent 的报告。引擎从用户保存在 SQLite 的技能中筛选当前角色可用的条目。技能目录占输入预算的 4%，优先列出名称，剩余空间用于说明。目录放不下时可用 `list_skills` 检索。
 
 ## 延迟加载工具
 
-工具定义也占输入预算。工具太多或输入预算很小时，一部分工具只列名字，模型用到时用 `load_tools` 载入，只往列表末尾追加，请求开头不变。见[工具系统](/zh/engine/tools#延迟加载)。
+只要角色声明了核心工具且有 `load_tools`，引擎就按需提供其余工具的定义。`prompt.Window.Offer` 每次根据当前可见工具和对话记录重建列表。见[工具系统](/zh/engine/tools#延迟加载)。
 
 ## 精简模式
 
 一轮排队时 `app` 按这一轮的输入预算选主 agent 的角色（`agent.MainRole`）：`input` 小于 16384（`compactBelowTokens`）用 `compact-main-agent`，否则 `full-main-agent`，角色记在这一轮上、之后不变。完整的规则和工具列表约 8k token，这样的模型放不下，见[精简模式](#精简模式)。hub 工作区里的会话不走这一条：`app.queue` 直接给 `hub-main-agent`，窗口预算和压缩阈值与其他主 agent 相同，见[工作区](/zh/engine/workspace)。
 
-精简角色以 `read_file` 和 `run_command` 为核心。超过定义预算时，其余可见工具通过 `load_tools` 取回。完整角色、子 agent 和中枢也各有核心集合，见 `agent/agent.go` 和 `prompt/tools.go`。
+精简角色以 `read_file` 和 `run_command` 为核心。其余可见工具通过 `load_tools` 取回。完整角色、子 agent 和中枢也各有核心集合，见 `agent/agent.go` 和 `prompt/tools.go`。
 
 ## 前缀缓存的稳定性
 

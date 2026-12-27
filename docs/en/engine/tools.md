@@ -2,7 +2,11 @@
 
 Tools are the actions a model can call. The `tool` package is the runtime port: a `tool.Set` describes a set of tools for one user, supplies content for the permission decision, freezes what is to run, and runs it. `tool/kit` is how tools are written: providers list and run their own tools, and the registry combines them into a `tool.Set`. Built-in tools are in `tool/builtin/*`, and the tools of MCP servers in `tool/mcp`.
 
-When definitions exceed 10% of input, roles with a core set and `load_tools` send those first. Other built-in and MCP tools may be deferred. See [context management](/engine/context).
+`host.New` creates the workspace provider from `host.Config.Commands` and registers the skills provider for every user. Use `host.Config.Tools` for custom providers.
+
+Roles with a core set and `load_tools` receive the core tools plus definitions needed by the conversation. The prompt lists up to 64 deferred names. Use either `names` or an English or Chinese `query` to load deferred tools, including tools omitted from the list. Wait for their definitions before calling them. See [context management](/engine/context).
+
+Start `run_command` with `background=true`. Pass its task ID as `task` to `command_session` in the same conversation. Use `status`, `read` or `cancel`, passing `next_offset` back as the byte `offset` for subsequent reads. Start with `interactive=true` to enable `write` and `eof`. Live handles expire ten minutes after exit. The final report persists.
 
 Each call has one durable item with approval, start and result details. After a restart the engine checks this item to determine where execution stopped. See [Execution model](/engine/execution) and [Persistence and recovery](/engine/persistence).
 

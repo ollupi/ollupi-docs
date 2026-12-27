@@ -6,7 +6,7 @@
 
 ## 为什么这样设计
 
-- **工具只给模型用。** 协议有 `tool/list`，没有直接调用工具的方法；界面要做的事走专门方法（如 `cron/list`），工具层也没有跳过权限的直调路径。见[网关协议](https://github.com/ollupi/ollupi/blob/v0.35.49/gateway/protocol.go)。
+- **工具只给模型用。** 协议有 `tool/list`，没有直接调用工具的方法；界面要做的事走专门方法（如 `cron/list`），工具层也没有跳过权限的直调路径。见[网关协议](https://github.com/ollupi/ollupi/blob/v0.35.57/gateway/protocol.go)。
 - **审批绑定执行内容。** 两段式工具先 `Prepare` 冻结要执行的内容再判定，批准的就是这一份。见[审批流程](/zh/engine/permissions#审批流程)。
 - **失败交还模型。** 参数无效、被规则拒绝、执行出错都变成工具结果；panic 由注册表接住，只让这次调用失败。
 - **只读并行，其余按顺序。** 最多 8 个，只看 `ReadOnlyHint`，不看参数；MCP 服务器自己声明的只读不采信。
@@ -41,7 +41,7 @@
 
 运行时按用户取工具：`mcp.Users.Tools` 交给 `run` 和 `app`，每个用户一个注册表，里面是共享内置提供者加该用户的 MCP 服务器；连不上的列在 `Unavailable` 里，引用它们的规则不算错；用户改了服务器后，`mcp.Users` 从 store 的 feed 得知并重建。一次运行只在第一步取一次工具。
 
-`host.New` 把上表的内置提供者加进注册表：`hub` 只在 `host.Config.Hub` 为真时加，`skills` 只在配了 `SkillsDir` 时加；嵌入方自己的工具和 `workspace` 走 `host.Config.Tools`。
+`host.New` 总会注册 `skills`，技能按用户保存在 SQLite 中。`hub` 只在 `host.Config.Hub` 为真时注册。`host.New` 根据 `host.Config.Commands` 创建 `workspace`。宿主通过 `host.Config.Tools` 添加自定义工具。
 
 ## 一次调用的生命周期
 
@@ -58,21 +58,26 @@
 | 提供者 | 工具 | 只读 | 说明 |
 | --- | --- | --- | --- |
 | `workspace` | `run_command`、`claude`、`edit_file`、`write_file` | 否 | 两段式；前两个后台可选 |
+| `workspace` | `command_session` | 否 | 串行管理同一对话里的后台命令 |
 | `workspace` | `read_file`、`glob`、`grep` | 是 | 见[读文件和搜索](#读文件和搜索) |
 | `web` | `web_fetch` | 否 | 见[网页](#网页) |
 | `plan` | `update_plan` | 是 | `explanation`（≤500）、`plan[]`（1 到 12 步），委派步骤须有 `id`、`owner` |
-| `user_input` | `request_user_input` | 是 | 1 到 4 个问题，见[提问的请求与类型](https://github.com/ollupi/ollupi/blob/v0.35.49/gateway/protocol.go) |
+| `user_input` | `request_user_input` | 是 | 1 到 4 个问题，见[提问的请求与类型](https://github.com/ollupi/ollupi/blob/v0.35.57/gateway/protocol.go) |
 | `subagents` | `general-sub-agent`、`explore-sub-agent`、`verify-sub-agent` | 是 | `step_id`、`description`（1 到 80）、`prompt`（1 到 20000） |
 | `context` | `read_tool_output` | 是 | `output_id`、`offset`、`length`（默认 8000，上限 20000） |
-| `deferred_tools` | `load_tools` | 是 | `names[]`，见[延迟加载](#延迟加载) |
+| `deferred_tools` | `load_tools` | 是 | `names[]` 或 `query`，见[延迟加载](#延迟加载) |
 | `memory` | `memory_search` | 是 | 见[记忆](/zh/engine/memory) |
 | `conversations` | `find_conversations`、`read_conversation_trace` | 是 | 主 agent 与中枢可用 |
 | `hub` | `list_workspaces`、`read_workspace_readme`、`start_conversation`、`send_message`、`list_conversations`、`read_conversation`、`add_todo`、`update_todo`、`list_todos` | `list_*`、`read_conversation`、`read_workspace_readme` | 只在 `host.Config.Hub` 为真时装配，见[中枢](/zh/engine/hub) |
-| `skills` | `get_skills_root_dir`、`list_skills`、`activate_skill`、`read_skill_resource` | 是 | 见[技能与 MCP](/zh/engine/skills-mcp) |
+| `skills` | `list_skills`、`activate_skill`、`read_skill_resource` | 是 | 见[技能与 MCP](/zh/engine/skills-mcp) |
 | `cron` | `create_scheduled_job`、`pause_scheduled_job`、`delete_scheduled_job`、`list_scheduled_jobs` | `list_scheduled_jobs` | 见[定时任务](/zh/engine/cron) |
 | `tool_registry` | `list_tool_providers`、`list_tools_for_provider` | 是 | 自省 |
 
 主 agent 须能使用 `update_plan`，且子角色有可用的工作工具，才会看到对应的派发工具。先写计划，再以 `step_id` 派发给计划中标记的 `general`、`explore` 或 `verify` 角色。两次调用可在同一回复中按顺序提交。委派步骤在主方验收前保持 `pending`。子 agent 都看不到 `subagents`、`cron`、`hub`。
+
+### 后台命令
+
+用 `run_command` 并设 `background=true`，把返回的任务 ID 传给同一对话中 `command_session` 的 `task`。`action` 可选 `status`、`read` 或 `cancel`。读取日志时，把上次的 `next_offset` 作为下一次的字节偏移量 `offset`。需要交互时，启动命令就要设 `interactive=true`，随后用 `write` 发送 `input`，用 `eof` 关闭输入。命令退出 10 分钟后实时句柄失效，最终报告仍保留。
 
 ### 读文件和搜索
 
@@ -100,9 +105,9 @@
 
 ## 延迟加载
 
-可见工具的定义超过输入预算 10% 时，如果角色声明了核心工具且能使用 `load_tools`，先发送核心工具与加载器，其余工具列出名称供按需加载。内置工具与 MCP 工具都可能推迟。没有核心集合或加载器就直接提供所有可见工具。详见[上下文管理](/zh/engine/context#延迟加载工具)。
+角色有核心工具且能调用 `load_tools` 时，引擎先提供核心工具，再根据对话记录补上当前需要和已加载的工具。其余内置工具和 MCP 工具按需加载。缺少核心集合或加载器时，引擎直接提供全部可见工具。没有待加载的工具时，加载器也会从列表中移除。见[上下文管理](/zh/engine/context#延迟加载工具)。
 
-被延迟的工具按提供者分组列在系统提示词的 `# DEFERRED TOOLS` 一节。`load_tools`（`tool/builtin/loader`）只接受这一轮延迟列表里的名字（`Caller.Deferred`）；它不改状态：`Offer` 从会话里已完成的调用读出已载入的名字，按顺序追加到发送列表末尾。工具列表因此只变长、前缀不变，服务商缓存继续有效（见[记忆快照](/zh/engine/memory#快照)）。
+系统提示词的 `# DEFERRED TOOLS` 最多列出 64 个工具名。调用 `load_tools` 时，传 `names` 指定名称，或用 `query` 按中英文意图搜索，两者只能选一个。搜索范围包括本轮未列出名称的待加载工具。等下一次请求带上工具定义后再调用。
 
 ## 边界与已知问题
 

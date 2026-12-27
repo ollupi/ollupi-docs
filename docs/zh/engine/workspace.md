@@ -87,7 +87,7 @@ hub 里的会话以 `hub-main-agent` 运行：`app.queue`（`app/turns.go`）在
 
 两段式的 `run_command`、`claude`、`edit_file`、`write_file` 有 `Content` 和 `Prepare`，判定前冻结执行内容；只读的三个只有 `Content`，按路径过权限、可并行。框架见[工具系统](/zh/engine/tools)。
 
-`host.New` 自己用 `workspace.New(Options{Config, Boxes})` 建这个提供者，放进每个用户的内置工具，宿主不再往 `host.Config.Tools` 里加它。`Boxes` 是 `environment.Boxes.In`，按会话的环境给 Box；`Config` 来自 `host.Config.Commands`，只管所有环境共用的三项：
+`host.New` 自己用 `workspace.New(Options{Config, Boxes, SavePreview})` 建这个提供者，放进每个用户的内置工具，宿主不再往 `host.Config.Tools` 里加它。`SavePreview` 保存图片和 PDF 预览。`Boxes` 是 `environment.Boxes.In`，按会话的环境给 Box；`Config` 来自 `host.Config.Commands`，只管所有环境共用的三项：
 
 | 配置项 | 默认 | 作用 |
 | --- | --- | --- |
@@ -101,6 +101,8 @@ hub 里的会话以 `hub-main-agent` 运行：`app.queue`（`app/turns.go`）在
 
 ### 命令
 
+用 `background=true` 在后台运行，设 `interactive=true` 可以保留标准输入。查询进度、读取日志、取消和发送输入见[后台命令](/zh/engine/tools#后台命令)。
+
 参数：`program`（argv0）、`args`、`work_dir`（在根目录之内）、`timeout_sec`（1 到 `max_command_timeout_sec`，不填用 `command_timeout_sec`）、`env`、`sandbox_permissions`（`use_default` 或 `require_escalated`）、`justification`（要全权时必填）。provider 的 Box 不支持升级执行时，`require_escalated` 被拒绝。
 
 `Content` 给出 `Text`、`Match` 和拆开的 `Parts`；`Prepare` 解析 `work_dir`、黑名单、升级请求与可执行文件，再写冻结内容。执行时路径变了就拒绝。结果是 `CommandOutput`，退出码非 0 不算工具失败；provider 若截断输出，会在结果中标记，核心不再声明统一的 `MaxOutputBytes` 默认值。
@@ -111,9 +113,11 @@ hub 里的会话以 `hub-main-agent` 运行：`app.queue`（`app/turns.go`）在
 
 | 工具 | 参数 | 行为 |
 | --- | --- | --- |
-| `read_file` | `path`、`offset`（从 1 起）、`limit`（默认和上限 2000） | 带行号，每行最多 2000 字符，文本最多 256 KiB；扫描到 64 MiB 还没数完行时 `totalLinesAtLeast` 为真 |
+| `read_file` | `path`、`offset`（从 1 起）、`limit`（默认和上限 2000）、`pages`（PDF） | 带行号，每行最多 2000 字符，文本最多 256 KiB；扫描到 64 MiB 还没数完行时 `totalLinesAtLeast` 为真 |
 | `glob` | `pattern`、`path` | 按修改时间新的在前，最多 500 个；命中更多或遍历被截断时 `truncated` 为真 |
-| `grep` | `pattern`（RE2）、`path`、`include`、`ignore_case`、`files_only`、`context`（最大 10） | 最多 300 行或 500 个文件，每次出现的那行最多显示 500 字符，跳过大于 8 MiB 的文件 |
+| `grep` | `pattern`（默认 RE2，`literal=true` 按字面搜索）、`path`、`include`、`ignore_case`、`files_only`、`context`（最大 10） | 最多 300 行或 500 个文件，每次出现的那行最多显示 500 字符，跳过大于 8 MiB 的文件 |
+
+支持视觉输入的模型可以预览图片和 PDF。PDF 页码从 1 开始，`pages` 默认取第一页，每次最多选 3 个不同页码。
 
 模式用 `doublestar` 校验和匹配；两个搜索共用一个遍历器（`walk.go`）：跳过 `.git`，不进目录链接，忽略规则从最近的含 `.git` 上层目录逐层读 `.gitignore` 和 `.git/info/exclude`。一次调用最多走 `maxWalkEntries` = 200,000 个条目，超过就停下并把 `truncated` 置真，已经找到的照常返回，不是报错；读不了的目录计入 `skipped`。
 

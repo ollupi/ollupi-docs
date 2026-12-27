@@ -6,6 +6,8 @@
 
 `host.New` 总会注册内置 `skills` provider。技能由客户端管理并保存在 `store.sqlite` 的 `skills`、`skill_roles` 和 `skill_files` 表中，不依赖宿主文件目录。
 
+`ollupi serve` 默认给新建的用户配置装入 60 个内置技能。用 `--no-starter-skills` 跳过安装，或用 `--starter-skills <目录>` 指定自己的主 agent 技能集。两个选项互斥，都不会覆盖已有用户的技能。
+
 一个 `skill.Package` 包含：
 
 | 字段 | 约束 |

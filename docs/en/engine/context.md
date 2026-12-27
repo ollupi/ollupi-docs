@@ -8,7 +8,7 @@ Reserve the smaller of Output and one quarter of Context. Subtract that from Con
 
 ## Tool definitions and memory
 
-When definitions exceed 10% of input and the role has a core and a loader, send core tools and `load_tools` first. Other visible tools can be loaded by name. [Task-specific memory](/engine/memory) uses 2% of input, bounded to 256–3,200 tokens.
+With a core set and a loader, the engine defers other tools until needed. Without either, it exposes all visible tools. [Task-specific memory](/engine/memory) uses 2% of input, bounded to 256–3,200 tokens.
 
 ## Checkpoints
 

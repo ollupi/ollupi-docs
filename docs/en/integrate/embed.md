@@ -8,6 +8,8 @@ This page is for backend engineers who want to embed the engine in their own ser
 go get github.com/ollupi/ollupi@main
 ```
 
+The command above uses the new module path on `main`. The `v0.35.57` tag still declares `github.com/0xfakeSpike/ollupi`. Use that path for both the dependency and imports if you pin that tag. With the new path, commit the resolved `go.mod` and `go.sum` to keep builds reproducible.
+
 The engine uses SQLite's FTS5: build and test with `-tags sqlite_fts5` (or set `GOFLAGS=-tags=sqlite_fts5`). Without it, `store/sqlite/fts5.go` makes the build fail.
 
 `Home` contains `data/store.sqlite`, the private `data/deployment.sqlite` configuration database and `attachments/`. The deployment database holds the model catalog; the standalone launcher also stores saved Cloudflare/Mac endpoints there. Runtime writes use one serialized writer and snapshot reads use four read-only connections. An embedded deployment must configure at least one `sandbox.Provider` and name its default provider; there is no built-in local sandbox.

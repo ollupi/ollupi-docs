@@ -45,7 +45,7 @@
 - **精简模式**（compact mode）—— 输入预算不足 16384 token 时，主 agent 换成精简角色：短提示词和更少的核心工具。代码：`agent.CompactMain`、`agent.MainRole`。见 [上下文管理](/zh/engine/context)
 - **系统提示词**（system prompt）—— 每次请求开头那段指令，按稳定程度拼接。代码：`prompt.Window.System`。见 [上下文管理](/zh/engine/context)
 - **前缀缓存**（prefix cache）—— 服务商对请求开头相同部分的复用。代码：`conversation.Usage.CachedInputTokens`。见 [上下文管理](/zh/engine/context)
-- **延迟加载**（deferred tools）—— 工具定义放不下时只列名字，用到时再载入。代码：`prompt.Window.Offer`、`load_tools`。见 [工具系统](/zh/engine/tools)
+- **延迟加载**（deferred tools）—— 角色有核心工具和加载器时，按需载入其他工具的定义。代码：`prompt.Window.Offer`、`load_tools`。见 [工具系统](/zh/engine/tools)
 
 ## 工具与能力
 

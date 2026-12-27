@@ -8,6 +8,8 @@ Ollupi 可以作为 Go 库嵌入服务，模块路径是 `github.com/ollupi/ollu
 go get github.com/ollupi/ollupi@main
 ```
 
+上面的命令使用已迁移模块路径的 `main` 分支。`v0.35.57` 的 `go.mod` 仍声明 `github.com/0xfakeSpike/ollupi`。需要固定在该版本时，依赖和导入都要使用旧路径。使用新路径时，请提交解析后的 `go.mod` 和 `go.sum`，让后续构建使用同一版本。
+
 引擎要用 SQLite 的 FTS5，构建和测试都要带 `-tags sqlite_fts5`（或设 `GOFLAGS=-tags=sqlite_fts5`）；不带时 `store/sqlite/fts5.go` 让编译直接失败。
 
 ## 宿主负责什么
