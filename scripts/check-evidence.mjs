@@ -9,7 +9,7 @@ const refs = new Set()
 const tests = new Set()
 const failures = []
 const collect = text => {
-  const links = [...text.matchAll(/https:\/\/github\.com\/0xfakeSpike\/(ollupi(?:-desktop)?)\/(commit|blob)\/([a-f0-9]{40}|v[\d.]+)(\/[\w./-]+)?/g)]
+  const links = [...text.matchAll(/https:\/\/github\.com\/ollupi\/(ollupi(?:-desktop)?)\/(commit|blob)\/([a-f0-9]{40}|v[\d.]+)(\/[\w./-]+)?/g)]
   for (const [, repo, kind, rev, path] of links) {
     refs.add(repo + ' ' + (kind === 'commit' ? rev + '^{commit}' : rev + ':' + path.slice(1)))
   }

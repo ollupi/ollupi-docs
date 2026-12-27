@@ -56,7 +56,7 @@ dsh plugin --profile web add @scope/pkg@0.1.4 --ignore-scripts
 
 ### 2.1 ollupi 侧现成的接口
 
-ollupi 是 Go 运行时，对外契约集中在网关：`gateway/protocol.schema.json`（本机 `0xfakespike/ollupi` 源码实测，145 KB、264 个类型定义），JSON-RPC over WebSocket，Desktop 和 iOS 都走它。与插件对接相关的方法面包括：
+ollupi 是 Go 运行时，对外契约集中在网关：`gateway/protocol.schema.json`（本机 `ollupi/ollupi` 源码实测，145 KB、264 个类型定义），JSON-RPC over WebSocket，Desktop 和 iOS 都走它。与插件对接相关的方法面包括：
 
 - **会话/轮次**：`ThreadStartParams`、`TurnStartParams`、`TurnSteerParams`、`TurnInterruptParams`、`ThreadList/Page/...`；
 - **流与状态**：`DeltaNotification`、`ThreadChangedNotification`、`TurnChangedNotification`、`ItemChangedNotification`；

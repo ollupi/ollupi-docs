@@ -53,7 +53,7 @@ React 19 写的界面，运行在沙箱里。它把引擎的状态镜像到本�
 
 ## 协议类型
 
-`packages/protocol/scripts/generate.mjs` 从 ollupi 的 `gateway/protocol.schema.json` 生成全部类型：`types.ts`、方法名与通知名（`messages.ts`，含 `PROTOCOL_SHA256`）、内置工具的 ajv 校验器（`tools.validate.js`，提前编译成普通 JS，因为 CSP 禁止 eval）和类型守卫（`tools.ts`）。契约与网关分发给客户端的是同一张表，见 [协议](https://github.com/0xfakeSpike/ollupi/blob/v0.35.39/gateway/protocol.go)；`pnpm protocol:generate` 写入，`pnpm protocol:check` 在过期时失败。
+`packages/protocol/scripts/generate.mjs` 从 ollupi 的 `gateway/protocol.schema.json` 生成全部类型：`types.ts`、方法名与通知名（`messages.ts`，含 `PROTOCOL_SHA256`）、内置工具的 ajv 校验器（`tools.validate.js`，提前编译成普通 JS，因为 CSP 禁止 eval）和类型守卫（`tools.ts`）。契约与网关分发给客户端的是同一张表，见 [协议](https://github.com/ollupi/ollupi/blob/v0.35.39/gateway/protocol.go)；`pnpm protocol:generate` 写入，`pnpm protocol:check` 在过期时失败。
 
 三道检查守着类型和实际流量：测试时 `contract.test.ts` 拿录下的 `fixtures/session.json` 校验两个方向；开发构建（`gateway/contract.ts`）用 `Inspector` 校验每条消息，不符就弹 toast，生产包不带；每次连接比较 `initialize` 的 `protocolSha256` 与 `PROTOCOL_SHA256`，不同就挂横幅。
 
@@ -137,7 +137,7 @@ React 19 写的界面，运行在沙箱里。它把引擎的状态镜像到本�
 - 每日柱按最忙的一天定高，输入在下、输出在上，只有当天标"今天"；30 天视图每 5 天标一次日期。按工作区、API 和模型的列表按用量降序，空 key 表示没记下。
 - 没有记录是空状态；后端没运行是离线提示加重启；查询失败可重试。
 
-字段和错误码见 [用量协议](https://github.com/0xfakeSpike/ollupi/blob/v0.35.39/gateway/protocol.go)。
+字段和错误码见 [用量协议](https://github.com/ollupi/ollupi/blob/v0.35.39/gateway/protocol.go)。
 
 ## 语言与本地存储
 

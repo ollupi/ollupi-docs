@@ -22,7 +22,7 @@ New user input and checkpoints trigger ranking against the latest request. Ident
 
 ## Retries
 
-Poll [memory/status](https://github.com/0xfakeSpike/ollupi/blob/v0.35.49/gateway/protocol.go) for `pendingTurns` and `active`. Inspect `lastFailure`, `attempts` and `nextAttempt` for the earliest retry. Backoff doubles from one minute to one hour. The tenth failure increments `skipped` and sets `lastSkip`. Other ready jobs can proceed. See `memory/state.go`, `memory/recall.go`, `extract/extract.go` and `run/model.go`.
+Poll [memory/status](https://github.com/ollupi/ollupi/blob/v0.35.49/gateway/protocol.go) for `pendingTurns` and `active`. Inspect `lastFailure`, `attempts` and `nextAttempt` for the earliest retry. Backoff doubles from one minute to one hour. The tenth failure increments `skipped` and sets `lastSkip`. Other ready jobs can proceed. See `memory/state.go`, `memory/recall.go`, `extract/extract.go` and `run/model.go`.
 
 
 ## Review existing notes

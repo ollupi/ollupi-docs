@@ -8,7 +8,7 @@
 
 ## 2. 从轨迹学习（RSI）
 
-已有独立实验工具 `ollupi-rsi`，可标注轨迹、生成任务、回放和比较候选经验。运行时记录 Git 提交和工作区是否干净，未提交修改没有内容快照。写入记忆要显式应用，详见[实验设计](https://github.com/0xfakeSpike/ollupi/blob/main/docs/rsi.md)。
+已有独立实验工具 `ollupi-rsi`，可标注轨迹、生成任务、回放和比较候选经验。运行时记录 Git 提交和工作区是否干净，未提交修改没有内容快照。写入记忆要显式应用，详见[实验设计](https://github.com/ollupi/ollupi/blob/main/docs/rsi.md)。
 
 仍待验证的是可脱敏往返的导出格式、真实任务上可复现的前后评分和技能提案。不能把实验能力当作 Desktop 自动更新技能的承诺。
 

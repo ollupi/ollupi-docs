@@ -36,7 +36,7 @@ The [Chinese glossary](/zh/reference/glossary) includes additional code identifi
 - **Gateway** — JSON-RPC 2.0 over WebSocket, the engine's client interface.
 - **Connection** — One selectable `<provider>/<model>` entry from the deployment catalog. The catalog supplies its API, base URL, key, concurrency and limits; each user selects defaults through `settings.model` and `settings.learnModel`. An embedding host may optionally override the client with `ClientFor`.
 - **`deployment.sqlite`** — Standalone deployment settings under `<home>/data/`, including the shared model-provider catalog and sandbox endpoints, roots and tokens. The file is permission-restricted; key and token values are plaintext in SQLite.
-- **Linux image** — `ghcr.io/0xfakespike/ollupi:<version>` for amd64 and arm64. It contains the engine/server, not a sandbox backend.
+- **Linux image** — `ghcr.io/ollupi/ollupi:<version>` for amd64 and arm64. It contains the engine/server, not a sandbox backend.
 
 ## Desktop
 

@@ -23,4 +23,4 @@ import MacDownload from '../../.vitepress/theme/MacDownload.vue'
 
 ## 更新
 
-从「应用程序」启动 Ollupi，在 **设置 → 通用** 检查更新。侧栏提示有正式版时，可以下载并重启安装。[查看所有版本](https://github.com/0xfakeSpike/ollupi-desktop/releases) · [数据与备份](/zh/app/config)
+从「应用程序」启动 Ollupi，在 **设置 → 通用** 检查更新。侧栏提示有正式版时，可以下载并重启安装。[查看所有版本](https://github.com/ollupi/ollupi-desktop/releases) · [数据与备份](/zh/app/config)

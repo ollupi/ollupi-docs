@@ -192,7 +192,7 @@ OpenAI 兼容接口和 Gemini 用服务商的隐式前缀缓存，客户端不�
 
 记忆提炼的调用不写 `ModelResponded`，所以不进这张表；它的花费只在服务商的账单里。
 
-`usage/query` 按 `from`（含）、`to`（不含）查当前用户的行，可按 `day`、`workspace`、`provider`、`connection`、`model` 五种方式分组，`offsetMinutes` 决定按天分组时的时区。`connection` 用 provider 加模型名区分同名模型，`model` 会跨 provider 合并同名模型。行永不删除：删掉会话之后，它的用量仍然计入。参数和返回格式见[用量查询](https://github.com/0xfakeSpike/ollupi/blob/v0.35.49/gateway/protocol.go)。
+`usage/query` 按 `from`（含）、`to`（不含）查当前用户的行，可按 `day`、`workspace`、`provider`、`connection`、`model` 五种方式分组，`offsetMinutes` 决定按天分组时的时区。`connection` 用 provider 加模型名区分同名模型，`model` 会跨 provider 合并同名模型。行永不删除：删掉会话之后，它的用量仍然计入。参数和返回格式见[用量查询](https://github.com/ollupi/ollupi/blob/v0.35.49/gateway/protocol.go)。
 
 ::: info 演进
 来自 `d2e0f0c`：以前用量只存在于每次回答的 `ModelResponded` 条目里，统计要自己扫日志求和；迁移 `0011_usage.sql` 加了 `usage` 表和三个索引，由后台记录器派生。

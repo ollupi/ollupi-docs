@@ -12,7 +12,7 @@ The conversation can proceed with an explicit question to investigate. Inspect t
 
 ## Kill the process 30 times
 
-The [archive commit](https://github.com/0xfakeSpike/ollupi/commit/6a9c074e127139bbe4fe27f6d122465dda15359d) includes [raw output](https://github.com/0xfakeSpike/ollupi/blob/6a9c074e127139bbe4fe27f6d122465dda15359d/bench/results/v0.35.19/crash.txt) for v0.35.19. One run used simulated models and tools on an eight-core Apple M1 with 16 GiB.
+The [archive commit](https://github.com/ollupi/ollupi/commit/6a9c074e127139bbe4fe27f6d122465dda15359d) includes [raw output](https://github.com/ollupi/ollupi/blob/6a9c074e127139bbe4fe27f6d122465dda15359d/bench/results/v0.35.19/crash.txt) for v0.35.19. One run used simulated models and tools on an eight-core Apple M1 with 16 GiB.
 
 | Observation | Result |
 |---|---|
@@ -25,7 +25,7 @@ The second row matters. Representing unknown outcomes explicitly removes the nee
 
 ## Check the rule today
 
-The [recovery test](https://github.com/0xfakeSpike/ollupi/blob/v0.35.39/run/run_test.go) sets up a background task started by an earlier process and checks the cutoff report. The command below verifies that rule. The historical fault injection run lives with the [benchmarks](/benchmarks/).
+The [recovery test](https://github.com/ollupi/ollupi/blob/v0.35.39/run/run_test.go) sets up a background task started by an earlier process and checks the cutoff report. The command below verifies that rule. The historical fault injection run lives with the [benchmarks](/benchmarks/).
 
 Run in the engine checkout at `v0.35.39`.
 

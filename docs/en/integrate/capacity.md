@@ -4,7 +4,7 @@ A delayed first token can mean either a scheduling backlog or a busy model conne
 
 ## Locate each limit
 
-These library defaults come from [host.New](https://github.com/0xfakeSpike/ollupi/blob/v0.35.49/host/host.go) and [model connections](https://github.com/0xfakeSpike/ollupi/blob/v0.35.49/pkg/llm/connection.go). Check the configuration your host supplies.
+These library defaults come from [host.New](https://github.com/ollupi/ollupi/blob/v0.35.49/host/host.go) and [model connections](https://github.com/ollupi/ollupi/blob/v0.35.49/pkg/llm/connection.go). Check the configuration your host supplies.
 
 | Setting | Default | Scope |
 |---|---:|---|

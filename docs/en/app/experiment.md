@@ -4,10 +4,10 @@ Change one variable. Each user has an independent model quota. Limit how many sl
 
 ## Prepare
 
-On macOS or Linux, install Git, a Go toolchain compatible with [go.mod](https://github.com/0xfakeSpike/ollupi/blob/v0.35.39/go.mod), CGO and a C compiler. If you already have this version, enter the checkout. The first build may download dependencies.
+On macOS or Linux, install Git, a Go toolchain compatible with [go.mod](https://github.com/ollupi/ollupi/blob/v0.35.39/go.mod), CGO and a C compiler. If you already have this version, enter the checkout. The first build may download dependencies.
 
 ```sh
-git clone --branch v0.35.39 --depth 1 https://github.com/0xfakeSpike/ollupi.git
+git clone --branch v0.35.39 --depth 1 https://github.com/ollupi/ollupi.git
 cd ollupi
 go test -tags sqlite_fts5 ./bench -run '^TestParked$' -count=1 -v
 ```

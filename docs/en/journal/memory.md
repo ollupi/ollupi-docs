@@ -6,7 +6,7 @@ December 12, 2026 · Background learning and recall
 
 ## Review a candidate against its evidence
 
-[This change](https://github.com/0xfakeSpike/ollupi/commit/340aa6c1111bfd2de7868a53b5985aa3a47fe0a9) splits ordinary learning into stages. Extract candidates from a finished exchange. Stop if there are none. Otherwise review them against the original evidence and related notes. “Write this in English today” may be temporary. Review still has access to that context.
+[This change](https://github.com/ollupi/ollupi/commit/340aa6c1111bfd2de7868a53b5985aa3a47fe0a9) splits ordinary learning into stages. Extract candidates from a finished exchange. Stop if there are none. Otherwise review them against the original evidence and related notes. “Write this in English today” may be temporary. Review still has access to that context.
 
 Review can still make mistakes and adds model calls. Learning yields to busy foreground work. A failed job backs off independently so other conversations can proceed. The pending turn count measures progress and cannot predict the bill.
 
@@ -26,7 +26,7 @@ When a preference seems missing, check [Memory](/app/memory), then inspect the t
 
 ## Verify selection and queue progress
 
-The [recall test](https://github.com/0xfakeSpike/ollupi/blob/v0.35.39/memory/memory_test.go) checks that current intent and stable preferences coexist. The [queue test](https://github.com/0xfakeSpike/ollupi/blob/v0.35.39/extract/extract_test.go) checks that one retry leaves other conversations free to advance. Neither measures a model’s accuracy at extracting facts.
+The [recall test](https://github.com/ollupi/ollupi/blob/v0.35.39/memory/memory_test.go) checks that current intent and stable preferences coexist. The [queue test](https://github.com/ollupi/ollupi/blob/v0.35.39/extract/extract_test.go) checks that one retry leaves other conversations free to advance. Neither measures a model’s accuracy at extracting facts.
 
 Run in the engine checkout at `v0.35.39`.
 

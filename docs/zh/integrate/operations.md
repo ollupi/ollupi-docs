@@ -136,7 +136,7 @@ SELECT shard_id, count(*) FROM placements GROUP BY shard_id;
 | `member.Run` 返回 `shard <id>: store: a later holder of the shard writes to it now`，进程退出 | 续约失败超过 0.9 TTL，或别的进程拿走了分片 | 让守护进程把它重启成备用；查目录库为什么写不进（磁盘、锁、卡住的进程） |
 | `h.Run` 或某一轮的错误里出现 `store: a later holder of the shard writes to it now` | 进程失去租约后还在写，被 epoch 围栏挡住 | 说明 `member.Run` 取消 ctx 之后还有组件在用这个库，宿主要把它们放进 `serve` 里一起停 |
 | 客户端 403 `host not allowed` | 请求的 `Host` 不在本机名字和 `AllowedHosts` 里；经路由器转发时是分片地址的主机名 | 把对外域名或分片地址的主机名加进 `AllowedHosts` |
-| 客户端 401 `invalid or missing gateway token` | 没带令牌、令牌放在了 URL 里，或 `Authenticate` 返回 `auth.ErrUnknownToken` | 用 `Authorization: Bearer`，浏览器用 `ollupi.token` 子协议，见[网关协议](https://github.com/0xfakeSpike/ollupi/blob/v0.35.49/gateway/protocol.go) |
+| 客户端 401 `invalid or missing gateway token` | 没带令牌、令牌放在了 URL 里，或 `Authenticate` 返回 `auth.ErrUnknownToken` | 用 `Authorization: Bearer`，浏览器用 `ollupi.token` 子协议，见[网关协议](https://github.com/ollupi/ollupi/blob/v0.35.49/gateway/protocol.go) |
 | 分片回 503 `the token cannot be checked now; try again` | `Authenticate` 返回了 `ErrUnknownToken` 以外的错误，或超过 10 秒 | 查登录系统 |
 | 分片回 503 `this user is not served here now; try again` | `Admit` 拒绝：用户放在别的分片，或目录库查不了 | 客户端只连路由层；核对分片进程的 `ID` 和目录库 |
 | 分片回 503 `too many connections are starting; try again` | 新连接超过准入速率（默认每秒 200，突发 400），常见于重启后 | 客户端按 `Retry-After` 回来即可；要更快可调 `Gateway.Connections`，见 [Config 参考](/zh/integrate/config#gateway-options) |

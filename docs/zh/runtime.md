@@ -23,8 +23,8 @@ import SchedulingChart from '../.vitepress/theme/SchedulingChart.vue'
 ## 单机吞吐和恢复
 
 - **[128 个并发会话](/zh/benchmarks/#mixed)**。32 路模拟模型，每轮 3 次请求和 2 次前台工具调用。吞吐为每秒 38.5 轮，三次测量的整轮 P99 中位数为 3.5 秒。
-- **[50,000 个等待输入的会话](https://github.com/0xfakeSpike/ollupi/blob/6a9c074e127139bbe4fe27f6d122465dda15359d/bench/results/v0.35.19/parked.txt)**。引擎进程驻留内存为 68.3 MiB，数据库为 393.8 MiB。
-- **[30 次随机中断](https://github.com/0xfakeSpike/ollupi/blob/6a9c074e127139bbe4fe27f6d122465dda15359d/bench/results/v0.35.19/crash.txt)**。600 轮全部完成。700 次工具执行中记录了 124 次中断，未观察到重复执行。工具已启动但结果未记录时，恢复仍需[核对外部结果](/zh/journal/recovery)。
+- **[50,000 个等待输入的会话](https://github.com/ollupi/ollupi/blob/6a9c074e127139bbe4fe27f6d122465dda15359d/bench/results/v0.35.19/parked.txt)**。引擎进程驻留内存为 68.3 MiB，数据库为 393.8 MiB。
+- **[30 次随机中断](https://github.com/ollupi/ollupi/blob/6a9c074e127139bbe4fe27f6d122465dda15359d/bench/results/v0.35.19/crash.txt)**。600 轮全部完成。700 次工具执行中记录了 124 次中断，未观察到重复执行。工具已启动但结果未记录时，恢复仍需[核对外部结果](/zh/journal/recovery)。
 
 多用户和吞吐实验使用 Apple M6 与开发快照 `d1f258b`。等待会话和恢复数据来自 Apple M1 与 v0.35.19，各测一次。以上均为模拟负载。
 

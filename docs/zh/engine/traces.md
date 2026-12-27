@@ -46,7 +46,7 @@
 
 `usage` 是四个 token 数（`inputTokens`、`cachedInputTokens`、`cacheWriteInputTokens`、`outputTokens`）；`contextStats` 是这次请求的组成：模型显示名 `model`、部署目录连接 `connection`、`budgetTokens`、`compactAtTokens`、`systemTokens`、`messagesTokens`、`memoryTokens`、`toolsTokens`、`estimatedTokens`、`calibratedTokens`，以及 `globalMemory`、`localMemory` 各自的 token 数和记忆 ID。同一条记录还存服务商原生格式的回答（Anthropic、Gemini 原生接口），原样回放给同类服务商，思考的签名才有效，不发给客户端，见[模型接入](/zh/engine/models)；压缩的回答带标记，不算进这一轮的模型调用数。
 
-这些 token 数也进派生表 `usage`：`usage.Recorder` 订阅 feed，从 `modelResponded` 记录补出，一条回复一行，行 ID 是 `<thread>:<seq>`，`source` 取 `response` 或 `compaction`。提交响应的路径不碰这张表，所以刚结束的一轮可能晚一点才出现在 `usage/query` 里；记录器用 `MissingUsage` 每批 256 条扫描缺失的行，线程出错后隔 30 秒再试。行从不删除。表结构与查询见[用量](https://github.com/0xfakeSpike/ollupi/blob/v0.35.49/gateway/protocol.go)。
+这些 token 数也进派生表 `usage`：`usage.Recorder` 订阅 feed，从 `modelResponded` 记录补出，一条回复一行，行 ID 是 `<thread>:<seq>`，`source` 取 `response` 或 `compaction`。提交响应的路径不碰这张表，所以刚结束的一轮可能晚一点才出现在 `usage/query` 里；记录器用 `MissingUsage` 每批 256 条扫描缺失的行，线程出错后隔 30 秒再试。行从不删除。表结构与查询见[用量](https://github.com/ollupi/ollupi/blob/v0.35.49/gateway/protocol.go)。
 
 ### 轮次
 
@@ -70,7 +70,7 @@
 
 | 途径 | 读到什么 |
 |---|---|
-| `thread/read`、`thread/resume` | 会话行、一页条目、它们所属的轮次和没结束的轮次、`hasMore`、读取时的 `seq`。条目从新到旧取，按 `seq` 升序返回，`limit` 默认 100、最大 500，用 `beforeSeq` 往前翻；一页超过 4 MiB 时从旧的一端截断；不带原生回答。参数见[协议](https://github.com/0xfakeSpike/ollupi/blob/v0.35.49/gateway/protocol.go) |
+| `thread/read`、`thread/resume` | 会话行、一页条目、它们所属的轮次和没结束的轮次、`hasMore`、读取时的 `seq`。条目从新到旧取，按 `seq` 升序返回，`limit` 默认 100、最大 500，用 `beforeSeq` 往前翻；一页超过 4 MiB 时从旧的一端截断；不带原生回答。参数见[协议](https://github.com/ollupi/ollupi/blob/v0.35.49/gateway/protocol.go) |
 | `turn/changed`、`item/changed`、`item/delta` | 提交后变了的轮次和条目带提交的 `seq`；`item/delta` 是不落库的临时流。事件不缓存，断线期间的要重读 |
 | feed 和 `store.Reader` | 宿主可以 `Feed.Subscribe` 一个用户的事件，或在 `store.Read` 里调 `View`、`Page`、`Thread` |
 | `read_tool_output` | 模型用的工具：按条目 ID 和字符偏移读回被截短的输出或子 agent 报告，只读本会话，见[工具系统](/zh/engine/tools#输出交给模型) |

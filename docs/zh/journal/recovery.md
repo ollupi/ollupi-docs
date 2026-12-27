@@ -12,7 +12,7 @@
 
 ## 把进程打断 30 次
 
-[归档提交](https://github.com/0xfakeSpike/ollupi/commit/6a9c074e127139bbe4fe27f6d122465dda15359d)中的[原始记录](https://github.com/0xfakeSpike/ollupi/blob/6a9c074e127139bbe4fe27f6d122465dda15359d/bench/results/v0.35.19/crash.txt)来自 v0.35.19。8 核 Apple M1、16 GiB，模拟模型和工具，单次实验。
+[归档提交](https://github.com/ollupi/ollupi/commit/6a9c074e127139bbe4fe27f6d122465dda15359d)中的[原始记录](https://github.com/ollupi/ollupi/blob/6a9c074e127139bbe4fe27f6d122465dda15359d/bench/results/v0.35.19/crash.txt)来自 v0.35.19。8 核 Apple M1、16 GiB，模拟模型和工具，单次实验。
 
 | 观察点 | 结果 |
 |---|---|
@@ -25,7 +25,7 @@
 
 ## 今天还能检查什么
 
-[恢复测试](https://github.com/0xfakeSpike/ollupi/blob/v0.35.39/run/run_test.go)构造上一个进程已经开始的后台任务，检查新进程是否报告中断。下面的命令验证这条规则。上表的故障注入实验另见[基准记录](/zh/benchmarks/)。
+[恢复测试](https://github.com/ollupi/ollupi/blob/v0.35.39/run/run_test.go)构造上一个进程已经开始的后台任务，检查新进程是否报告中断。下面的命令验证这条规则。上表的故障注入实验另见[基准记录](/zh/benchmarks/)。
 
 在引擎仓库的 `v0.35.39` 运行
 

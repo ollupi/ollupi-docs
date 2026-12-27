@@ -2,7 +2,7 @@
 
 The hub is the one place where a user plans all of their projects: the user says what they want done, the hub hands each piece of work to a session in the right project and explains it there, then comes back to see how far those sessions have got. Super Agent can use `read_workspace_readme` to check live project descriptions before delegating. Missing READMEs yield empty content. Use `find_conversations` and `read_conversation_trace` to diagnose stalled work. Project conversations handle approvals. See [a review across two projects](/app/delegate).
 
-The hub has two parts: a workspace called hub, and the hub main agent that answers in it. For what a workspace and a session are, see [Core concepts](/intro/concepts); for the kinds of workspace and their protocol methods, see [Workspaces and environments](https://github.com/0xfakeSpike/ollupi/blob/v0.35.40/gateway/protocol.go).
+The hub has two parts: a workspace called hub, and the hub main agent that answers in it. For what a workspace and a session are, see [Core concepts](/intro/concepts); for the kinds of workspace and their protocol methods, see [Workspaces and environments](https://github.com/ollupi/ollupi/blob/v0.35.40/gateway/protocol.go).
 
 Ollupi v0.35.44 keeps one current conversation per hub. SQLite migration 40 selects the first unarchived top-level conversation ordered by update time, creation time and ID, all descending. Older conversations remain searchable with the `hubHistory` flag. A late reply in an older conversation cannot replace the current one.
 

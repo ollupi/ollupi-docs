@@ -6,10 +6,10 @@ Upload a spreadsheet late in a long conversation, then add “compare only the l
 
 ## Four changes, four constraints
 
-1. [Load tools on demand](https://github.com/0xfakeSpike/ollupi/commit/a57b46c7440fbcc922711f788133613f7397892a). Offer core tools first. Rare definitions can cost another discovery round trip, but leave more room for work.
-2. [Keep recent turns verbatim](https://github.com/0xfakeSpike/ollupi/commit/bf748adfb4ea12dc10999a695c0e00b239f3e871). Summarize a continuous older span so recent values and filenames can remain exact.
-3. [Protect unread input](https://github.com/0xfakeSpike/ollupi/commit/cb007b7e1ed379ae21f97112c9306d3cb65a4dce). One turn may contain many exchanges. Even in a long turn the unread file and follow-up must travel together.
-4. [Defer low-value compaction](https://github.com/0xfakeSpike/ollupi/commit/340aa6c1111bfd2de7868a53b5985aa3a47fe0a9). Shorten old tool output first. Above 80% occupancy, routine compaction can still wait if replaceable history occupies less than 10% of the budget. Exceeding the hard limit changes the rule.
+1. [Load tools on demand](https://github.com/ollupi/ollupi/commit/a57b46c7440fbcc922711f788133613f7397892a). Offer core tools first. Rare definitions can cost another discovery round trip, but leave more room for work.
+2. [Keep recent turns verbatim](https://github.com/ollupi/ollupi/commit/bf748adfb4ea12dc10999a695c0e00b239f3e871). Summarize a continuous older span so recent values and filenames can remain exact.
+3. [Protect unread input](https://github.com/ollupi/ollupi/commit/cb007b7e1ed379ae21f97112c9306d3cb65a4dce). One turn may contain many exchanges. Even in a long turn the unread file and follow-up must travel together.
+4. [Defer low-value compaction](https://github.com/ollupi/ollupi/commit/340aa6c1111bfd2de7868a53b5985aa3a47fe0a9). Shorten old tool output first. Above 80% occupancy, routine compaction can still wait if replaceable history occupies less than 10% of the budget. Exceeding the hard limit changes the rule.
 
 ## Two orderings
 
@@ -21,7 +21,7 @@ There is a genuine failure case. If the new attachment alone will not fit, summa
 
 ## Three regression cases
 
-[Window tests](https://github.com/0xfakeSpike/ollupi/blob/v0.35.39/prompt/compaction_test.go) combine an old checkpoint, a file and a follow-up, and exercise reordered entries. A [runtime test](https://github.com/0xfakeSpike/ollupi/blob/v0.35.39/run/run_test.go) delivers new input during compaction and checks that it reaches the agent.
+[Window tests](https://github.com/ollupi/ollupi/blob/v0.35.39/prompt/compaction_test.go) combine an old checkpoint, a file and a follow-up, and exercise reordered entries. A [runtime test](https://github.com/ollupi/ollupi/blob/v0.35.39/run/run_test.go) delivers new input during compaction and checks that it reaches the agent.
 
 Run in the engine checkout at `v0.35.39`.
 

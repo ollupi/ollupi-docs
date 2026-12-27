@@ -11,16 +11,16 @@
 
 ## 启动容器
 
-在 `ollupi.env` 所在目录执行。已有同版本的[离线镜像](https://github.com/0xfakeSpike/ollupi/releases/tag/v0.35.49)时，可以先用 `docker load -i` 加载，跳过第一行。
+在 `ollupi.env` 所在目录执行。将 `OLLUPI_IMAGE` 设为[发布说明](https://github.com/ollupi/ollupi/releases)中列出的完整镜像名和版本标签。使用离线归档时，运行 `docker load -i` 加载镜像，使用输出中的镜像名和标签，跳过第一行。
 
 ```sh
-docker pull ghcr.io/0xfakespike/ollupi:v0.35.49
+docker pull "$OLLUPI_IMAGE"
 docker volume create ollupi-data
 docker run -d --name ollupi --restart unless-stopped \
   --publish 127.0.0.1:7777:7777 \
   --volume ollupi-data:/var/lib/ollupi \
   --env-file ./ollupi.env \
-  --pull never ghcr.io/0xfakespike/ollupi:v0.35.49
+  --pull never "$OLLUPI_IMAGE"
 ```
 
 使用宿主机目录时，容器的 UID/GID `10001:10001` 需要读写权限。部署库含密钥，目录权限保持 `0700`，数据库文件保持 `0600`。

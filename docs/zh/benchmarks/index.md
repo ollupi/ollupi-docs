@@ -4,7 +4,7 @@
 
 ## 1 万个对话的突发压测 {#burst-10k}
 
-**10,000 个独立对话各提交一条消息，最终全部完成，失败 0 轮。** Ollupi 运行在一台 Apple M6（32 GiB）上。使用 [v0.35.49 的 burst 工具](https://github.com/0xfakeSpike/ollupi/blob/v0.35.49/bench/burst.go)，在 macOS 27.2.1、Go 1.27.5 arm64 下测试一次。真实调度器、SQLite 和 HTTP 模型客户端连接本机模拟模型，每次响应延迟 300 ± 50 毫秒，不调用工具，不经过网关。
+**10,000 个独立对话各提交一条消息，最终全部完成，失败 0 轮。** Ollupi 运行在一台 Apple M6（32 GiB）上。使用 [v0.35.49 的 burst 工具](https://github.com/ollupi/ollupi/blob/v0.35.49/bench/burst.go)，在 macOS 27.2.1、Go 1.27.5 arm64 下测试一次。真实调度器、SQLite 和 HTTP 模型客户端连接本机模拟模型，每次响应延迟 300 ± 50 毫秒，不调用工具，不经过网关。
 
 | 观测项 | 本次结果 |
 | --- | --- |
@@ -32,7 +32,7 @@ go build -tags sqlite_fts5 -o runner ./bench
 
 ## 2026-12-18 单分片 WebSocket 长连接压测 {#connections}
 
-**单个分片（shard）维持了 85,000 个空闲 WebSocket 连接，连续 180 秒零掉线。** 压测端与网关在同一台 Apple M6（12 个逻辑核心、32 GiB）上运行，使用 macOS arm64 和 Go 1.27.5。[被测源码](https://github.com/0xfakeSpike/ollupi/commit/2ea605bb6bfa3d96ca0d439b5fac3c48bd23b32f)保留默认准入和心跳配置。测试未启用 TLS 或模型推理。
+**单个分片（shard）维持了 85,000 个空闲 WebSocket 连接，连续 180 秒零掉线。** 压测端与网关在同一台 Apple M6（12 个逻辑核心、32 GiB）上运行，使用 macOS arm64 和 Go 1.27.5。[被测源码](https://github.com/ollupi/ollupi/commit/2ea605bb6bfa3d96ca0d439b5fac3c48bd23b32f)保留默认准入和心跳配置。测试未启用 TLS 或模型推理。
 
 ![单分片在线连接增至 85,000 后连续 180 秒零掉线，90,000 档累计掉线 143 次](/images/bench-connections-zh.svg)
 
@@ -46,15 +46,15 @@ go build -tags sqlite_fts5 -o runner ./bench
 
 每档驻留 180 秒。心跳列取各采样窗口 P99 所在直方图区间上界的最大值。85,000 档已有部分成功心跳接近 15 秒的超时阈值。90,000 档的 143 次掉线全部对应网关心跳超时关闭，重连恢复了大部分连接。两端结束快照分别采集，因未恢复满额，压测在这一档结束。单次短测无法确定长期容量上限。
 
-[完整报告与复现命令](https://github.com/0xfakeSpike/ollupi/blob/b6faaa86be167b26de5e1c6427d3b94198b60bc2/bench/results/conns-2026-12-18/ladder.md) · [压测日志](https://github.com/0xfakeSpike/ollupi/blob/2864e66a12ffbb46da389d78c97727eb65c45acd/bench/results/conns-2026-12-18/ladder.log) · [宿主机采样](https://github.com/0xfakeSpike/ollupi/blob/2864e66a12ffbb46da389d78c97727eb65c45acd/bench/results/conns-2026-12-18/ladder-host.log)
+[完整报告与复现命令](https://github.com/ollupi/ollupi/blob/b6faaa86be167b26de5e1c6427d3b94198b60bc2/bench/results/conns-2026-12-18/ladder.md) · [压测日志](https://github.com/ollupi/ollupi/blob/2864e66a12ffbb46da389d78c97727eb65c45acd/bench/results/conns-2026-12-18/ladder.log) · [宿主机采样](https://github.com/ollupi/ollupi/blob/2864e66a12ffbb46da389d78c97727eb65c45acd/bench/results/conns-2026-12-18/ladder-host.log)
 
-[另一次业务消息实验](https://github.com/0xfakeSpike/ollupi/blob/2864e66a12ffbb46da389d78c97727eb65c45acd/bench/results/v0.35.19/shards.txt)在 Apple M1 上运行 v0.35.19。64 名测试用户各用一条 WebSocket 连接，每条承载 64 个会话。单分片直连时，在模拟模型和工具负载下共完成 12,288 轮对话，吞吐为 95.1 轮/秒。85,000 条连接同时收发消息时的吞吐量仍待测量。
+[另一次业务消息实验](https://github.com/ollupi/ollupi/blob/2864e66a12ffbb46da389d78c97727eb65c45acd/bench/results/v0.35.19/shards.txt)在 Apple M1 上运行 v0.35.19。64 名测试用户各用一条 WebSocket 连接，每条承载 64 个会话。单分片直连时，在模拟模型和工具负载下共完成 12,288 轮对话，吞吐为 95.1 轮/秒。85,000 条连接同时收发消息时的吞吐量仍待测量。
 
 ## 2026-12-18 异步调度压测 {#async}
 
-本次使用开发快照 [`d1f258b`](https://github.com/0xfakeSpike/ollupi/commit/d1f258b2c8f20e4863af40a127f2adf3a1a4fe33)，在 Apple M6（12 逻辑核、32 GiB）、macOS 27.2.1 和 Go 1.27.5 arm64 上串行运行 23 组。每组使用独立的 SQLite 库，直接调用宿主（Host），经过真实调度器、Feed 和 HTTP 模型客户端。模型和工具使用模拟延迟，未经过网关。
+本次使用开发快照 [`d1f258b`](https://github.com/ollupi/ollupi/commit/d1f258b2c8f20e4863af40a127f2adf3a1a4fe33)，在 Apple M6（12 逻辑核、32 GiB）、macOS 27.2.1 和 Go 1.27.5 arm64 上串行运行 23 组。每组使用独立的 SQLite 库，直接调用宿主（Host），经过真实调度器、Feed 和 HTTP 模型客户端。模型和工具使用模拟延迟，未经过网关。
 
-其中 22 组有失败计数，共 20,889 轮（含探测），报告 **0 轮失败、0 次 HTTP 429**。60 秒持续运行单独统计。[实验记录](https://github.com/0xfakeSpike/ollupi/blob/main/bench/results/stress-2026-12-18/README.md) · [完整参数与日志](https://github.com/0xfakeSpike/ollupi/blob/main/bench/results/stress-2026-12-18/runs.log)
+其中 22 组有失败计数，共 20,889 轮（含探测），报告 **0 轮失败、0 次 HTTP 429**。60 秒持续运行单独统计。[实验记录](https://github.com/ollupi/ollupi/blob/main/bench/results/stress-2026-12-18/README.md) · [完整参数与日志](https://github.com/ollupi/ollupi/blob/main/bench/results/stress-2026-12-18/runs.log)
 
 ### 吞吐与整轮延迟 {#mixed}
 
@@ -64,7 +64,7 @@ go build -tags sqlite_fts5 -o runner ./bench
 
 固定 32 路模型，按每轮占用模型约 0.75 秒估算，名义上限约为 42.7 轮/秒。128 个会话时已达到 38.5 轮/秒。再将会话数增加到 512，吞吐只提高约 5.5%，P99 却达到原来的 3.7 倍。图中前三档取三次测量的中位数，后两档各运行一次。
 
-固定 **128 个会话**，同时提高客户端和模拟服务的模型并发上限，结果如下。[全部七档数据](https://github.com/0xfakeSpike/ollupi/blob/main/bench/results/stress-2026-12-18/steady.csv)
+固定 **128 个会话**，同时提高客户端和模拟服务的模型并发上限，结果如下。[全部七档数据](https://github.com/ollupi/ollupi/blob/main/bench/results/stress-2026-12-18/steady.csv)
 
 | 模型并发上限 | 测量次数 | 轮/秒 | P99（秒） | 峰值 RSS（MiB） |
 |---:|---:|---:|---:|---:|
@@ -80,13 +80,13 @@ go build -tags sqlite_fts5 -o runner ./bench
 
 会话等待模型时会归还 agent 槽位，但仍占用调度器的接管名额。总会话从 992 增至 1,184，跨过默认的 1,024 个接管名额，普通用户等待中位数从 7 毫秒增至 1,325 毫秒，复测为 1,306 毫秒。
 
-[一次诊断实验](https://github.com/0xfakeSpike/ollupi/blob/main/bench/results/stress-2026-12-18/window.log)将就绪窗口和接管上限同时扩大到 1,280。相同的 1,184 个会话下，普通用户等待中位数为 7 毫秒。此次无法区分两个上限各自的作用，默认配置保持不变。[旧版单用户槽位实验](/zh/journal/fairness)
+[一次诊断实验](https://github.com/ollupi/ollupi/blob/main/bench/results/stress-2026-12-18/window.log)将就绪窗口和接管上限同时扩大到 1,280。相同的 1,184 个会话下，普通用户等待中位数为 7 毫秒。此次无法区分两个上限各自的作用，默认配置保持不变。[旧版单用户槽位实验](/zh/journal/fairness)
 
 ### 突发、长工具与持续运行 {#stress-cases}
 
-- **突发提交**。4,096 个会话各发一次 150 ± 20 毫秒的模拟请求，无工具。32 路模型下，提交耗时 2.07 秒，主请求共用 20.4 秒（含提交），吞吐 201.0 轮/秒，P99 为 18.1 秒。下文 v0.35.19 的同规模实验每轮有多次调用。[采样时间线](https://github.com/0xfakeSpike/ollupi/blob/main/bench/results/stress-2026-12-18/burst-4096.csv)
+- **突发提交**。4,096 个会话各发一次 150 ± 20 毫秒的模拟请求，无工具。32 路模型下，提交耗时 2.07 秒，主请求共用 20.4 秒（含提交），吞吐 201.0 轮/秒，P99 为 18.1 秒。下文 v0.35.19 的同规模实验每轮有多次调用。[采样时间线](https://github.com/ollupi/ollupi/blob/main/bench/results/stress-2026-12-18/burst-4096.csv)
 - **长工具**。16 名用户共发起 256 次各 1.5 秒的调用，64 路模型，100 个共享工具槽位。另一名用户每 100 毫秒插入短会话。长工具在前台和后台运行时，探测请求首次等待中位数分别为 17 和 16 毫秒，整轮耗时中位数分别为 1.2 和 1.1 秒。两种模式各运行一次，探测样本分别为 46 和 47 个。
-- **持续运行**。128 个会话执行混合负载，模型并发上限 32，每个会话 8 轮后更换。60 秒内记录到 2,432 轮结束，约 40.5 轮/秒，含驱动的进程 RSS 为 70–77 MiB。末次采样之后的工作未计入，短测无法判断长期内存趋势。[六次采样](https://github.com/0xfakeSpike/ollupi/blob/main/bench/results/stress-2026-12-18/soak.csv)
+- **持续运行**。128 个会话执行混合负载，模型并发上限 32，每个会话 8 轮后更换。60 秒内记录到 2,432 轮结束，约 40.5 轮/秒，含驱动的进程 RSS 为 70–77 MiB。末次采样之后的工作未计入，短测无法判断长期内存趋势。[六次采样](https://github.com/ollupi/ollupi/blob/main/bench/results/stress-2026-12-18/soak.csv)
 
 ## v0.35.19 原生基准
 
@@ -117,7 +117,7 @@ go build -tags sqlite_fts5 -o runner ./bench
 | 固定历史长跑 | 每 10 轮更换会话，8 分钟内采样到 35,001 个结束轮次，RSS 为 150–174 MiB |
 | 分片重启后重连 | 直连在 78.2 秒内记录到 8,000 次重连，经路由在 41.6 秒内记录到 4,000 次重连。驱动按事件计数 |
 
-[完整结果、分片与多用户数据、原始日志和时间序列](https://github.com/0xfakeSpike/ollupi/tree/main/bench/results/v0.35.19)
+[完整结果、分片与多用户数据、原始日志和时间序列](https://github.com/ollupi/ollupi/tree/main/bench/results/v0.35.19)
 
 ## v0.18.0 历史基线与横向对比
 

@@ -6,7 +6,7 @@
 
 ## 写入时，先让候选接受质疑
 
-[这次改动](https://github.com/0xfakeSpike/ollupi/commit/340aa6c1111bfd2de7868a53b5985aa3a47fe0a9)把普通学习拆开。先从结束的对话中提取候选。没有候选就结束，有候选才把原始证据和相关旧笔记带回去复核。假如“今天先写英文”只是临时要求，复核时还有上下文能判断范围。
+[这次改动](https://github.com/ollupi/ollupi/commit/340aa6c1111bfd2de7868a53b5985aa3a47fe0a9)把普通学习拆开。先从结束的对话中提取候选。没有候选就结束，有候选才把原始证据和相关旧笔记带回去复核。假如“今天先写英文”只是临时要求，复核时还有上下文能判断范围。
 
 复核同样可能犯错，还会增加模型调用。前台请求忙时，学习任务先让路。失败的任务单独延后，其他会话仍可学习。界面里“还有几轮待处理”说明的是进度，不能据此推算账单。
 
@@ -26,7 +26,7 @@
 
 ## 验证选择和排队
 
-[召回测试](https://github.com/0xfakeSpike/ollupi/blob/v0.35.39/memory/memory_test.go)核对当前要求与稳定偏好能否并存。[学习队列测试](https://github.com/0xfakeSpike/ollupi/blob/v0.35.39/extract/extract_test.go)核对一个会话进入重试时另一个仍能向前走。这两项无法衡量某个模型提炼事实的准确率。
+[召回测试](https://github.com/ollupi/ollupi/blob/v0.35.39/memory/memory_test.go)核对当前要求与稳定偏好能否并存。[学习队列测试](https://github.com/ollupi/ollupi/blob/v0.35.39/extract/extract_test.go)核对一个会话进入重试时另一个仍能向前走。这两项无法衡量某个模型提炼事实的准确率。
 
 在引擎仓库的 `v0.35.39` 运行
 

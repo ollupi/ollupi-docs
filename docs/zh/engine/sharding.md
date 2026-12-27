@@ -209,7 +209,7 @@ flowchart LR
 
 Ollupi 不做登录。登录在它之前完成，`auth.Authenticate(ctx, token)` 只回答"这是谁的令牌"。`auth.TokenOf` 先读 `Authorization: Bearer <token>`，再读 WebSocket 子协议 `["ollupi.token", token]`；令牌不进 URL，因为访问日志会记录 URL。认证服务暂时不可用时网关回 503 并带 `Retry-After`，路由器回 503 `no shard can take this user now`。
 
-网关的 `Options.Token` 是单用户网关的令牌，属于 `default` 用户；多用户时用 `Options.Authenticate` 取代它，两者都没有时 `gateway.NewServer` 报错。网关在令牌之前还校验 `Host`（`localhost`、`127.0.0.1`、`::1`、`AllowedHosts`）和 `Origin`（`localhost:*`、`127.0.0.1:*`、`[::1]:*`、`AllowedOrigins`），不在其中回 403。握手和子协议协商见[网关协议](https://github.com/0xfakeSpike/ollupi/blob/v0.35.49/gateway/protocol.go)。
+网关的 `Options.Token` 是单用户网关的令牌，属于 `default` 用户；多用户时用 `Options.Authenticate` 取代它，两者都没有时 `gateway.NewServer` 报错。网关在令牌之前还校验 `Host`（`localhost`、`127.0.0.1`、`::1`、`AllowedHosts`）和 `Origin`（`localhost:*`、`127.0.0.1:*`、`[::1]:*`、`AllowedOrigins`），不在其中回 403。握手和子协议协商见[网关协议](https://github.com/ollupi/ollupi/blob/v0.35.49/gateway/protocol.go)。
 
 ## 单用户槽位限额
 

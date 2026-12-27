@@ -4,10 +4,10 @@
 
 ## 准备
 
-在 macOS 或 Linux 上，准备 Git、支持 [go.mod](https://github.com/0xfakeSpike/ollupi/blob/v0.35.39/go.mod) 的 Go 工具链、CGO 和 C 编译器。已有对应版本的源码可直接进入仓库。首次编译可能需要联网下载依赖。
+在 macOS 或 Linux 上，准备 Git、支持 [go.mod](https://github.com/ollupi/ollupi/blob/v0.35.39/go.mod) 的 Go 工具链、CGO 和 C 编译器。已有对应版本的源码可直接进入仓库。首次编译可能需要联网下载依赖。
 
 ```sh
-git clone --branch v0.35.39 --depth 1 https://github.com/0xfakeSpike/ollupi.git
+git clone --branch v0.35.39 --depth 1 https://github.com/ollupi/ollupi.git
 cd ollupi
 go test -tags sqlite_fts5 ./bench -run '^TestParked$' -count=1 -v
 ```

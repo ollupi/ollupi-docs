@@ -51,18 +51,18 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/0xfakeSpike/ollupi/account"
-	"github.com/0xfakeSpike/ollupi/auth"
-	"github.com/0xfakeSpike/ollupi/catalog"
-	"github.com/0xfakeSpike/ollupi/gateway"
-	"github.com/0xfakeSpike/ollupi/host"
-	"github.com/0xfakeSpike/ollupi/pkg/llm"
-	"github.com/0xfakeSpike/ollupi/pkg/sandbox"
-	"github.com/0xfakeSpike/ollupi/policy"
-	"github.com/0xfakeSpike/ollupi/sandbox/cloudflare"
-	"github.com/0xfakeSpike/ollupi/router"
-	"github.com/0xfakeSpike/ollupi/router/extproc"
-	"github.com/0xfakeSpike/ollupi/shard"
+	"github.com/ollupi/ollupi/account"
+	"github.com/ollupi/ollupi/auth"
+	"github.com/ollupi/ollupi/catalog"
+	"github.com/ollupi/ollupi/gateway"
+	"github.com/ollupi/ollupi/host"
+	"github.com/ollupi/ollupi/pkg/llm"
+	"github.com/ollupi/ollupi/pkg/sandbox"
+	"github.com/ollupi/ollupi/policy"
+	"github.com/ollupi/ollupi/sandbox/cloudflare"
+	"github.com/ollupi/ollupi/router"
+	"github.com/ollupi/ollupi/router/extproc"
+	"github.com/ollupi/ollupi/shard"
 	extprocv3 "github.com/envoyproxy/go-control-plane/envoy/service/ext_proc/v3"
 	"golang.org/x/sync/errgroup"
 	"google.golang.org/grpc"
@@ -215,7 +215,7 @@ D=/srv/ollupi
 ./ollupi -role shard -shard s2 -home $D/s2 -listen :9002 -advertise http://127.0.0.1:9002 -catalog $D/catalog.sqlite &
 ```
 
-客户端连 `ws://<路由器>:8080/`，带 `Authorization: Bearer tok-a`，之后照[网关协议](https://github.com/0xfakeSpike/ollupi/blob/v0.35.49/gateway/protocol.go)握手。有负载均衡器时，把 callout 配成它的外部处理服务，按请求头 `x-ollupi-shard` 把连接路由到对应分片的后端组，默认后端指向路由器。
+客户端连 `ws://<路由器>:8080/`，带 `Authorization: Bearer tok-a`，之后照[网关协议](https://github.com/ollupi/ollupi/blob/v0.35.49/gateway/protocol.go)握手。有负载均衡器时，把 callout 配成它的外部处理服务，按请求头 `x-ollupi-shard` 把连接路由到对应分片的后端组，默认后端指向路由器。
 
 这段代码里几处不能省：
 

@@ -4,7 +4,7 @@ The experiments below cover connection capacity, scheduling, persistence and rec
 
 ## A burst of 10,000 conversations {#burst-10k}
 
-**10,000 conversations submitted one message each. All 10,000 turns completed with zero failed turns.** This single run of the [v0.35.49 burst benchmark](https://github.com/0xfakeSpike/ollupi/blob/v0.35.49/bench/burst.go) used an Apple M6 with 32 GiB, macOS 27.2.1 and Go 1.27.5 arm64. The real scheduler, SQLite and HTTP model client used a local mock provider with 300 ± 50 ms response latency. The run excluded tools and the gateway.
+**10,000 conversations submitted one message each. All 10,000 turns completed with zero failed turns.** This single run of the [v0.35.49 burst benchmark](https://github.com/ollupi/ollupi/blob/v0.35.49/bench/burst.go) used an Apple M6 with 32 GiB, macOS 27.2.1 and Go 1.27.5 arm64. The real scheduler, SQLite and HTTP model client used a local mock provider with 300 ± 50 ms response latency. The run excluded tools and the gateway.
 
 | Measurement | Result |
 | --- | --- |
@@ -32,7 +32,7 @@ go build -tags sqlite_fts5 -o runner ./bench
 
 ## WebSocket connections on one shard · 18 December 2026 {#connections}
 
-**One shard held 85,000 idle WebSocket connections for 180 seconds with zero observed disconnects.** The driver and gateway shared an Apple M6 (12 logical cores, 32 GiB) running macOS arm64 and Go 1.27.5. The [tested code](https://github.com/0xfakeSpike/ollupi/commit/2ea605bb6bfa3d96ca0d439b5fac3c48bd23b32f) used default admission and heartbeat settings. The run excluded TLS and model inference.
+**One shard held 85,000 idle WebSocket connections for 180 seconds with zero observed disconnects.** The driver and gateway shared an Apple M6 (12 logical cores, 32 GiB) running macOS arm64 and Go 1.27.5. The [tested code](https://github.com/ollupi/ollupi/commit/2ea605bb6bfa3d96ca0d439b5fac3c48bd23b32f) used default admission and heartbeat settings. The run excluded TLS and model inference.
 
 ![One shard held 85,000 idle connections for 180 seconds without a drop. At 90,000 it recorded 143 disconnects.](/images/bench-connections.svg)
 
@@ -46,15 +46,15 @@ Each test user connected over loopback. The driver counted a socket as live only
 
 Each step lasted 180 seconds after connecting. The heartbeat column shows the highest P99 histogram bucket upper bound across sampling windows. At 85,000, some successful heartbeats already approached the 15 s timeout. At 90,000, the gateway attributed all 143 closures to heartbeat timeouts. Most connections recovered. The driver took the final snapshots separately and stopped because the counts had fallen short of the target. This short run did not establish a sustained capacity limit.
 
-[Report and command in Chinese](https://github.com/0xfakeSpike/ollupi/blob/b6faaa86be167b26de5e1c6427d3b94198b60bc2/bench/results/conns-2026-12-18/ladder.md) · [Raw log](https://github.com/0xfakeSpike/ollupi/blob/2864e66a12ffbb46da389d78c97727eb65c45acd/bench/results/conns-2026-12-18/ladder.log) · [Host samples](https://github.com/0xfakeSpike/ollupi/blob/2864e66a12ffbb46da389d78c97727eb65c45acd/bench/results/conns-2026-12-18/ladder-host.log)
+[Report and command in Chinese](https://github.com/ollupi/ollupi/blob/b6faaa86be167b26de5e1c6427d3b94198b60bc2/bench/results/conns-2026-12-18/ladder.md) · [Raw log](https://github.com/ollupi/ollupi/blob/2864e66a12ffbb46da389d78c97727eb65c45acd/bench/results/conns-2026-12-18/ladder.log) · [Host samples](https://github.com/ollupi/ollupi/blob/2864e66a12ffbb46da389d78c97727eb65c45acd/bench/results/conns-2026-12-18/ladder-host.log)
 
-[A separate v0.35.19 test](https://github.com/0xfakeSpike/ollupi/blob/2864e66a12ffbb46da389d78c97727eb65c45acd/bench/results/v0.35.19/shards.txt) ran on an Apple M1 with simulated models and tools. Each of 64 users shared a single WebSocket across 64 sessions. One shard completed 12,288 turns at 95.1 turns/s over direct connections. Throughput at 85,000 active sockets remains unmeasured.
+[A separate v0.35.19 test](https://github.com/ollupi/ollupi/blob/2864e66a12ffbb46da389d78c97727eb65c45acd/bench/results/v0.35.19/shards.txt) ran on an Apple M1 with simulated models and tools. Each of 64 users shared a single WebSocket across 64 sessions. One shard completed 12,288 turns at 95.1 turns/s over direct connections. Throughput at 85,000 active sockets remains unmeasured.
 
 ## Asynchronous scheduling · 18 December 2026 {#async}
 
-Development snapshot [`d1f258b`](https://github.com/0xfakeSpike/ollupi/commit/d1f258b2c8f20e4863af40a127f2adf3a1a4fe33) ran 23 tests serially on an Apple M6 (12 logical cores, 32 GiB), macOS 27.2.1 and Go 1.27.5 arm64. Each run called the Host directly with a fresh SQLite database, the real scheduler, Feed and HTTP model client. Models and tools used simulated delays. The tests bypassed the gateway.
+Development snapshot [`d1f258b`](https://github.com/ollupi/ollupi/commit/d1f258b2c8f20e4863af40a127f2adf3a1a4fe33) ran 23 tests serially on an Apple M6 (12 logical cores, 32 GiB), macOS 27.2.1 and Go 1.27.5 arm64. Each run called the Host directly with a fresh SQLite database, the real scheduler, Feed and HTTP model client. Models and tools used simulated delays. The tests bypassed the gateway.
 
-The 22 runs with failure counters reported **0 failed turns and 0 HTTP 429 responses across 20,889 turns**, including probes. The 60 s soak is separate. [Report in Chinese](https://github.com/0xfakeSpike/ollupi/blob/main/bench/results/stress-2026-12-18/README.md) · [Parameters and raw output](https://github.com/0xfakeSpike/ollupi/blob/main/bench/results/stress-2026-12-18/runs.log)
+The 22 runs with failure counters reported **0 failed turns and 0 HTTP 429 responses across 20,889 turns**, including probes. The 60 s soak is separate. [Report in Chinese](https://github.com/ollupi/ollupi/blob/main/bench/results/stress-2026-12-18/README.md) · [Parameters and raw output](https://github.com/ollupi/ollupi/blob/main/bench/results/stress-2026-12-18/runs.log)
 
 ### Throughput and turn latency {#mixed}
 
@@ -64,7 +64,7 @@ One user ran two consecutive turns per session with 32 agent slots and 100 tool 
 
 At 32 permits and about 0.75 s of model time per turn, nominal capacity was 42.7 turns/s. With 128 sessions the system already handled 38.5 turns/s. Increasing to 512 sessions added about 5.5% throughput while P99 grew to 3.7 times its previous value. The first three rows show medians of three runs each. The last two ran once each.
 
-The next sweep held **128 sessions** fixed and raised the client and simulated provider limits together. [All seven settings](https://github.com/0xfakeSpike/ollupi/blob/main/bench/results/stress-2026-12-18/steady.csv)
+The next sweep held **128 sessions** fixed and raised the client and simulated provider limits together. [All seven settings](https://github.com/ollupi/ollupi/blob/main/bench/results/stress-2026-12-18/steady.csv)
 
 | Model permits | Runs | Turns/s | P99 (s) | Peak RSS (MiB) |
 |---:|---:|---:|---:|---:|
@@ -80,13 +80,13 @@ Eight users each kept four sessions with four model permits apiece. A heavy user
 
 A session waiting for a model releases its agent slot but still counts toward the scheduler’s shared limit of 1,024 sessions. As total sessions rose from 992 to 1,184, median wait for the other users rose from 7 to 1,325 ms. A repeat recorded 1,306 ms.
 
-[A diagnostic run](https://github.com/0xfakeSpike/ollupi/blob/main/bench/results/stress-2026-12-18/window.log) raised both the ready queue and session limits to 1,280. With the same 1,184 sessions, median wait was 7 ms. This single run cannot isolate the effect of each limit. Defaults stayed unchanged. [Earlier per-user slot experiment](/journal/fairness)
+[A diagnostic run](https://github.com/ollupi/ollupi/blob/main/bench/results/stress-2026-12-18/window.log) raised both the ready queue and session limits to 1,280. With the same 1,184 sessions, median wait was 7 ms. This single run cannot isolate the effect of each limit. Defaults stayed unchanged. [Earlier per-user slot experiment](/journal/fairness)
 
 ### Bursts, slow tools and sustained load {#stress-cases}
 
-- **Burst** — 4,096 sessions each made one simulated request (150 ± 20 ms) with no tools. With 32 permits, submission took 2.07 s of the 20.4 s total for the main requests. Throughput was 201.0 turns/s with an 18.1 s P99. The v0.35.19 test below made multiple calls per turn at the same session count. [Timeline](https://github.com/0xfakeSpike/ollupi/blob/main/bench/results/stress-2026-12-18/burst-4096.csv)
+- **Burst** — 4,096 sessions each made one simulated request (150 ± 20 ms) with no tools. With 32 permits, submission took 2.07 s of the 20.4 s total for the main requests. Throughput was 201.0 turns/s with an 18.1 s P99. The v0.35.19 test below made multiple calls per turn at the same session count. [Timeline](https://github.com/ollupi/ollupi/blob/main/bench/results/stress-2026-12-18/burst-4096.csv)
 - **Slow tools** — 16 users issued 256 calls of 1.5 s each with 64 model permits and 100 shared tool slots. Another user submitted a short session every 100 ms. Median wait to the first model request was 17 ms with foreground tools and 16 ms with background tools. Median turn times were 1.2 and 1.1 s respectively. Each mode ran once, with 46 and 47 probes.
-- **Sustained load** — 128 mixed sessions ran with 32 permits. Each session was replaced after eight turns. Over 60 s the driver observed 2,432 ended turns (40.5/s) and 70–77 MiB RSS including the driver. The samples exclude the final drain and cannot establish long-term memory trends. [Six samples](https://github.com/0xfakeSpike/ollupi/blob/main/bench/results/stress-2026-12-18/soak.csv)
+- **Sustained load** — 128 mixed sessions ran with 32 permits. Each session was replaced after eight turns. Over 60 s the driver observed 2,432 ended turns (40.5/s) and 70–77 MiB RSS including the driver. The samples exclude the final drain and cannot establish long-term memory trends. [Six samples](https://github.com/ollupi/ollupi/blob/main/bench/results/stress-2026-12-18/soak.csv)
 
 ## v0.35.19 native suite
 
@@ -117,7 +117,7 @@ On 5 December 2026, 27 native Ollupi workloads ran serially on an 8-core Apple M
 | Bounded history | Replacing sessions every ten turns gave 35,001 turns ended during the eight-minute sampling period, with 150–174 MiB RSS |
 | Reconnection after restart | The driver recorded 8,000 reconnect events in 78.2 s on the direct path and 4,000 in 41.6 s through the router |
 
-[All results, including shards, user fairness, raw logs and timelines](https://github.com/0xfakeSpike/ollupi/tree/main/bench/results/v0.35.19)
+[All results, including shards, user fairness, raw logs and timelines](https://github.com/ollupi/ollupi/tree/main/bench/results/v0.35.19)
 
 ## v0.18.0 baseline and harness comparison
 

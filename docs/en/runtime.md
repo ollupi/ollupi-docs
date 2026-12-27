@@ -23,8 +23,8 @@ Slow tools need a separate measurement. On the same snapshot, 256 simulated call
 ## Single-machine throughput and recovery
 
 - **[128 concurrent sessions](/benchmarks/#mixed)**. With 32 model permits, three simulated requests and two foreground tool calls per turn, throughput reached 38.5 turns per second. Median turn P99 across three runs was 3.5 seconds.
-- **[50,000 sessions awaiting input](https://github.com/0xfakeSpike/ollupi/blob/6a9c074e127139bbe4fe27f6d122465dda15359d/bench/results/v0.35.19/parked.txt)**. The engine used 68.3 MiB of resident memory. Its database occupied 393.8 MiB.
-- **[30 process interruptions](https://github.com/0xfakeSpike/ollupi/blob/6a9c074e127139bbe4fe27f6d122465dda15359d/bench/results/v0.35.19/crash.txt)**. All 600 turns completed. Of 700 tool calls, 124 were interrupted and no duplicate executions were observed. A missing result can still require [checking external state](/journal/recovery).
+- **[50,000 sessions awaiting input](https://github.com/ollupi/ollupi/blob/6a9c074e127139bbe4fe27f6d122465dda15359d/bench/results/v0.35.19/parked.txt)**. The engine used 68.3 MiB of resident memory. Its database occupied 393.8 MiB.
+- **[30 process interruptions](https://github.com/ollupi/ollupi/blob/6a9c074e127139bbe4fe27f6d122465dda15359d/bench/results/v0.35.19/crash.txt)**. All 600 turns completed. Of 700 tool calls, 124 were interrupted and no duplicate executions were observed. A missing result can still require [checking external state](/journal/recovery).
 
 Multi-user and throughput experiments used an Apple M6 and snapshot `d1f258b`. Idle-session and recovery figures come from single runs on Apple M1 with v0.35.19. All used simulated workloads.
 

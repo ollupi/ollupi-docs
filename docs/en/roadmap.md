@@ -8,7 +8,7 @@ Extend the [single-machine measurements](/benchmarks/) with read-pool and write-
 
 ## 2. Learning from traces (RSI)
 
-The experimental `ollupi-rsi` CLI supports labeling, task generation, replay and paired comparisons. Snapshots record the Git commit and clean flag, omitting dirty file contents. Applying a lesson to memory is explicit. See the [experimental design](https://github.com/0xfakeSpike/ollupi/blob/main/docs/rsi.md).
+The experimental `ollupi-rsi` CLI supports labeling, task generation, replay and paired comparisons. Snapshots record the Git commit and clean flag, omitting dirty file contents. Applying a lesson to memory is explicit. See the [experimental design](https://github.com/ollupi/ollupi/blob/main/docs/rsi.md).
 
 Remaining milestones include a redacted round-trip format, reproducible before/after scores on real tasks and skill proposals. Desktop does not automatically update skills from this experiment.
 

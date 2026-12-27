@@ -76,4 +76,4 @@
 
 对工具超时，命令结果可携带 `timed_out_after_sec`。对已经登记开始但没有提交结果的调用，先检查副作用，见[崩溃恢复](/zh/engine/persistence#崩溃恢复)。进程内等待分布可以从 `Host.SchedulerStats()` 读取，具体字段见[容量与限流](/zh/integrate/capacity)。
 
-[调度器源码](https://github.com/0xfakeSpike/ollupi/tree/v0.35.49/schedule) · [宿主默认值](https://github.com/0xfakeSpike/ollupi/blob/v0.35.49/host/host.go)
+[调度器源码](https://github.com/ollupi/ollupi/tree/v0.35.49/schedule) · [宿主默认值](https://github.com/ollupi/ollupi/blob/v0.35.49/host/host.go)

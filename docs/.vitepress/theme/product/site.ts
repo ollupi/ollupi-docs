@@ -1,7 +1,7 @@
 import { useData, withBase } from 'vitepress'
 import { desktop } from '../../engine.json'
 
-export const github = 'https://github.com/0xfakeSpike/ollupi'
+export const github = 'https://github.com/ollupi/ollupi'
 export const desktopRepo = 'https://github.com/ollupi/ollupi-desktop'
 // Desktop publishes versioned DMGs. Keep every download on the reviewed release.
 export const releases = desktopRepo + '/releases'

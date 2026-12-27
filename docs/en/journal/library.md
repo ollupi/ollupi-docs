@@ -18,16 +18,16 @@ Reserve room for preferences, keep local decisions in their project and protect 
 
 ## December 2026 · Inspecting results
 
-- **Dec 9** · [Experimental replay](https://github.com/0xfakeSpike/ollupi/commit/e820a2219fdc9aee829ce2c9a4f09f50441fecc1) records a starting commit and evaluates candidate lessons separately. That commit cannot reconstruct uncommitted file contents. [Open questions](/roadmap)
-- **Dec 7** · [Record model inputs in segments](https://github.com/0xfakeSpike/ollupi/commit/380d45fa92bf1333ab9ceeea739db29630d8145c). Seeing a message in the UI does not establish that it reached this call. [Inspect a trace](/engine/traces)
-- **Dec 5** · [Archive 27 native measurements](https://github.com/0xfakeSpike/ollupi/commit/6a9c074e127139bbe4fe27f6d122465dda15359d). Two closer looks explore [uncertain outcomes after restart](/journal/recovery) and [giving slow tools a separate queue](/journal/slots).
+- **Dec 9** · [Experimental replay](https://github.com/ollupi/ollupi/commit/e820a2219fdc9aee829ce2c9a4f09f50441fecc1) records a starting commit and evaluates candidate lessons separately. That commit cannot reconstruct uncommitted file contents. [Open questions](/roadmap)
+- **Dec 7** · [Record model inputs in segments](https://github.com/ollupi/ollupi/commit/380d45fa92bf1333ab9ceeea739db29630d8145c). Seeing a message in the UI does not establish that it reached this call. [Inspect a trace](/engine/traces)
+- **Dec 5** · [Archive 27 native measurements](https://github.com/ollupi/ollupi/commit/6a9c074e127139bbe4fe27f6d122465dda15359d). Two closer looks explore [uncertain outcomes after restart](/journal/recovery) and [giving slow tools a separate queue](/journal/slots).
 
 ## October and November 2026 · Keeping work alive
 
-- **Nov 29** · Desktop [starts a service on the Mac](https://github.com/0xfakeSpike/ollupi-desktop/commit/ea78198eb3ef9c5f071384b8ba25686d2e469675) and [keeps the browser on the device](https://github.com/0xfakeSpike/ollupi-desktop/commit/23de4140a6bfcce1a45ead1bb6bcf2f8bc75c6f9). Closing the window, quitting and losing a remote connection now have distinct consequences.
-- **Nov 24** · The store gains [a read pool and one writer](https://github.com/0xfakeSpike/ollupi/commit/00fd45a3dfed9db8551dd8c370395c48e5407dbd), then [queued writes and events](https://github.com/0xfakeSpike/ollupi/commit/d1211d18dffdbcc84a626365f8d27c55042aa8d7) to move notification waits outside a lock.
-- **Nov 17–19** · [Runnable conversations share finite slots](https://github.com/0xfakeSpike/ollupi/commit/82081ecf07d7d5185910eff44179c19b4b03f6db), [schedules deliver messages](https://github.com/0xfakeSpike/ollupi/commit/ebff4fb7c329d74f68e8c10ef12d39e684f32b28) and [slow tools can work in the background](https://github.com/0xfakeSpike/ollupi/commit/a623cb0c0492da30ad07ab6d67037c83c6dd3336). Together these choices determine what resources waiting work occupies.
+- **Nov 29** · Desktop [starts a service on the Mac](https://github.com/ollupi/ollupi-desktop/commit/ffe15b71a7c217ea5e06a53fe2810b7e5eca38ca) and [keeps the browser on the device](https://github.com/ollupi/ollupi-desktop/commit/c01369b989616e47cfd3ca8f5072e3a40a48b6ca). Closing the window, quitting and losing a remote connection now have distinct consequences.
+- **Nov 24** · The store gains [a read pool and one writer](https://github.com/ollupi/ollupi/commit/00fd45a3dfed9db8551dd8c370395c48e5407dbd), then [queued writes and events](https://github.com/ollupi/ollupi/commit/d1211d18dffdbcc84a626365f8d27c55042aa8d7) to move notification waits outside a lock.
+- **Nov 17–19** · [Runnable conversations share finite slots](https://github.com/ollupi/ollupi/commit/82081ecf07d7d5185910eff44179c19b4b03f6db), [schedules deliver messages](https://github.com/ollupi/ollupi/commit/ebff4fb7c329d74f68e8c10ef12d39e684f32b28) and [slow tools can work in the background](https://github.com/ollupi/ollupi/commit/a623cb0c0492da30ad07ab6d67037c83c6dd3336). Together these choices determine what resources waiting work occupies.
 - **Nov 5–17** · [Per-user slot limits](/journal/fairness) and [shard fencing](/journal/takeover) determine who gets execution capacity and who may commit.
-- **Oct 17** · [The first Go runtime](https://github.com/0xfakeSpike/ollupi/commit/acfb8e4f1d8f0d608608d5f6711c6e1dd7a50e20). Explore the [current architecture](/architecture/).
+- **Oct 17** · [The first Go runtime](https://github.com/ollupi/ollupi/commit/acfb8e4f1d8f0d608608d5f6711c6e1dd7a50e20). Explore the [current architecture](/architecture/).
 
 [Essays](/articles/) · [All benchmarks](/benchmarks/) · [Open questions](/roadmap)

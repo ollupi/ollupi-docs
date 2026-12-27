@@ -30,4 +30,4 @@ The serialized writer and four read connections use SQLite snapshots. The user s
 
 Stop the service and [back up its data](/operate/backup) first. Migration 0047 checks old responses against events by thread and sequence and preserves timestamps and usage keys. Missing records cause rollback. Upgraded databases keep old events in `legacy_entries` until thread deletion. New databases omit that table. Migration 0048 moves the active hub thread selection to `workspace_thread_selection`.
 
-Older versions cannot open the upgraded store. Restore your pre-upgrade backup to roll back. See the [migrations](https://github.com/0xfakeSpike/ollupi/tree/v0.35.49/store/sqlite/migrations) and [recovery experiment](/journal/recovery).
+Older versions cannot open the upgraded store. Restore your pre-upgrade backup to roll back. See the [migrations](https://github.com/ollupi/ollupi/tree/v0.35.49/store/sqlite/migrations) and [recovery experiment](/journal/recovery).

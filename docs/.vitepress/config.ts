@@ -5,7 +5,7 @@ import { navigation } from './navigation'
 import { site as siteUrl } from '../../scripts/site.mjs'
 
 const base = siteUrl.pathname
-const repository = 'https://github.com/0xfakeSpike/ollupi'
+const repository = 'https://github.com/ollupi/ollupi'
 
 // Runs in the build and in the browser, so it must not use anything from this
 // module. The default tokenizer splits on spaces and cannot index Chinese.
@@ -77,15 +77,15 @@ export default defineConfig({
   },
   // GitHub Pages serves static files. Retired URLs stay reachable outside search and the sitemap.
   async buildEnd({ outDir }) {
-    const archive = 'https://github.com/0xfakeSpike/ollupi-docs/blob/01d8fcbca5cc8c74e03db9e25e1e3f4cd40600d5/docs/'
+    const archive = 'https://github.com/ollupi/ollupi-docs/blob/01d8fcbca5cc8c74e03db9e25e1e3f4cd40600d5/docs/'
     for (const lang of ['en', 'zh']) {
       const prefix = lang === 'en' ? '' : 'zh/'
       const redirects: Record<string, string> = {
         'app/desktop': base + prefix + 'app/install',
         'app/review': base + prefix + 'app/install',
-        'desktop/release': 'https://github.com/0xfakeSpike/ollupi-desktop/blob/main/docs/releases.md',
-        'desktop/brand': 'https://github.com/0xfakeSpike/ollupi-desktop/tree/v0.8.52/assets/brand',
-        'desktop/design': 'https://github.com/0xfakeSpike/ollupi-desktop/blob/v0.8.52/packages/ui/DESIGN.md',
+        'desktop/release': 'https://github.com/ollupi/ollupi-desktop/blob/main/docs/releases.md',
+        'desktop/brand': 'https://github.com/ollupi/ollupi-desktop/tree/v0.8.52/assets/brand',
+        'desktop/design': 'https://github.com/ollupi/ollupi-desktop/blob/v0.8.52/packages/ui/DESIGN.md',
         'reference/history': archive + lang + '/reference/history.md',
         'reference/decisions': archive + lang + '/reference/decisions.md',
         'benchmarks/plan': base + prefix + 'roadmap#benchmark-plan',

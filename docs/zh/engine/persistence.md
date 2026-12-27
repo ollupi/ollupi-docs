@@ -52,7 +52,7 @@
 - **0047** 按会话和序号核对旧事件与响应，保留响应时间与用量键。缺少对应记录时迁移回滚。旧事件保留在 `legacy_entries`，删除会话时一并删除。新库没有这张表。
 - **0048** 把中枢当前会话的选择移至 `workspace_thread_selection`。普通工作区无需额外写入选择记录。
 
-需要回退时，恢复升级前备份。可对照[迁移脚本](https://github.com/0xfakeSpike/ollupi/tree/v0.35.49/store/sqlite/migrations)和[存储设计](https://github.com/0xfakeSpike/ollupi/blob/v0.35.49/docs/architecture.md)。
+需要回退时，恢复升级前备份。可对照[迁移脚本](https://github.com/ollupi/ollupi/tree/v0.35.49/store/sqlite/migrations)和[存储设计](https://github.com/ollupi/ollupi/blob/v0.35.49/docs/architecture.md)。
 
 ## 附件存储
 

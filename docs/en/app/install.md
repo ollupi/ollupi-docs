@@ -23,4 +23,4 @@ Once you see the conversation list, you can start chatting. To work in a particu
 
 ## Updates
 
-Launch Ollupi from Applications and check **Settings → General**. When the sidebar offers a stable update, download it and restart to install. [All releases](https://github.com/0xfakeSpike/ollupi-desktop/releases) · [Data and backups](/app/config)
+Launch Ollupi from Applications and check **Settings → General**. When the sidebar offers a stable update, download it and restart to install. [All releases](https://github.com/ollupi/ollupi-desktop/releases) · [Data and backups](/app/config)

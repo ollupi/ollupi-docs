@@ -30,4 +30,4 @@ If steering commits first, normal completion checks for unanswered input. If the
 
 Interrupting work cannot roll back external effects. Timed-out commands can include `timed_out_after_sec`. Check [recovery rules](/engine/persistence) before retrying.
 
-[Scheduler source](https://github.com/0xfakeSpike/ollupi/tree/v0.35.49/schedule) · [Capacity planning](/integrate/capacity)
+[Scheduler source](https://github.com/ollupi/ollupi/tree/v0.35.49/schedule) · [Capacity planning](/integrate/capacity)

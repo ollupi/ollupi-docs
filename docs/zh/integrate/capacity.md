@@ -4,7 +4,7 @@
 
 ## 上限落在哪里
 
-下表取自 [host.New](https://github.com/0xfakeSpike/ollupi/blob/v0.35.49/host/host.go) 和[模型连接](https://github.com/0xfakeSpike/ollupi/blob/v0.35.49/pkg/llm/connection.go)。这是库的默认值。实际部署请检查宿主传入的配置。
+下表取自 [host.New](https://github.com/ollupi/ollupi/blob/v0.35.49/host/host.go) 和[模型连接](https://github.com/ollupi/ollupi/blob/v0.35.49/pkg/llm/connection.go)。这是库的默认值。实际部署请检查宿主传入的配置。
 
 | 参数 | 默认 | 约束 |
 |---|---:|---|

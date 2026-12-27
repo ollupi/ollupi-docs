@@ -22,7 +22,7 @@ The three workspace kinds are project, scratch and hub. Every environment owns o
 
 ## Environment
 
-Where a session's command and file tools run. A deployment advertises sandbox providers, such as a Mac runner or Cloudflare; each environment is one sandbox created by one provider and has its own scratch workspace. Every new user gets a non-deletable first environment and may add more. A session keeps the environment selected when it starts: a GitHub project resolves its checkout there, a session without a project uses that environment's scratch workspace, a local folder project uses its original environment, and subagents follow their parent. See [sandbox providers](/engine/sandbox) and the [environment protocol](https://github.com/0xfakeSpike/ollupi/blob/v0.35.39/gateway/protocol.go).
+Where a session's command and file tools run. A deployment advertises sandbox providers, such as a Mac runner or Cloudflare; each environment is one sandbox created by one provider and has its own scratch workspace. Every new user gets a non-deletable first environment and may add more. A session keeps the environment selected when it starts: a GitHub project resolves its checkout there, a session without a project uses that environment's scratch workspace, a local folder project uses its original environment, and subagents follow their parent. See [sandbox providers](/engine/sandbox) and the [environment protocol](https://github.com/ollupi/ollupi/blob/v0.35.39/gateway/protocol.go).
 
 ## Session (thread)
 
@@ -110,7 +110,7 @@ The launch returns at once and the subagent runs beside its parent. When it ends
 
 ## Todos
 
-The user's own list. It belongs to no session and stays when sessions close. A todo has a title, notes, a status and a one-line result; the status is open, handed to a session, done or dropped. A title holds at most 200 characters, notes 2000 and a result 500. A todo can be linked to a session, and once linked its status becomes handed to a session. Todos are kept by the hub's agent; see [hub](#hub) and [todos](https://github.com/0xfakeSpike/ollupi/blob/v0.35.39/gateway/protocol.go).
+The user's own list. It belongs to no session and stays when sessions close. A todo has a title, notes, a status and a one-line result; the status is open, handed to a session, done or dropped. A title holds at most 200 characters, notes 2000 and a result 500. A todo can be linked to a session, and once linked its status becomes handed to a session. Todos are kept by the hub's agent; see [hub](#hub) and [todos](https://github.com/ollupi/ollupi/blob/v0.35.39/gateway/protocol.go).
 
 ## Hub
 

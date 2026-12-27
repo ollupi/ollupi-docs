@@ -13,7 +13,7 @@ const found = import.meta.glob<Drift>('../drift.json', { eager: true, import: 'd
 const drift: Drift | undefined = Object.values(found)[0]
 
 const { page } = useData()
-const repository = 'https://github.com/0xfakeSpike/ollupi'
+const repository = 'https://github.com/ollupi/ollupi'
 
 const zh = computed(() => page.value.relativePath.startsWith('zh/'))
 // The same page in either language.

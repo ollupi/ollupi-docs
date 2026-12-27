@@ -2,7 +2,7 @@
 
 中枢（hub）是一个用户在一处规划所有项目的地方：他说要做什么，由中枢把每件事交给对应项目的会话说清楚，再回来看那些会话做到哪里。分派前可直接读候选项目的根 README，项目中的修改和验证交给目标会话。
 
-中枢由两部分组成：一个叫 hub 的工作区，和在里面回答的 hub 主 agent。工作区是什么、会话是什么，见[核心概念](/zh/intro/concepts)；工作区的种类和协议方法见[工作区与执行环境](https://github.com/0xfakeSpike/ollupi/blob/v0.35.40/gateway/protocol.go)。
+中枢由两部分组成：一个叫 hub 的工作区，和在里面回答的 hub 主 agent。工作区是什么、会话是什么，见[核心概念](/zh/intro/concepts)；工作区的种类和协议方法见[工作区与执行环境](https://github.com/ollupi/ollupi/blob/v0.35.40/gateway/protocol.go)。
 
 ## 为什么这样设计
 
@@ -47,7 +47,7 @@ Desktop 0.8.60 和 iOS 1.0.2 都从中枢工作区的 `thread/list` 恢复当前
 | `send_message` | 给一个项目里的会话发消息，参数是 `conversation`、`message` 和可选的 `connection` |
 | `list_conversations` | 不给参数时列出这个中枢派出去过的会话：状态、排队轮次数、上一轮怎么结束、用户读没读、最后一条回答的前 600 字；也可以按 `conversations` 或 `workspace` 查任意会话，最多 50 个 |
 | `read_conversation` | 一个会话最近几轮：默认 3 轮，最多 20 轮；只留用户消息、agent 回答和交回的报告，每条截到 4 000 字 |
-| `add_todo`、`update_todo`、`list_todos` | 维护用户的待办，见[待办](https://github.com/0xfakeSpike/ollupi/blob/v0.35.40/gateway/protocol.go) |
+| `add_todo`、`update_todo`、`list_todos` | 维护用户的待办，见[待办](https://github.com/ollupi/ollupi/blob/v0.35.40/gateway/protocol.go) |
 
 发送时显式指定的 `connection` 优先，其次是会话的 `nextConnection`、最近入队轮次的模型、用户默认模型。单独换模型会通过 `thread/changed` 同步 `nextConnection`。下一轮成功入队时清空该字段，此后沿用这轮的模型。运行中或已排队的轮次保留各自的模型。`list_conversations` 返回下一轮会沿用的连接，`read_conversation` 返回每轮实际使用的连接。
 

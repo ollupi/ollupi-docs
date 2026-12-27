@@ -11,16 +11,16 @@ Create an `ollupi.env` file readable and writable only by you. Set `OLLUPI_GATEW
 
 ## Start the container
 
-Run these commands from the folder containing `ollupi.env`. If you have a matching [offline image](https://github.com/0xfakeSpike/ollupi/releases/tag/v0.35.49), load it with `docker load -i` and skip the first command.
+Run these commands from the folder containing `ollupi.env`. Set `OLLUPI_IMAGE` to the full image name and tag listed in the [release notes](https://github.com/ollupi/ollupi/releases). For an offline archive, use the image name and tag printed by `docker load -i` and skip the first command.
 
 ```sh
-docker pull ghcr.io/0xfakespike/ollupi:v0.35.49
+docker pull "$OLLUPI_IMAGE"
 docker volume create ollupi-data
 docker run -d --name ollupi --restart unless-stopped \
   --publish 127.0.0.1:7777:7777 \
   --volume ollupi-data:/var/lib/ollupi \
   --env-file ./ollupi.env \
-  --pull never ghcr.io/0xfakespike/ollupi:v0.35.49
+  --pull never "$OLLUPI_IMAGE"
 ```
 
 For a bind mount, grant read/write access to UID/GID `10001:10001`. The deployment database contains credentials. Keep the directory at `0700` and the database at `0600`.
