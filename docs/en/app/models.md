@@ -34,6 +34,10 @@ The first run downloads the model. When you see `Ready`, leave Terminal open and
 3. Check the context window. Enter its actual size if the provider does not report it. Leave the output limit blank for automatic budgeting. Existing positive limits still apply.
 4. Save and star a default model for new conversations in this profile. Choose the [memory learning model](/app/memory) separately.
 
+Administrators can open **Settings → Models** to review the catalog. When there are more than five models, filter by provider or model name. Select a provider name to expand or collapse its list. Providers with more than five models start collapsed, with the profile’s default and memory learning models still visible. Filtering expands matching lists.
+
+Each row shows the configured input limit, or the context window when there is no separate input limit. A blank output limit means automatic budgeting. Use the pencil next to a model or provider to check exact values or the service address.
+
 ## Send a test message
 
 Start a conversation and check the model near the composer. Send “Reply with OK without calling tools.” A reply confirms the connection. You can start chatting right away. To work with your own files, [add a local folder](/app/workspaces).
@@ -44,4 +48,8 @@ If a model is missing, check the server and profile, then [troubleshoot](/app/tr
 
 ## Check usage
 
-Each turn shows token usage with cached tokens reported separately. Open **Usage**, choose a date range and group requests by workspace, model or API. Press Esc to return to the conversation.
+Each turn shows token usage with cached tokens reported separately. Administrators can open **Settings → Usage** and choose a date range to see total tokens and calls. Input already includes cached tokens and tokens written to cache.
+
+The daily chart initially selects the day with the highest reported usage. Hover to preview a day. Click a bar or use **←** and **→** while the chart has focus to inspect that day’s input, output and calls.
+
+The breakdown covers the entire selected period. Group it by workspace, model or API. Each percentage is the row’s share of reported tokens in that grouping. Rows with calls but no reported token count show **not reported** and no percentage.

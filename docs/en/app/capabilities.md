@@ -1,6 +1,8 @@
 # Skills and built-in tools
 
-Open **Capabilities** to teach Ollupi a workflow or inspect the tools it can use. To add external services, see [Connect MCP tools](/app/mcp).
+As an administrator, open **Settings → Capabilities** to teach Ollupi a workflow or inspect the tools it can use. To add external services, see [Connect MCP tools](/app/mcp).
+
+**All agents** lists each shared skill or server once. Pick an agent to see its skills, MCP servers and built-in tools. The filter stays in place across tabs. Editing or removing a shared item affects every agent that uses it.
 
 ## Skills
 
@@ -16,7 +18,7 @@ Desktop's managed local server does not inject a built-in illustration skill; a 
 
 ## Built-in tools
 
-Built-in tools are grouped by provider, including workspace files and commands, web fetch, the Desktop browser device, plans, questions, subagents, memory, skills and scheduled tasks. Badges show whether the tool is read-only, potentially destructive or reaches outside the workspace. The displayed tool name is the name used in permission rules.
+Built-in tools are grouped by provider, including workspace files and commands, web fetch, the Desktop browser device, plans, questions, subagents, memory, skills and scheduled tasks. Select a group to see tool names and the agents that can use each tool. Badges show whether the tool is read-only, potentially destructive or reaches outside the workspace. The displayed tool name is the name used in permission rules.
 
 ## Subagent roles
 

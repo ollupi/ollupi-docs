@@ -1,6 +1,10 @@
 # Use the built-in browser
 
-The built-in browser is shared by you and the agent. Tabs belong to the conversation and survive switching away and back. Site logins are stored in Desktop's own browser data, separately from Chrome; bookmarks may include a read-only view of Chrome profiles, and downloads go to the Mac's Downloads folder.
+The built-in browser is shared by you and the agent. Tabs belong to the conversation and survive switching away and back. Site logins are stored in Desktop's own browser data, separately from Chrome; bookmarks may include a read-only view of Chrome profiles, and completed downloads show the filename and its folder separately.
+
+The selected tab scrolls into view automatically. Focus a tab title and press ← or → to switch tabs. The ＋ button opens a new tab. In the address bar, use ↑ and ↓ to select a suggestion and Enter to open it. Press Esc to dismiss suggestions and again to restore the current address.
+
+Use the star in the header to bookmark or unbookmark the current page. The adjacent buttons open Bookmarks and History. Filter bookmarks by title, address or folder. Press Esc to return to the button that opened the list.
 
 Switching servers or profiles hides the previous tabs. Switch back in the same window to use them again. All profiles share site logins, history and bookmarks in the built-in browser on this Mac.
 

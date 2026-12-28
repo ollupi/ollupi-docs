@@ -24,6 +24,12 @@ Desktop 可以使用自己启动的本机 Ollupi，也可以连接远端 Ollupi�
 
 `deployment.sqlite` 要是权限 `0600` 的普通文件。模型 API key 与 Sandbox token 在其中以明文保存；`~/.ollupi/data` 应只让运行 Ollupi 的账户读取，也不能放进任何工作区。
 
+## 检查连接与本机数据
+
+打开 **设置 → 通用**，在版本号下查看更新进度，在 **连接状态** 一行核对服务器名称。显示「正在重新连接」时，可以等待自动恢复，或点 **重新连接**。
+
+**本机缓存** 只统计当前身份在此服务器上的[离线副本](/zh/app/sessions)。**浏览器历史** 由这台 Mac 上的所有身份共用。清除历史会移除地址栏的访问建议，保留[收藏](/zh/app/browser)。
+
 ## Desktop 设备数据
 
 这些文件在 `~/Library/Application Support/Ollupi`，不随 `OLLUPI_HOME` 移动：

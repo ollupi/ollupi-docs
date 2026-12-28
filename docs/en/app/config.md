@@ -7,6 +7,12 @@
 3. With Ollupi closed on the new Mac, restore the files to the corresponding directories. Keep the original backup. Reopen Ollupi and check a recent message, an attachment and an uncommitted file.
 4. Check the next scheduled send. Avoid running both copies of the same schedule at once.
 
+## Check the connection and local data
+
+Open **Settings → General**. Check update progress under the version and the server name beside **Connection**. While Ollupi is reconnecting, wait for it to finish or choose **Reconnect**.
+
+**Local cache** counts [offline copies](/app/sessions) for the current profile and server. **Browser history** is shared by all profiles on this Mac. Clearing history removes visited pages from address suggestions and keeps [bookmarks](/app/browser).
+
 ## Local and device data
 
 Local runtime data defaults to `~/.ollupi` (`OLLUPI_HOME` changes it):

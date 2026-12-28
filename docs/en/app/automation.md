@@ -16,7 +16,7 @@ Cron expressions are interpreted in the local time zone of the `ollupi serve` pr
 
 ## Check, pause or delete
 
-Check the next send time and the last delivery in the schedule list. Use the switch to pause or resume a task. The trash button asks for confirmation before deletion.
+The left column shows the next send time and date. Paused tasks show **Paused**. An archived workspace or conversation puts the task **On hold**, with the reason under the name. Expand long messages to read them in full. Below the message, open the destination conversation or check the last delivery and progress toward any run limit. Use the switch to pause or resume a task. The trash button asks for confirmation before deletion.
 
 ## If a result is missing
 

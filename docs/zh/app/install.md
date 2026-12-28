@@ -21,6 +21,14 @@ import MacDownload from '../../.vitepress/theme/MacDownload.vue'
 
 进入会话列表后，可以开始对话。要让 Ollupi 在指定文件夹里工作，先[选择工作区](/zh/app/workspaces)。
 
-## 更新
+要重看首次引导，在 **设置 → 通用 → 欢迎引导** 点 **预览**。预览里的连接操作不会启动本机服务或切换服务器。按 Esc 返回设置。
 
-从「应用程序」启动 Ollupi，在 **设置 → 通用** 检查更新。侧栏提示有正式版时，可以下载并重启安装。[查看所有版本](https://github.com/ollupi/ollupi-desktop/releases) · [数据与备份](/zh/app/config)
+## 更新 {#updates}
+
+从「应用程序」启动 Ollupi。侧栏提示有新版本时，可以打开 **更新内容**，再点 **下载更新**。点 **稍后** 会收起这个版本的侧栏提示，在 **设置 → 通用** 仍能继续。
+
+下载期间可以查看已下载量、总量和百分比。等应用准备好安装后，点 **立即重启**，或等下次退出 Ollupi 时自动安装。仅关闭窗口不会退出应用。
+
+如果提示需要移动应用，展开 **当前位置** 核对路径。退出 Ollupi，将它移到「应用程序」文件夹，再从那里打开。其他失败可展开 **错误详情** 查看原因。
+
+[查看所有版本](https://github.com/ollupi/ollupi-desktop/releases) · [数据与备份](/zh/app/config)

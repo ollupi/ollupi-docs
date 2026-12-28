@@ -21,6 +21,14 @@ Requires an Apple silicon Mac running macOS 12 or later.
 
 Once you see the conversation list, you can start chatting. To work in a particular folder, [choose a workspace](/app/workspaces) first.
 
-## Updates
+To revisit the welcome screen, choose **Preview** under **Settings → General → Welcome guide**. The preview won’t start a local service or switch servers. Press Esc to return to Settings.
 
-Launch Ollupi from Applications and check **Settings → General**. When the sidebar offers a stable update, download it and restart to install. [All releases](https://github.com/ollupi/ollupi-desktop/releases) · [Data and backups](/app/config)
+## Updates {#updates}
+
+Launch Ollupi from Applications. When the sidebar shows a new version, open **What’s new** and choose **Download update**. **Later** hides the sidebar prompt for that version. You can still update under **Settings → General**.
+
+The progress bar shows the amount downloaded, total size and percentage. Once the update is ready, choose **Restart now** or let it install when you next quit Ollupi. Closing the window leaves the app running.
+
+If Ollupi asks you to move the app, expand **Current location** to check the path. Quit Ollupi, move it to Applications and reopen it there. For other failures, expand **Error details**.
+
+[All releases](https://github.com/ollupi/ollupi-desktop/releases) · [Data and backups](/app/config)

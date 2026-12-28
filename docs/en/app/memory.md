@@ -7,7 +7,7 @@ Memory has two levels:
 
 A conversation shown as **Default workspace** uses the selected environment's scratch-memory scope; there is no single cross-environment “general” scope. Repository memories are shared across that project's environment checkouts.
 
-Open **Memory** to search, edit or forget entries. A local entry can be moved to the profile-wide scope and moved back to its origin. Manual edits and forgotten entries are protected from being silently recreated by later extraction.
+Open **Memory** and select a scope. Search applies within that scope. Clear the search to see the full list again. The first count covers this scope or your search results. The next count covers all active memories in this profile. Global entries show their origin below the text. A local entry can be moved to the profile-wide scope and moved back to its origin. Manual edits and forgotten entries are protected from being silently recreated by later extraction.
 
 Open **Memory settings** at the top right of any scope to control memory, learning and the extraction model for this profile. With no extraction model selected, existing memories can still be used but new ones are not learned. The status view shows active memories, pending turns, failures and the next retry.
 
