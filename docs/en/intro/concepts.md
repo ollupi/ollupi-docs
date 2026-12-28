@@ -53,10 +53,10 @@ A session runs one turn at a time. While it is busy, each new message becomes a 
 | State | Meaning | Holds a slot |
 |---|---|---|
 | Queued | Behind a turn of the same session that has not ended | No |
-| In progress | The session's current turn | Only while it actually runs; given up while waiting on an approval, an answer, a device tool, subagents or background reports |
+| In progress | The current turn | Only during an agent step |
 | Completed / failed / interrupted | Ended | No |
 
-What an in-progress turn is doing is read from its items: a call waiting for approval or an answer means it waits on the user; a `clientAsked` item waits durably for a connected device; an answer given while launched subagents or background calls have not all reported waits for their reports. Otherwise it can run and waits for a free slot. A turn whose run fails or passes its time limit (four hours by default) ends as failed.
+Items reveal pending approvals, user input, device requests and outstanding reports. For model and tool queues, inspect [scheduler counters](/integrate/capacity). The default four-hour deadline runs from admission and includes model and foreground tool waits.
 
 How turns move between states, and what moves them, is in the [execution model](/engine/execution).
 
@@ -82,7 +82,7 @@ The client contract uses the same item shape for persisted timeline state and th
 
 ## Slot
 
-The unit of concurrency in the session pool. To run its current turn, a session first takes a slot; there are 32 in all by default, and the host can cap how many one user holds at once. Waiting turns give up their slots, so the slot count limits turns running at once, not the number of sessions. When slots run short, users' own sessions go before subagents, and sessions of the same kind go in the order they became able to run.
+The host runs up to 32 agent steps concurrently by default. A successful model or foreground tool handoff releases the step slot while the scheduler retains ownership of the thread. Each model request uses a connection permit. Each tool invocation uses a tool slot. One turn may acquire and release these resources several times. See [scheduling diagrams](/engine/scheduling).
 
 Model calls have a second limit, per model connection: 4 per connection by default. Tool execution does not count against it.
 

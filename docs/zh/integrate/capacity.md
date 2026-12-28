@@ -6,12 +6,12 @@
 
 ## 上限落在哪里
 
-下表取自 [host.New](https://github.com/ollupi/ollupi/blob/v0.35.49/host/host.go) 和[模型连接](https://github.com/ollupi/ollupi/blob/v0.35.49/pkg/llm/connection.go)。这是库的默认值。实际部署请检查宿主传入的配置。
+下表取自 [host.New](https://github.com/ollupi/ollupi/blob/v0.35.57/host/host.go) 和[模型连接](https://github.com/ollupi/ollupi/blob/v0.35.57/pkg/llm/connection.go)。这是库的默认值。实际部署请检查宿主传入的配置。
 
 | 参数 | 默认 | 约束 |
 |---|---:|---|
-| `Slots` | 32 | 同进程内同时推进的会话数，包括子 Agent 和定时任务触发的会话 |
-| `UserSlots` | 与 `Slots` 相同 | 同一用户可同时占用的会话槽位 |
+| `Slots` | 32 | 同时执行的 agent 步骤数，包含子会话和定时触发的工作 |
+| `UserSlots` | 与 `Slots` 相同 | 同一用户同时执行的步骤数 |
 | `RunLimit` | 4 小时 | 从接管会话开始，含模型和前台工具等待。审批后重新接管时重新计时 |
 | `calls` | 4 | 内置模型客户端的并发名额。实际以模型配置为准 |
 | `TaskSlots` | 100 | 前台与后台工具共用的执行槽位 |
@@ -22,15 +22,15 @@
 
 **模型。** 默认配置中，同一模型连接由用户共享。自定义 `ClientFor` 可以按账户返回不同客户端。按配额复用客户端实例，每次新建都会失去共享限流效果。一把密钥跨多个进程使用时，分别限制每个进程仍可能合计超额。并发控制也不能替代每分钟请求数或 token 限制。
 
-**会话。** 等待模型和前台工具时释放执行槽位，仍占接管名额。`UserSlots` 控制执行并发。一个用户的模型队列仍可能占满共享接管窗口。见[共享窗口实验](/zh/runtime#limits)。
+**会话。** 成功交接模型或前台工具后，会话让出执行槽位，仍计入接管总数。`UserSlots` 只限制执行中的步骤。v0.35.57 的[共享窗口实验](/zh/runtime#limits)中，单个用户的积压可以占满接管窗口。当前 [main 的调度策略](/zh/engine/scheduling)还会按用户分配接管份额，模型连接有竞争时按用户轮转。
 
 **工具。** 前台与后台共用额度。将慢调用转入后台能让原轮次继续，但不会增加实际可同时执行的工具数。
 
 ## 查看调度器采样
 
-`Host.SchedulerStats()` 分别采集会话和工具调度器的状态。`Ready` 是就绪工作，`Owned` 是已接管工作，`Active` 是正在占用执行槽位的工作。它们有包含关系，不能直接相加。
+`agents, tasks := h.SchedulerStats()` 分别采样会话和工具。`Ready` 计入内存就绪队列，`Owned` 计入已接管的工作，`Active` 只计占用执行槽位的工作。等待模型的会话属于 `Owned`。计数独立采样，不能相加当作总量。
 
-`WaitingModel` 上升时，检查模型连接并发和服务商额度。`WaitingTool` 上升时，检查沙箱和工具池。模型重试可能延长连接占用。看到 429 先核对密钥复用和服务商限制。
+`agents.WaitingModel` 上升时检查连接名额和服务商额度。`tasks.WaitingTool` 上升时检查前台调用和已就绪的后台任务。重试可能延长名额占用。参见[怎样测量请求耗时](/zh/integrate/operations#model-time)。
 
 ## 判断哪个上限在卡
 

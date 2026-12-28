@@ -4,6 +4,8 @@ Tools are the actions a model can call. The `tool` package is the runtime port: 
 
 `host.New` creates the workspace provider from `host.Config.Commands` and registers the skills provider for every user. Use `host.Config.Tools` for custom providers.
 
+The [default registry](https://github.com/ollupi/ollupi/blob/v0.35.57/host/builtins.go) includes `web_fetch` and, unless disabled, `web_search`. Enabling `Hub` adds eleven tools, including `list_models` and `set_conversation_model`. The schema also describes `find_conversations` and `read_conversation_trace`, but those require the host to register the separate `conversations` provider. See [execution traces](/engine/traces).
+
 Each call has one durable item with approval, start and result details. After a restart the engine checks the item to determine where execution stopped. See [execution](/engine/execution) and [recovery](/engine/persistence).
 
 Delegation requires access to `update_plan` and usable tools for the child role. Assign each delegated step a unique `id` and an `owner` of `general`, `explore` or `verify`. Pass the same ID as `step_id` to that role's launch tool. The plan and the launches can appear in order in one response. Keep the step pending until the main agent checks its report. See the [plan and dispatch example](/engine/delegation).

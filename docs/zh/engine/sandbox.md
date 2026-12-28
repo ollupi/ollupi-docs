@@ -187,7 +187,7 @@ Cloudflare 从保存的 `cloudflare` 行加载；独立 `ollupi serve` 不再读
 
 ### 本机请求走系统代理
 
-`Box.Transport()` 给替用户发请求的地方用，比如 HTTP MCP 服务器和 `web_fetch`。本机 `Sandbox.Transport()` 返回 `machineTransport`（`pkg/sandbox/system_proxy.go`）：克隆 `http.DefaultTransport`，`Proxy` 换成 `systemProxy`——先看 `HTTP_PROXY`、`HTTPS_PROXY`，没有就用 `ieproxy` 读系统代理。请求因此走用户的网络，也不受 `Domains` 约束。
+`Box.Transport()` 给替用户发请求的地方用，比如 HTTP MCP 服务器和 `web_fetch`。本机 `Sandbox.Transport()` 返回 `machineTransport`（`ollupi-sandbox-macos/sandbox/system_proxy.go`）：克隆 `http.DefaultTransport`，`Proxy` 换成 `systemProxy`——先看 `HTTP_PROXY`、`HTTPS_PROXY`，没有就用 `ieproxy` 读系统代理。请求因此走用户的网络，也不受 `Domains` 约束。
 
 `web_fetch` 另用 `sandbox.CheckPublic(ctx, host)` 拦回环、私有、链路本地地址，报 `web: fetch ...; use run_command to reach it`。云沙箱的 `Transport()` 是 `PublicTransport()`：拨号与 TLS 各 10 秒、`Proxy` 为空，`dialPublic` 只连公网地址，请求从引擎进程发出。
 

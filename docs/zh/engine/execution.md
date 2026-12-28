@@ -16,7 +16,7 @@
 | 就绪队列 | 1,024 | 每个调度器各自维护，至少等于对应槽位数 |
 | 已接管工作 | 1,280 | 各自限制，至少等于对应槽位数 |
 
-等待模型连接、正在调用模型或等待前台工具结果时，会话让出执行槽位，但仍计入接管总数。一个用户的积压仍可能让其他用户排队。[共享窗口实验](/zh/runtime#limits)测量了这种情况。
+模型或工具交接成功后，等待连接、调用模型和等待前台工具的会话仍计入接管总数，但已让出执行槽位。v0.35.57 的[共享窗口实验](/zh/runtime#limits)和当前 [main 的用户隔离策略](/zh/engine/scheduling)适用不同版本。
 
 ## 轮次状态机
 
@@ -64,15 +64,17 @@
 
 子会话的轮次结束时 `run.End` 向父轮次追加 `ChildReported`，形成 `agentReport` 条目；父轮次写完回答后还有子 agent 没汇报就等汇报、让出槽位，全部汇报完才结束，见[性能基准](/zh/benchmarks/history#混合负载与子-agent)。
 
-三个子 agent 的 provider 与限制都在 `agent/agent.go` 的 `roles` 表里，均 `Recalls: true`：
+[基础角色](https://github.com/ollupi/ollupi/blob/v0.35.57/agent/agent.go)与[应用策略](https://github.com/ollupi/ollupi/blob/v0.35.57/products/roles.go)共同决定工具范围。部署和会话策略还可进一步限制。
 
 | 角色 | 可用的 provider | `Limits` |
 |---|---|---|
-| `general-sub-agent` | 除 `subagents`、`cron`、`hub` 以外的全部 | `deep` |
-| `explore-sub-agent` | `workspace`、`web`、`browser`、`context`、`skills`、`plan`；拒绝 `edit_file`、`write_file`、`claude` | `deep` |
-| `verify-sub-agent` | `workspace`、`browser`、`context`、`skills`、`plan`；拒绝 `edit_file`、`write_file`、`claude` | `standard` |
+| `general-sub-agent` | 除 `subagents`、`cron`、`conversations`、`hub` 以外的全部 | `deep` |
+| `explore-sub-agent` | `workspace`、`web`、`browser`、`context`、`skills`、`plan`、`deferred_tools`。拒绝 `edit_file`、`write_file`、`claude` | `deep` |
+| `verify-sub-agent` | `workspace`、`browser`、`context`、`skills`、`plan`、`deferred_tools`。拒绝 `edit_file`、`write_file`、`claude` | `standard` |
 
-`explore` 和 `verify` 是只读角色；`explore` 可查 web，`verify` 侧重在完成后构建、测试和复核，不修改文件。所有角色共用部署提供的浏览器，浏览器工作应避免并发互相干扰。
+`standard` 每轮上限为 200 次模型调用和 400 次工具调用，`deep` 为 400 次和 1,200 次。压缩请求不计入模型调用次数。两种配置都在连续 10 次工具错误时停止。
+
+`explore` 和 `verify` 都能调用非交互式 `run_command`，并通过 `load_tools` 发现允许的工具。角色拒绝直接编辑工具，命令的实际写入能力仍由审批规则和沙箱决定。只有 `explore` 的工具范围包含 `web`。
 
 子 agent 的角色层没有 `subagents`、`cron`、`hub`，不能再派子 agent；`Role.Kind` 分 `main` 与 `reporting`，`agent.Launchable` 在某角色没有可工作的工具时隐藏对应启动工具。子会话之后和普通会话一样接受 `turn/start`、`turn/steer`，新开一轮沿用会话上的 `Role`；列表与搜索只看顶层会话（`parent_id IS NULL`）。要让工作在别的工作区里发生，用的是中枢的 `start_conversation`，见[中枢（hub）](/zh/engine/hub)。
 
@@ -82,6 +84,8 @@
 
 ## 错误处理与边界
 
+模型达到输出上限或正常结束却没有正文和工具调用时，运行时可在预算内[恢复生成](/zh/engine/models#recovery)。截断的工具批次整批不执行。
+
 对工具超时，命令结果可携带 `timed_out_after_sec`。对已经登记开始但没有提交结果的调用，先检查副作用，见[崩溃恢复](/zh/engine/persistence#崩溃恢复)。进程内等待分布可以从 `Host.SchedulerStats()` 读取，具体字段见[容量与限流](/zh/integrate/capacity)。
 
-[调度器源码](https://github.com/ollupi/ollupi/tree/v0.35.49/schedule) · [宿主默认值](https://github.com/ollupi/ollupi/blob/v0.35.49/host/host.go)
+[调度器源码](https://github.com/ollupi/ollupi/tree/v0.35.57/schedule) · [宿主默认值](https://github.com/ollupi/ollupi/blob/v0.35.57/host/host.go)

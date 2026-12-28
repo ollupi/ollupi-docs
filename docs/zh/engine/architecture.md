@@ -12,10 +12,10 @@ Ollupi 是一个 Go 库。宿主负责装配存储、模型、调度器和工具
 - **一条路写，快照池读，dispatcher 通知。** 一切变化都经过 `store.Update` 的串行写事务；普通 `Read` 走四条只读连接的快照。事务提交后，事件进入有界 feed 队列，由一个 dispatcher 按提交顺序串行交给订阅者。网关、调度器、记忆提取都从同一 feed 得知变化。见[持久化与通知](/zh/engine/persistence)。
 - **规则是纯函数，不碰存储。** `conversation`（记录能不能追加）、`agent`（下一步做什么）、`policy`（调用能不能执行）只读传进来的 `View`，都不导入 `store`。读写数据库、调模型、执行工具的是 `run`、`app` 这些流程包。规则因此可以只用内存里的视图测试，`agent` 的测试只导入 `conversation`。
 - **内存队列有上限。** SQLite 持久化未完成的工作，调度器保留有限的就绪、接管和等待恢复集合。重启或通知溢出时从快照重建。
-- **一个进程承载一个分片的全部会话。** 不按 agent 分进程或容器，等待中的会话只剩数据库记录。见[池化的取舍](/zh/intro/why)。
-- **中枢是可选部署组件，不是一个额外的进程。** `host.Config.Hub` 为真时，`host.New` 才把 `tool/builtin/hub` 这个 provider 加进内置工具，`agent.Names` 里的 `HubMain` 角色由一个 `kind` 为 `hub` 的工作区承载；开关关着时引擎里没有这组工具，创建 hub 工作区会被协议拒绝（`noHub`）。见[中枢](/zh/engine/hub)。
+- **一个进程可以承载整个分片。** 等审批和用户输入时，恢复所需的状态保存在数据库里。已交接给模型或工具的工作仍占会话接管名额，交接后让出执行槽位。见[调度图解](/zh/engine/scheduling)。
+- **中枢和项目会话共用宿主。** `host.Config.Hub` 控制中枢工具注册。`server.New` 启用中枢。`products.ForWorkspace` 为中枢工作区指定 `hub-main-agent`。关闭中枢时，创建请求返回 `noHub`。
 
-代价有三处。feed 回调虽不在提交 goroutine 上，却都由一个 dispatcher 串行执行；慢回调会拖住后续事件，`Update` 也要等本批通知完成。写仍只有一条串行连接，长写事务会挡住后续写，所以附件复制、检出仓库、模型调用和工具执行都放在事务之外。run 每一步都重读当前会话投影，历史越长，每一步读得越多。
+代价有三处。feed 回调虽不在提交 goroutine 上，却都由一个 dispatcher 串行执行；慢回调会拖住后续事件，`Update` 也要等本批通知完成。写仍只有一条串行连接，长写事务会挡住后续写，所以附件复制、检出仓库、模型调用和工具执行都放在事务之外。执行步骤先读 `WorkingView`，需要历史时再按压缩边界加载 `PromptView`。
 
 ## 分层
 
@@ -110,7 +110,7 @@ flowchart TD
 4. `environment.New(store, Sandboxes, Sandbox)` 校验外部 sandbox provider 与默认 provider；`workspace.New` 建命令和文件工具。
 5. 建附件存储、cron calendar、在线设备 registry；注册宿主 provider 与内置 `workspace`、`plan`、`user_input`、`deferred_tools`、`subagents`、`context`、`memory`、`web`、`skills`、`cron`，`Hub` 打开时再加 `hub`。`skills` 总会注册，技能来自 store。
 6. `mcp.NewUsers` 把内置工具、在线设备工具和每用户 MCP 合成工具集；创建 `app` 后清理上次进程留下的 pending uploads。
-7. 创建 `usage`、`run` 和两个 `schedule`：轮次默认 32/每用户 32/4 小时，前后台工具共用 100 个槽位，每用户默认 100，后台任务时限 1 小时。
+7. 创建 `usage`、`run` 与两个调度器。默认同时执行 32 个 agent 步骤，单用户上限跟随总数。接管时限为 4 小时。前后台工具共用 100 个槽位，单用户默认 100，后台任务时限 1 小时。
 8. 总是创建 `extract.Extractor`；它只在用户启用学习且 `LearnModel` 指向目录中模型时调用模型。`Gateway` 非 nil 时创建 gateway，并接入设备 registry。
 
 `Host.Run(ctx)` 在一个 errgroup 里运行会话与任务调度器、cron、用量、记忆提取和设备调用过期处理；任何一个返回错误，其余跟着停，`ctx` 取消时返回 `nil`。网关不在 `Run` 里，宿主另外调用 `Gateway.Serve(ctx, ln)`。`Host.Close` 关终端、模型订阅、每用户 MCP、所有打开的 Box 和 store。
@@ -157,7 +157,7 @@ go func() { running <- h.Run(ctx) }()
 `Send` 分两段：
 
 1. 在事务之外执行 `attach`：上传输入从 pending upload 取一次，`workspaceFile` 输入从指定工作区的 checkout 读取，再复制进附件存储。最多 10 个，总共最多等 1 分钟。
-2. 在 `store.Update` 里执行 `queue`：校验用户、归档、工作区和队列；模型按请求 connection、上一轮、用户默认、部署目录第一项选择；按 limits 检查消息与图片并选角色；追加 `TurnQueued` 和 `UserMessage`。
+2. 在 `store.Update` 里执行 `queue`，检查用户、归档状态和排队上限。普通会话依次使用本次指定的连接、待生效的 `NextConnection`、上一轮连接和用户或目录默认值。校验输入与图片后，按会话和工作区选择角色，追加 `TurnQueued` 和 `UserMessage`。详见[模型选择](/zh/engine/models#启动检查和选择模型)。
 
 返回的轮次如果就是会话的当前轮次，`turn/start` 结果里的状态是 `inProgress`，否则是 `queued`。
 

@@ -60,15 +60,15 @@
 | `workspace` | `run_command`、`claude`、`edit_file`、`write_file` | 否 | 两段式；前两个后台可选 |
 | `workspace` | `command_session` | 否 | 串行管理同一对话里的后台命令 |
 | `workspace` | `read_file`、`glob`、`grep` | 是 | 见[读文件和搜索](#读文件和搜索) |
-| `web` | `web_fetch` | 否 | 见[网页](#网页) |
+| `web` | `web_fetch`、`web_search` | 否 | 设置 `OLLUPI_SEARCH_URL=off` 后只保留抓取。见[网页](#网页) |
 | `plan` | `update_plan` | 是 | `explanation`（≤500）、`plan[]`（1 到 12 步），委派步骤须有 `id`、`owner` |
 | `user_input` | `request_user_input` | 是 | 1 到 4 个问题，见[提问的请求与类型](https://github.com/ollupi/ollupi/blob/v0.35.57/gateway/protocol.go) |
 | `subagents` | `general-sub-agent`、`explore-sub-agent`、`verify-sub-agent` | 是 | `step_id`、`description`（1 到 80）、`prompt`（1 到 20000） |
 | `context` | `read_tool_output` | 是 | `output_id`、`offset`、`length`（默认 8000，上限 20000） |
 | `deferred_tools` | `load_tools` | 是 | `names[]` 或 `query`，见[延迟加载](#延迟加载) |
 | `memory` | `memory_search` | 是 | 见[记忆](/zh/engine/memory) |
-| `conversations` | `find_conversations`、`read_conversation_trace` | 是 | 主 agent 与中枢可用 |
-| `hub` | `list_workspaces`、`read_workspace_readme`、`start_conversation`、`send_message`、`list_conversations`、`read_conversation`、`add_todo`、`update_todo`、`list_todos` | `list_*`、`read_conversation`、`read_workspace_readme` | 只在 `host.Config.Hub` 为真时装配，见[中枢](/zh/engine/hub) |
+| `conversations` | `find_conversations`、`read_conversation_trace` | 是 | [默认 Host](https://github.com/ollupi/ollupi/blob/v0.35.57/host/builtins.go) 未注册。宿主提供该工具组后，主 agent 和中枢可按权限使用 |
+| `hub` | `list_workspaces`、`read_workspace_readme`、`list_models`、`set_conversation_model`、`start_conversation`、`send_message`、`list_conversations`、`read_conversation`、`add_todo`、`update_todo`、`list_todos` | `list_*`、`read_conversation`、`read_workspace_readme` | 只在 `host.Config.Hub` 为真时装配，见[中枢](/zh/engine/hub) |
 | `skills` | `list_skills`、`activate_skill`、`read_skill_resource` | 是 | 见[技能与 MCP](/zh/engine/skills-mcp) |
 | `cron` | `create_scheduled_job`、`pause_scheduled_job`、`delete_scheduled_job`、`list_scheduled_jobs` | `list_scheduled_jobs` | 见[定时任务](/zh/engine/cron) |
 | `tool_registry` | `list_tool_providers`、`list_tools_for_provider` | 是 | 自省 |
@@ -102,7 +102,7 @@
 
 ### 网页
 
-- `web_search`接收公开检索词 `query` 与可选 `limit`，默认返回 5 条，最多 10 条。默认请求 Bing RSS，只允许同路径、同查询的 HTTPS 区域跳转至 cn.bing.com。可设置引擎环境变量 `OLLUPI_SEARCH_URL` 指向提供 SearXNG 兼容 JSON 的公开 HTTPS 端点，如 `https://search.example.org/search`，也可设为 `off` 关闭。自定义端点不跟随跳转。检索词会发送给服务商，请勿传入机密信息。服务可用性与覆盖范围取决于网络和服务商。
+- `web_search` 接收公开检索词 `query` 与可选 `limit`，默认返回 5 条，最多 10 条。默认请求 Bing RSS，只允许同路径、同查询的 HTTPS 区域跳转至 cn.bing.com。可设置引擎环境变量 `OLLUPI_SEARCH_URL` 指向提供 SearXNG 兼容 JSON 的公开 HTTPS 端点，如 `https://search.example.org/search`，也可设为 `off` 关闭。自定义端点不跟随跳转。检索词会发送给服务商，请勿传入机密信息。服务可用性与覆盖范围取决于网络和服务商。
 - `web_fetch` 读取已有网址。请求超时最多额外尝试一次，重试上限 8 秒，仍服从上层超时与取消。对于拒绝、失效或限速返回不同提示。搜索摘要及网页内容都是外部资料，需核实来源。
 
 `web_fetch`（`tool/builtin/web`）的参数只有 `url`。同域跳转最多跟随 10 次，跨域不跟随、返回 `redirectedTo`，新域名按新调用过权限；超时 30 秒，响应体上限 10 MiB，文本上限 200000 字符；出站限制见[本机请求走系统代理](/zh/engine/sandbox#本机请求走系统代理)。它没有标只读：URL 能把数据带给网站，所以每个新站点都要批准，规则按主机名匹配。

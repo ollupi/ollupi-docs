@@ -9,7 +9,33 @@
 
 ## Logs and metrics
 
-The engine has no metrics endpoint and intentionally sparse logs, but it is not log-free: catalog reload failures and stale-upload cleanup failures use the process's default `slog` logger. Hosts must also record returned errors. The store feed is dispatched from its own serial goroutine after commit; callbacks must be fast because one slow callback delays later events, but they do not execute on the transaction's goroutine. Wrap `host.Config.Dial` (and `ClientFor` when used) to time model calls.
+The default `slog` logger records model request failures, catalog reload errors and stale-upload cleanup failures. Returned errors may include provider text or response excerpts. Check logs and errors for conversation content before sharing. An HTTP 429 alone cannot tell you the number of retries. Check attempts, account balance and request, token and concurrency limits.
+
+The store feed delivers committed changes serially. Keep callbacks short. A slow callback delays subsequent events and can delay the writer waiting for delivery.
+
+### Queue time and request time {#model-time}
+
+`agents, tasks := h.SchedulerStats()` samples the two schedulers independently. Model requests waiting for permits appear in `agents.WaitingModel`. Active calls appear in `agents.RunningModel`. `tasks.WaitingTool` combines pending foreground calls and ready background tasks. These counts cannot tell you one request's queue time.
+
+For the built-in OpenAI-compatible client, pass a context with [request metrics](https://github.com/ollupi/ollupi/blob/v0.35.57/pkg/llm/metrics.go) to `h.Run`. The host supplies a buffered `chan llm.RequestMetrics` named `samples`. Callbacks may run concurrently.
+
+```go
+ctx = llm.WithRequestMetrics(ctx, func(m llm.RequestMetrics) {
+    if m.Outcome == "started" {
+        return
+    }
+    select {
+    case samples <- m:
+    default: // Drop this sample if the consumer falls behind.
+    }
+})
+```
+
+The sample keeps completion events. Inspect `DurationMS`, `FirstChunkMS`, `Attempts` and `Outcome`. Zero in `Attempts` means no HTTP response. To correlate starts and finishes, keep both events and match their `ID`. Timing starts after permit acquisition and request assembly, and includes SDK retries. This observer does not cover the native Anthropic and Gemini clients.
+
+Timing `Chat` omits the scheduler's preceding wait. A [client wrapper](/integrate/extend) can introduce a second wait. To measure submission to first request, record both the submission and the arrival at the model server.
+
+SQLite lists runnable candidates. It cannot show in-memory admissions, resumptions or the next actual dispatch. See the [read-only queries](/zh/integrate/operations#只读查询) and [capacity counters](/integrate/capacity).
 
 ## After a restart
 

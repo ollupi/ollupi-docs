@@ -16,7 +16,7 @@ The conversation scheduler handles ordinary turns, subagents and scheduled messa
 | Ready queue | 1,024 | Per scheduler, at least its slot count |
 | Owned work | 1,280 | Per scheduler, at least its slot count |
 
-Waiting for a model permit, running a model call and waiting for a foreground tool release the execution slot but still count toward the owned-work limit. One user's backlog can still delay others. See the [shared window experiment](/runtime#limits).
+After handoff, a thread awaiting a permit, running a model request or waiting for foreground tools remains owned and releases its step slot. See the [v0.35.57 shared window experiment](/runtime#limits) and the [isolation policy on main](/engine/scheduling) for their respective versions.
 
 ## Follow a turn
 
@@ -26,6 +26,12 @@ Waiting for a model permit, running a model call and waiting for a foreground to
 4. Foreground batches contain up to eight calls. Results commit in order. Background calls use the same pool, store pending work on the launching item and send reports to the original turn.
 5. The runtime checks new input and outstanding reports before completing the turn. Scheduled messages use the same path.
 
+## Subagent tool access
+
+[Role definitions](https://github.com/ollupi/ollupi/blob/v0.35.57/agent/agent.go) and [application policy](https://github.com/ollupi/ollupi/blob/v0.35.57/products/roles.go) keep subagents from launching more children, scheduling jobs or using the hub and conversation providers. Explore and verify can discover allowed tools through `load_tools`. Both deny `edit_file`, `write_file` and `claude`. Both can run non-interactive commands, whose write access depends on the sandbox and approval policy. Of these two roles, only explore includes `web`.
+
+General and explore use the deep limits of 400 model calls and 1,200 tool calls per turn. Verify uses the standard limits of 200 and 400. Compaction requests are excluded from the model call count. Ten consecutive tool failures stop either configuration.
+
 ## First messages and retries {#retry}
 
 Desktop supplies a lowercase UUID v4 in `firstMessage.threadId`. A single `thread/start` transaction can create the thread, apply an approval policy and submit the first message. Reuse the UUID when retrying the same intent after a disconnect. Changed content requires a fresh UUID. Setting a policy at creation requires a first message.
@@ -34,8 +40,10 @@ Later `turn/start` and `turn/steer` requests accept a nonempty `clientRequestId`
 
 ## Steering and interruption
 
+An explicit output limit or a normal empty stop can trigger [bounded recovery](/engine/models#recovery). The runner discards a truncated tool batch before execution.
+
 If steering commits first, normal completion checks for unanswered input. If the target completed normally, the message can become a new turn at the tail of the queue. Use the returned `turnId`. Failed or interrupted turns stay closed. Retry with the original `expectedTurnId` and `clientRequestId`.
 
 Interrupting work cannot roll back external effects. Timed-out commands can include `timed_out_after_sec`. Check [recovery rules](/engine/persistence) before retrying.
 
-[Scheduler source](https://github.com/ollupi/ollupi/tree/v0.35.49/schedule) · [Capacity planning](/integrate/capacity)
+[Scheduler source](https://github.com/ollupi/ollupi/tree/v0.35.57/schedule) · [Capacity planning](/integrate/capacity)

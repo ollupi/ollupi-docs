@@ -11,6 +11,7 @@
 | `Prompt` | `string` | 内置主提示词 | 替换主 agent 系统提示词开头；角色规则仍由引擎追加 |
 | `Dial` | `host.Dial` | 按 provider 的 `API` 创建内置客户端 | 每个部署模型创建客户端。用于代理、测试客户端或自定义传输 |
 | `ClientFor` | `func(user, connection string) (llm.Client, error)` | nil | 可按用户替换请求实际使用的客户端；可选模型和窗口上限仍来自部署目录 |
+| `AllTools` | `bool` | `false` | 启用时发送本次可见的全部工具定义。进程设置 `OLLUPI_TOOL_MODE=all` 也会启用。仍检查角色和权限 |
 | `Tools` | `[]kit.Provider` | nil | 部署自定义 provider。`workspace`、`web`、`skills` 等内置 provider 不要重复注册 |
 | `Hub` | `bool` | false | 是否注册 `hub` provider |
 | `OptIn` | `[]string` | nil | 默认关闭、可由用户或工作区启用的 provider |
@@ -19,9 +20,9 @@
 | `Sandboxes` | `map[string]sandbox.Provider` | 必填 | 可创建执行环境的 provider。引擎没有内置本机 sandbox |
 | `Sandbox` | `string` | 必填 | 新用户第一个环境所用的 provider ID，必须存在于 `Sandboxes` |
 | `Commands` | `workspace.Config` | 见下文 | 跨环境共用的命令超时与黑名单；网络、读写与全权能力由 provider 的 `Box` 决定 |
-| `Slots` | `int` | 32 | 同时运行的会话轮次数 |
-| `UserSlots` | `int` | `Slots` | 单用户可占的轮次槽位 |
-| `RunLimit` | `time.Duration` | 4 小时 | 一次轮次运行占槽位的最长时间 |
+| `Slots` | `int` | 32 | 同时执行的 agent 步骤数。交接模型或前台工具后让出槽位 |
+| `UserSlots` | `int` | `Slots` | 同一用户的主会话、子会话和定时工作共享的步骤上限 |
+| `RunLimit` | `time.Duration` | 4 小时 | 从接管会话起计时，含模型和前台工具等待。审批后重新接管时重新计时 |
 | `TaskSlots` | `int` | 100 | 前后台工具共享的总槽位 |
 | `UserTaskSlots` | `int` | 100 | 单用户工具槽位 |
 | `TaskLimit` | `time.Duration` | 1 小时 | 一个后台任务的最长运行时间 |
@@ -56,7 +57,7 @@
 | `Calls` | 此模型同时在途的调用数；0 使用客户端默认 4 |
 | `Thinking` | 可选思考开关 |
 | `Images` | 是否接受图片 |
-| `Limits` | `llm.Limits{Context, Output, MaxInput}`，必须通过 `Check` |
+| `Limits` | `llm.Limits{Context, Output, MaxInput}`，目录校验调用 `WithDefaults().Check()`。前两项允许填 0，见[有效窗口](/zh/engine/models#limits) |
 
 一轮选择的 connection 是 `<provider-id>/<model-name>`。用户 `Settings.Model` 是新会话的首选模型；不可用时回退到目录里的第一个模型。`Settings.LearnModel` 独立选择记忆学习模型；为空或已不可用时不发学习请求。已经排队的轮次若对应模型后来被移除，运行时失败并要求为新轮次另选模型。
 
@@ -67,11 +68,11 @@
 | 字段 | 类型 | 默认 | 说明 |
 |---|---|---|---|
 | `Authenticate` | `auth.Authenticate` | 必填 | `func(ctx, token) (auth.Identity, error)`；身份含 `User` 和 `Operator`。未知令牌返回 `auth.ErrUnknownToken` |
-| `Welcome` | `func(ctx, user string) error` | nil | operator 新建用户后填充 starter data，例如技能 |
+| `Welcome` | `func(ctx context.Context, user string) error` | nil | operator 新建用户后填充 starter data，例如技能 |
 | `AllowedHosts` | `[]string` | loopback | 额外允许的 HTTP Host |
 | `AllowedOrigins` | `[]string` | loopback | 额外允许的 WebSocket/HTTP Origin 模式 |
 | `Connections` | `wshub.Options` | `gateway.DefaultConnections` | 每用户连接、准入、心跳和最长寿命 |
-| `Admit` | `func(ctx, user string) error` | nil | 分片部署中确认该用户由当前进程服务 |
+| `Admit` | `func(ctx context.Context, user string) error` | nil | 分片部署中确认该用户由当前进程服务 |
 | `Devices` | `*device.Registry` | nil | 保存在线设备及它们声明的客户端工具；`host.New` 会接入自己的 registry |
 
 `gateway.Options` 没有 `Token` 字段。需要简单 token/profile 认证时可使用 `server.New`，或给 `Authenticate` 传 `auth.Profiles`。浏览器把 token 放在 `ollupi.token` 子协议后；非浏览器也可用 `Authorization: Bearer <token>`。
@@ -94,8 +95,10 @@
 
 | 调度器 | 总槽位 | 单用户槽位 | 时限 |
 |---|---:|---:|---:|
-| 会话轮次 | `Slots = 32` | `UserSlots = Slots` | `RunLimit = 4h` |
-| 前后台工具 | `TaskSlots = 100` | `UserTaskSlots = 100` | `TaskLimit = 1h` |
+| agent 步骤 | `Slots = 32` | `UserSlots = Slots` | `RunLimit = 4h`，按接管计时 |
+| 前后台工具 | `TaskSlots = 100` | `UserTaskSlots = 100` | `TaskLimit = 1h`，只计后台任务 |
+
+会话调度器还要为每次模型请求预留连接名额。`Calls` 属于目录中的模型配置，默认每个内置连接 4 个名额。计数和诊断见[容量规划](/zh/integrate/capacity)。
 
 这些字段只有零值会被默认值替换。负值不会自动修正，应在部署配置层拒绝。
 

@@ -4,7 +4,7 @@
 
 同一工作区内可按[计划步骤派给子 agent](/zh/engine/delegation)。中枢处理跨工作区的派发。
 
-中枢由两部分组成：一个叫 hub 的工作区，和在里面回答的 hub 主 agent。工作区是什么、会话是什么，见[核心概念](/zh/intro/concepts)；工作区的种类和协议方法见[工作区与执行环境](https://github.com/ollupi/ollupi/blob/v0.35.40/gateway/protocol.go)。
+中枢由两部分组成：一个叫 hub 的工作区，和在里面回答的 hub 主 agent。工作区是什么、会话是什么，见[核心概念](/zh/intro/concepts)；工作区的种类和协议方法见[工作区与执行环境](https://github.com/ollupi/ollupi/blob/v0.35.57/gateway/protocol.go)。
 
 ## 为什么这样设计
 
@@ -14,7 +14,7 @@
 
 ## 部署开关与工作区
 
-中枢是部署时的开关：`host.Config.Hub` 为真，宿主才注册 hub 工具；Ollupi 引擎默认启用该功能，Mac 的 workspace 和 jobs 模式都可以使用。开关关着时创建 hub 工作区会得到 `noHub`（-32021）。
+直接嵌入 [`host.New`](https://github.com/ollupi/ollupi/blob/v0.35.57/host/builtins.go) 时，`host.Config.Hub` 默认为 `false`。使用 [`server.New`](https://github.com/ollupi/ollupi/blob/v0.35.57/server/server.go) 的标准服务会启用中枢。关闭时，`workspace/startHub` 返回 `noHub`（-32021）。
 
 部署通过 `workspace/startHub` 打开中枢。首次调用只在数据库创建工作区，关联用户的第一个环境。后续调用返回同一个中枢，归档后再打开会恢复。
 
@@ -49,7 +49,7 @@ Desktop 0.8.60 和 iOS 1.0.2 都从中枢工作区的 `thread/list` 恢复当前
 | `send_message` | 给一个项目里的会话发消息，参数是 `conversation`、`message` 和可选的 `connection` |
 | `list_conversations` | 不给参数时列出这个中枢派出去过的会话：状态、排队轮次数、上一轮怎么结束、用户读没读、最后一条回答的前 600 字；也可以按 `conversations` 或 `workspace` 查任意会话，最多 50 个 |
 | `read_conversation` | 一个会话最近几轮：默认 3 轮，最多 20 轮；只留用户消息、agent 回答和交回的报告，每条截到 4 000 字 |
-| `add_todo`、`update_todo`、`list_todos` | 维护用户的待办，见[待办](https://github.com/ollupi/ollupi/blob/v0.35.40/gateway/protocol.go) |
+| `add_todo`、`update_todo`、`list_todos` | 维护用户的待办，见[待办](https://github.com/ollupi/ollupi/blob/v0.35.57/gateway/protocol.go) |
 
 发送时显式指定的 `connection` 优先，其次是会话的 `nextConnection`、最近入队轮次的模型、用户默认模型。单独换模型会通过 `thread/changed` 同步 `nextConnection`。下一轮成功入队时清空该字段，此后沿用这轮的模型。运行中或已排队的轮次保留各自的模型。`list_conversations` 返回下一轮会沿用的连接，`read_conversation` 返回每轮实际使用的连接。
 
@@ -63,7 +63,7 @@ Desktop 0.8.60 和 iOS 1.0.2 都从中枢工作区的 `thread/list` 恢复当前
 
 目标会话在等审批或等回答时，等的是用户，不是中枢：中枢会把是哪一种、在等什么告诉用户，而不是替用户批准或回答。用户批准之后那个会话自己接着跑，中枢不需要再发消息。
 
-遇到停滞可用 `find_conversations` 定位会话、`read_conversation_trace` 检查工具结果和错误。这两个工具来自 `tool/builtin/conversations`。
+遇到停滞时，先用 `list_conversations` 检查目标会话，再用 `read_conversation` 核对最近回答和报告。需要确认具体哪次工具调用失败时，回到项目会话[查看执行记录](/zh/engine/traces)。`find_conversations` 与 `read_conversation_trace` 需要宿主另行注册 `conversations` 提供者。
 
 中枢判断一件事做没做完，靠 `list_conversations` 的状态和 `read_conversation` 的内容。规则明确要求它不要拿待办的备注当状态——备注写要做什么、在等什么、为什么放弃；做到哪里去看会话。会话停下来了不等于活干完了，要读它的回答。
 
@@ -79,12 +79,12 @@ Desktop 0.8.60 和 iOS 1.0.2 都从中枢工作区的 `thread/list` 恢复当前
 
 | 路径 | 职责 |
 |---|---|
-| `host/host.go` | `Config.Hub`；为真时把 `hub.Provider` 加进内置工具 |
+| `host/builtins.go`、`server/server.go` | 中枢工具注册和标准服务的默认开关 |
 | `account/account.go` | `WorkspaceKind`：`ProjectWorkspace`、`HubWorkspace`；`Instructions` 的 20 000 字上限 |
-| `app/owned.go` | `StartHub`、`UpdateWorkspaceInstructions`；`ErrNoHub` |
-| `app/turns.go` | hub 工作区里的轮次用 `agent.HubMain` |
-| `agent/agent.go` | `HubMain` 角色：`Without` 子 agent 和浏览器，allow `start_conversation`、`send_message` |
-| `agent/rules.go` | `hubMainRules`：规划、派活、看进展、维护待办 |
-| `tool/builtin/hub/hub.go` | 九个工具的 schema 与实现；600/4 000 字截断、50/20 条上限 |
+| `app/owned.go`、`app/app.go` | `StartHub`、`UpdateWorkspaceInstructions` 和 `ErrNoHub` |
+| `app/turns.go`、`products/workspaces.go` | 入队时按工作区选择中枢角色 |
+| `products/roles.go`、`products/hub/role.go` | `hub-main-agent` 的工具范围和审批规则 |
+| `products/hub/rules.go` | `hubMainRules` 负责规划、派发、查进度和维护待办 |
+| `tool/builtin/hub/hub.go` | 十一个工具的 schema 与实现；600/4 000 字截断、50/20 条上限 |
 | `app/todos.go` | 待办的增改查 |
 | `gateway/protocol.go` | `workspace/startHub`、`workspace/updateInstructions`、`todo/*`；错误码 `noHub` |

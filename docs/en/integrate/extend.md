@@ -17,7 +17,9 @@ Older releases exposed attachment storage and the shard catalog as host-level ex
 
 `host.Dial` receives the stored `account.ModelProvider` and `account.ProviderModel` and returns an `llm.Client`. A nil dialer selects the built-in client from the provider's API type. The returned client must enforce the model's declared limits and be safe for concurrent use.
 
-`ClientFor` is the per-user override. It is called with the user ID and connection ID when a model call starts. Return a stable, cached client for that user: constructing a fresh client on every call also constructs a fresh concurrency limiter and defeats the cap. Catalog limits still define prompt sizing, so the override must agree with them.
+`ClientFor(user, connection)` selects a client per account. Reuse built-in clients for the lifetime of a shared quota. Each new instance has independent permits. The catalog determines the model choices. Client discovery can further reduce the usable window.
+
+[Host](https://github.com/ollupi/ollupi/blob/v0.35.57/host/priority.go) uses [`llm.SlotsFor`](https://github.com/ollupi/ollupi/blob/v0.35.57/pkg/llm/connection.go) to identify the client's own `CallSlots`. Otherwise it uses a fallback limiter shared by the catalog connection. Wrapping only the `llm.Client` interface hides the built-in limiter. The scheduler can then reserve a fallback permit before the client waits for its own permit. See [request timing](/integrate/operations#model-time).
 
 The model catalog itself is deployment-owned state in the store. An operator replaces it through `catalog/set`; ordinary users select their default and learning model from what the deployment serves.
 

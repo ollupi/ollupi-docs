@@ -66,7 +66,7 @@
 
 ## 怎样读回
 
-定位停滞时，`find_conversations` 按工作区找会话，`read_conversation_trace` 默认看最近一轮的 20 条，最多 50 轮、200 条。输出有截断，需完整内容时回到原会话。
+定位停滞时，先用 `thread/read` 或 `thread/resume` 核对项目会话的工具调用、结果和审批。宿主额外注册 [`conversations`](https://github.com/ollupi/ollupi/blob/v0.35.57/tool/builtin/conversations/conversations.go) 后，主 agent 和中枢还可用 `find_conversations` 按工作区找会话，用 `read_conversation_trace` 查看详情。后者默认读最近一轮的 20 条，最多 50 轮、200 条。
 
 | 途径 | 读到什么 |
 |---|---|
@@ -89,6 +89,6 @@
 
 ## 留存与边界
 
-- 导出前检查原文和附件。Desktop 的 JSON 导出用于检查记录，不能代替数据库备份。
+- 分享评测记录前检查原文和附件。评测 JSON 只用于分析，恢复服务需要[完整备份](/zh/operate/backup)。
 - 会话删除时移除相应轮次、条目与响应。用量记录独立留存。上下文压缩只影响后续请求，历史条目仍占用存储。
 - `Host.SchedulerStats()` 给出调度器采样值。需要单次请求各阶段的等待时间时，在宿主补充计时。见[容量与限流](/zh/integrate/capacity)。

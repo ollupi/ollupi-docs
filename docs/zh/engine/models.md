@@ -16,10 +16,10 @@ type Client interface {
 - **原生接口，而不是只走 OpenAI 兼容层。** Anthropic 和 Gemini 的思考内容带签名，要按服务商自己的格式原样送回，兼容层表达不了，所以它们各有原生客户端 `NewAnthropic`、`NewGemini`，每次回答另存一份服务商格式的原始消息。见[模型客户端](/zh/engine/models#三种客户端)。
 - **上限由目录中的模型声明，引擎不猜。** `ProviderModel.Limits` 保存时就校验，引擎不按模型名内置窗口表。见[错误处理](/zh/engine/execution#错误处理与边界)。
 - **并发名额按 provider/model 算，不按步骤算。** `host` 为目录中的每个模型 dial 一个客户端；只有模型调用占名额，工具执行不占。见[连接与并发限制](/zh/engine/models#连接与并发限制)。
-- **三个客户端统一重试 8 次。** 服务商短暂缺配额时，一轮变慢而不是失败。
-- **一次尝试 3 分钟没有任何数据就放弃。** 服务商接了连接却不回话时，调用不会一直占着名额，这次尝试按普通错误重试。
+- **一次请求最多重试 8 次。** SDK 根据错误和响应头决定是否重试。模型输出被截断时，运行时另有恢复预算。
+- **一次 HTTP 尝试的空闲上限为 3 分钟。** 持续收到数据的长回答可以超过 3 分钟。
 - **连接只发自己的密钥和地址。** 三个 SDK 默认会读进程的环境变量；客户端把这些默认关掉，连接没填密钥时不会把服务自己的凭据发到别人的地址。
-- **错误只留状态码。** 服务商的错误响应正文可能复述提示词，`safeRequestError` 只保留 HTTP 状态码，不把正文带进返回的错误。
+- **报错可能包含服务商原文。** 排障时先看状态码和尝试次数，分享错误与日志前检查是否包含对话内容。
 
 代价：三个客户端在思考、缓存、回答上限、结束原因上的行为要各自对齐和测试；原始消息随每次回答存进响应表，体积大；实际窗口可能需要手动校正；重试期间调用仍占用模型名额。
 
@@ -31,7 +31,7 @@ type Client interface {
 | 构造 | `NewOpenAI(baseURL, apiKey, calls, limits)`，空密钥时去掉 `Authorization` 头 | `NewAnthropic(...)` | `NewGemini(...)`，返回 `error`，必须有密钥 |
 | 地址 | 没填时用生产地址 | 没填时用生产地址 | 没填时用 `https://generativelanguage.googleapis.com/` |
 | 系统提示词 | `system` 消息 | 请求的 `system` 块 | `SystemInstruction` |
-| 回答上限 | `max_tokens` 取 `Limits.Answer(InputTokens)` | `max_tokens` 取 `Limits.Answer(InputTokens)` | `MaxOutputTokens` 取同一个值 |
+| 回答上限 | `max_tokens` | `max_tokens` | `MaxOutputTokens` |
 | 思考开关 | `Thinking` 不为空时发 `enable_thinking` | 开：`adaptive`；关：`disabled` | 开：`IncludeThoughts`；关：`ThinkingBudget: 0` |
 | 思考默认 | 不发字段，由服务商决定 | 开 | 开 |
 | 思考回放 | `reasoning_content` 字段 | 原样回放 Native，含签名 | 原样回放 Native，含签名 |
@@ -43,7 +43,7 @@ type Client interface {
 
 ### 结束原因
 
-三个客户端把结束原因归一到 `stop`、`tool_calls`、`length`，其余情况当错误返回。
+Anthropic 和 Gemini 客户端映射结束原因，OpenAI 兼容客户端保留服务端的 `finish_reason`。运行时结合结束原因、文本和工具调用决定下一步。
 
 | 客户端 | `stop` | `tool_calls` | `length` | 报错 |
 | --- | --- | --- | --- | --- |
@@ -51,50 +51,54 @@ type Client interface {
 | Gemini | `STOP` 且没有函数调用 | `STOP` 且有函数调用 | `MAX_TOKENS` | 空值、其他值（"the model stopped with ..."） |
 | OpenAI | 原样透传 `finish_reason` | 同左 | 同左 | 没有任何 choice、`finish_reason` 为空、调用缺 ID 或名字 |
 
-流读完了却没有结束原因时，三个客户端都报 "the stream ended before the response finished"。`run` 再做一层检查（`checkResponse`）：
+### 输出截断与恢复 {#recovery}
 
-| 情况 | 结果 |
-| --- | --- |
-| 没有工具调用，以 `length` 结束 | 失败："the answer was cut off by the model's output limit" |
-| 既没有工具调用也没有文本 | 失败："the model returned neither a tool call nor an answer" |
-| 停止用工具后（`ToolChoiceNone`）仍调用工具 | 失败："the model called tools after tool use stopped" |
-| 有工具调用，但以 `length` 结束 | 回答照常写下，这些调用不执行，结果说明回答被截断、要分小步做 |
+| 模型返回 | 普通轮次的处理 |
+|---|---|
+| 明确达到输出上限，例如 `length` 或 `max_tokens` | 记录截断。已有正文时尝试续写并合并重复片段。包含工具调用时整批不执行，由模型重新生成 |
+| 正常 `stop`，没有正文和工具调用 | 尝试重新生成。连续两次空答且没有进展时停止 |
+| 流中断、缺少结束原因或请求失败 | 不凭残缺内容推断模型已达长度上限。模型调用失败时记录 `ModelFailed`，可在会话中查看错误 |
 
-模型调用失败时，`run` 追加一条 `ModelFailed` 记录（视图里是 `error` 条目，不进提示词），这一轮以失败结束，见[执行模型](/zh/engine/execution)。
+[恢复逻辑](https://github.com/ollupi/ollupi/blob/v0.35.57/run/recovery.go)限制连续恢复最多 3 次，每轮累计最多 6 次，恢复输出总预算为单次输出上限的 4 倍。没有用量数据时按一次完整输出上限扣减。无进展、轮次超时或调用次数耗尽都可能提前停止。连续两次仅思考就耗尽输出且没有可续写正文时，只再给一次最多 4,096 token 的短尝试。
+
+恢复次数从已提交的回答重建。进程重启不会重置预算，新用户输入则会取代待续写的片段。恢复会发起新的模型请求，与同一次 HTTP 请求的 [SDK 重试](#重试)分开计数。
 
 ## 一次调用
 
 ```mermaid
-flowchart LR
-  A["读取模型上限"] --> B["取调用名额"]
-  B --> C["转换请求"]
-  C --> D["流式读取"]
-  D --> E["归一结果与用量"]
-  E --> F["释放名额"]
+flowchart TD
+  A["Host 调度的请求"] --> B["会话调度器预留连接名额"]
+  B --> C["进入 Chat，检查模型上限"]
+  D["直接调用 Chat"] --> C
+  C --> E{"已有同一连接的预约？"}
+  E -->|有| F["复用预约"]
+  E -->|无| G["在客户端等待名额"]
+  F --> H["计算输出上限，发送请求并读取响应"]
+  G --> H
+  H --> I["完成或失败，释放名额"]
 ```
 
-三个客户端都先调 `connection.begin`：查这个模型声明的上限，算出回答上限，再取一个调用名额；之后才把消息转换成服务商的格式。模型没有声明上限时在取名额之前就报错。
+内置客户端的 `connection.begin` 先读取模型上限，再复用或取得名额，最后计算回答预算。`Limits.Answer` 给出常规上限，正数 `ChatRequest.OutputLimit` 可以进一步收紧它。
 
 流里的文本经 `onDelta` 逐段送出，`Delta` 只有 `Content` 和 `Reasoning` 两个字段，空的不发（`llm.Emit`）。结束后 `ChatResponse.Message` 里是完整文本、完整思考和工具调用。失败的调用不返回用量，`run` 丢掉失败的回答，它不计入这一轮的 token。
 
-错误经 `safeRequestError` 过滤。服务商的响应正文可能复述提示词，所以错误只保留 HTTP 状态码：`model request failed (HTTP 429); check the selected connection and model`。`context.Canceled`、`context.DeadlineExceeded` 和空闲超时的错误原样返回。
+[错误处理](https://github.com/ollupi/ollupi/blob/v0.35.57/pkg/llm/connection.go)会将服务商消息合并为一行，超过 300 个字符时截短并附加省略号。无法解析响应时，错误里也可能带响应片段。原始错误会写入 `slog`。取消、截止时间与空闲超时保留对应的错误类型。
 
 `run` 发请求前把系统提示词、消息、工具参数按用户的设置脱敏，流式文本和最终回答再还原，见[脱敏](/zh/engine/redaction)。
 
 ## 连接与并发限制
 
-`connection` 是三个客户端共用的部分：声明的上限表和一个带缓冲的 channel。部署目录的 `ProviderModel.Calls` 为 0 时取 `defaultCalls`，也就是 4；负数在目录校验时被拒绝。
+默认情况下，`host` 为每个目录模型创建一个内置客户端。`ProviderModel.Calls` 为 0 时使用 `llm.DefaultCalls`（4），负数无法通过目录校验。
 
-- 名额按 `<provider>/<model>` 算。同一模型的普通回答、压缩和记忆提炼调用共用这些名额。
-- 只有模型调用占名额。工具执行不占，这一点和[执行模型](/zh/engine/execution)里的槽位是两回事。
-- 取名额会阻塞，直到有空位或 `ctx` 结束。
-- 重试期间调用一直占着名额，所以同时在途的调用数不超过上限。
+- 调度器按实际的 `*llm.CallSlots` 申请名额。共享同一限制器的调用竞争同一份额度。用自定义客户端时还要检查[宿主的回退限制器](/zh/integrate/extend)。
+- 调度器预约成功后才调用 `Chat`，等待期间会话让出 Agent 槽。直接调用内置客户端时，等待发生在 `Chat` 内。
+- HTTP 重试期间仍占用同一个模型名额。执行工具时使用[工具槽位](/zh/engine/execution)。
 
-所有请求都经同一个 `http.Client`，它的 `idleTransport`（`pkg/llm/idle.go`）给每次 HTTP 尝试加一个 3 分钟的空闲计时：发出请求后 3 分钟没收到响应头，或者流读到一半 3 分钟没有新数据，这次尝试就结束，错误是 `llm: the provider sent nothing for 3m0s`。回答是流式的，所以一个很长但一直在输出的回答不受影响。这次尝试和其他失败一样进入重试。一轮的总时限（`host.Config.RunLimit`，默认 4 小时）仍然约束整个调用。
+三个内置客户端都用 `idleTransport` 检查空闲时间。Anthropic 与 Gemini 共用 `httpClient`，OpenAI 兼容客户端通过 `openAIHTTP` 额外处理错误响应。每次 HTTP 尝试等待响应头或后续数据超过 3 分钟时，返回 `llm: the provider sent nothing for 3m0s`。持续输出可以超过 3 分钟，仍受本次接管的 `RunLimit` 约束。
 
 ## 重试
 
-`retries` 是 8：一次调用最多发 9 次。等待从 0.5 秒开始翻倍，上限 8 秒，全部等完约 40 秒，不算每次尝试本身的时间。重试由三个 SDK 完成，`pkg/llm` 只传参数。
+首次请求加上最多 8 次 SDK 重试，共至多 9 次尝试。实际等待取决于错误类型、退避、服务商响应头和剩余时限。
 
 | 客户端 | 配置 | 重试条件 | 退避 |
 | --- | --- | --- | --- |
@@ -104,7 +108,7 @@ flowchart LR
 
 Gemini 的 SDK 默认只发一次，不配 `RetryOptions` 就没有重试，所以 Gemini 客户端显式配了它。
 
-重试只发生在拿到响应之前。流已经开始之后断开，`Chat` 返回错误，`run` 不重发，这一轮失败，已经提交的记录保留。
+流已经开始后发生传输错误，SDK 不会自动重放已生成的内容。已提交的记录会保留。只有拿到明确的截断或正常空答信号，才进入[输出恢复](#recovery)。
 
 ## 思考内容和签名回放
 
@@ -212,7 +216,13 @@ OpenAI 兼容接口和 Gemini 用服务商的隐式前缀缓存，客户端不�
 
 provider 还保存 `ID`、`API`、`BaseURL`、`APIKey`。`APIKey` 以明文保存在权限不宽于 `0600` 的 `deployment.sqlite`，备份与日志都要按密钥处理。引擎不内置模型窗口表；桌面端怎么填见[连接模型](/zh/app/models)，嵌入方见[配置项](/zh/integrate/config)。
 
+<span id="limits"></span>
+
 ### 窗口怎么分
+
+[目录校验](https://github.com/ollupi/ollupi/blob/v0.35.57/account/models.go)允许 `Context` 和 `Output` 为 0。未指定上下文时先取 128,000。未指定输出且没有服务端信息时，取上下文的四分之一，至少 1、最多 8,192 token。
+
+[OpenAI 兼容客户端](https://github.com/ollupi/ollupi/blob/v0.35.57/pkg/llm/discovery.go)可以查询模型列表。服务报告的上下文、输入和输出上限会收紧预算。若输出设为自动，且检测到输出上限或识别出 Splash，初始输出预算改为上下文的四分之一，最多 32,768 token，再受实际窗口和服务上限约束。例如，窗口为 128,000、服务报告输出上限为 16,384 时，自动输出上限为 16,384。
 
 `Limits` 有两个方法：`Input()` 是输入预算，窗口减去为回答预留的 `min(Output, Context/4)`，有 `MaxInput` 时再取较小值；`Answer(input)` 是三个客户端使用的回答上限，按估算输入收紧，但不低于预留量。公式、例子和从输入预算派生的各项份额见[上下文管理](/zh/engine/context#窗口预算)。
 
@@ -220,9 +230,11 @@ provider 还保存 `ID`、`API`、`BaseURL`、`APIKey`。`APIKey` 以明文保�
 
 `host.New` 打开 store 后读取部署目录，再由 `newModels` 校验并 dial。空目录是合法状态；这时网关能启动，但发送新一轮会得到“deployment serves none”。目录整体替换时先校验，未变化的模型复用已有客户端；某个新客户端 dial 失败时，运行中的旧目录保留并写一条 `slog` 错误。
 
-一轮用哪个模型，在排队时（`app.pickModel`）按顺序决定：这次请求指定的 connection、会话上一轮的 connection、用户 `Settings.Model`（仍在目录中时）、目录的第一个模型。指定的 connection 不在目录里时拒绝消息。选定后，`app` 用目录里的 limits 检查消息与图片，再按输入预算选主角色；模型和角色都写进 `TurnQueued`。hub 工作区仍固定 `hub-main-agent`。已经排队的轮次若模型后来被移除，运行时失败并提示为新轮次另选模型。
+[普通会话入队](https://github.com/ollupi/ollupi/blob/v0.35.57/app/turns.go)时先看本次请求指定的连接。未指定时依次查会话待生效的 `NextConnection`、上一轮连接、可用的用户默认模型和目录首项。指定或继承的连接已失效时，提交会被拒绝。换模型只影响后续轮次，已排队的轮次保留原模型。工作区产品可以另行指定连接。
 
-`Settings.LearnModel` 独立选择提炼记忆的模型；为空、学习关闭或 connection 已不在目录时不发学习请求。`host.Config.ClientFor(user, connection)` 可以让调用走用户自己的客户端；可选模型、图片能力和窗口仍按部署目录里的 `ProviderModel` 计算。`host.Config.Dial` 则替换目录模型的客户端构造过程。
+`TurnQueued` 同时保存角色。先用会话已有角色，再看工作区产品的角色，最后回退到 `full-main-agent`。中枢使用 `hub-main-agent`。`compact-main-agent` 兼容已有记录，输入窗口大小不再决定主角色。
+
+`Settings.LearnModel` 独立选择提炼记忆的模型；为空、学习关闭或 connection 已不在目录时不发学习请求。`host.Config.ClientFor(user, connection)` 可以让调用走用户自己的客户端；目录声明决定可选模型和图片能力，窗口还可能按客户端发现的限制收紧。`host.Config.Dial` 则替换目录模型的客户端构造过程。
 
 ## 附件
 
@@ -239,7 +251,7 @@ Token 估算在加附件时算好，记在附件的 `Tokens` 上（`app/attachme
 - **重试期间仍占用模型名额。** 等待全部算上约 40 秒，每次尝试最多再等 3 分钟空闲，同一连接上的其他调用要排队等。
 - **会话中途换服务商会丢掉签名。** 旧的原始消息被忽略，按 `Content` 和 `ToolCalls` 重建，思考内容的签名不再回放，见[思考内容和签名回放](#思考内容和签名回放)。
 - **OpenAI 兼容接口会声明回答上限。** 遇到输出上限相关的拒绝，先核对模型目录里的 Output 和服务端支持的参数。
-- **用户自己的客户端仍按部署目录算窗口。** `ClientFor` 换的是请求去处，输入预算、图片能力和回答上限仍取 `ProviderModel`。
+- **覆盖客户端时核对实际窗口。** `ClientFor` 保留目录中的模型选择和图片能力。模型调用前还可能根据客户端返回的信息收紧窗口。
 - **目录可以为空。** 服务能启动和配置，但新轮次没有模型可运行。
 - **有图片的会话不能换到不接受图片的模型。** 新消息会被拒绝，不会去掉旧图片再发。
 

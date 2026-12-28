@@ -26,7 +26,9 @@ type Dial func(
 
 `Dial` 为 nil 时，引擎按 provider 的 API 类型选择内置客户端。返回的客户端必须能并发使用，并按模型目录声明的 calls 和 limits 限制请求。目录变化时，没变的客户端继续复用；变化的模型重新 dial，已经在途的调用在旧客户端上结束。
 
-`ClientFor` 是每用户覆盖层。一次模型调用开始时，它收到用户 ID 和 connection ID。应当为这个用户返回稳定、缓存的客户端；如果每次都新建，也会每次新建一份并发信号量，原本的并发上限就失效。提示词窗口仍按部署目录的 limits 计算，所以用户客户端必须和目录声明一致。
+`ClientFor(user, connection)` 可以按账户选客户端。内置客户端要按共享配额复用实例。每次新建都会得到独立名额。目录声明仍决定可选模型，客户端报告的窗口上限可能进一步收紧输入预算。
+
+[Host 解析客户端](https://github.com/ollupi/ollupi/blob/v0.35.57/host/priority.go)时调用 [`llm.SlotsFor`](https://github.com/ollupi/ollupi/blob/v0.35.57/pkg/llm/connection.go)。能识别内置客户端时使用其 `CallSlots`，否则回退到目录连接的共享限制器。只嵌入 `llm.Client` 的计时包装器会隐藏内置限制器。使用包装器或自定义客户端时，要区分调度器排队与客户端内部等待，见[运维计时](/zh/integrate/operations#model-time)。
 
 模型目录是部署级数据，不在 `host.Config` 里手抄。operator 连接用 `catalog/set` 整份替换；普通用户只能从部署提供的模型里选择默认模型和学习模型。
 

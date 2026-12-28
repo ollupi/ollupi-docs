@@ -14,6 +14,8 @@ SQLite preserves queued turns and pending background tasks. Per-connection inbox
 
 See [event delivery](/engine/event-flow) for the snapshot boundary and reconnect rules, and [scheduling](/engine/scheduling) for separate thread, model and tool queues.
 
+The host can serve a whole shard. Threads waiting for a model or foreground tool still count toward ownership after releasing their agent step slots. The default is 32 concurrent steps and 100 tool calls. See [scheduling](/engine/scheduling) and [model selection](/engine/models).
+
 ## Execution views and product boundaries
 
 `WorkingView` reads open turns and the preceding completed turn's header. Model and tool calls that need history read `PromptView` using the [compression boundary](/engine/context). The host injects `products.Profile`. Hub behavior, thread selection and first-message retries live in `products/hub`. A directly constructed runner accepts the policy through `run.Deployment.Profile`. The [boundary test](https://github.com/ollupi/ollupi/blob/b1ef71faf3095395f2989deca698c7a7209e0fe1/products/boundary_test.go) protects the generic runtime against reverse imports.
