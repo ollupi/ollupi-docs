@@ -32,7 +32,6 @@ jobs:
           # the engine pages are behind the latest release.
           fetch-depth: 0
           sparse-checkout: |
-            docs
             gateway
 
       # The brand's marks live with the desktop app.

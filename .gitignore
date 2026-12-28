@@ -3,8 +3,7 @@ node_modules
 .DS_Store
 docs/.vitepress/dist
 docs/.vitepress/cache
-# Written by scripts/sync.mjs from the engine repository.
-docs/public/images
+# Desktop brand marks and local version checks.
 docs/public/logo
 docs/.vitepress/drift.json
 # Locally installed agent skills; the repo tracks only the one it was built with.

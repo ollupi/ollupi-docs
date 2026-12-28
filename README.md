@@ -21,7 +21,7 @@
 
 ## 引擎文档维护
 
-[引擎开发地图](https://github.com/ollupi/ollupi/blob/main/docs/README.md)负责指向源码、测试和原始结果。公开的行为说明在本站双语页面维护。调度图与页面同目录，运行 `python3 scripts/figures/scheduling.py zh` 和 `python3 scripts/figures/scheduling.py en` 可重新生成。引擎 README 和基准报告共用的插图仍由 `pnpm sync` 从引擎仓库读取。
+[引擎开发地图](https://github.com/ollupi/ollupi/blob/main/docs/README.md)负责指向源码、测试和原始结果。公开的行为说明在本站双语页面维护。调度图与页面同目录，运行 `python3 scripts/figures/scheduling.py zh` 和 `python3 scripts/figures/scheduling.py en` 可重新生成。引擎 README 和压测报告引用[本站维护的共享图表](#figures)。
 
 [设计评审与实验草案](notes/design/README.md)保留原始讨论背景，放在 VitePress 源目录之外。发布行为说明前先核对代码与版本，再更新对应的双语主题。
 
@@ -33,7 +33,7 @@
 
 ## Local development
 
-Use the pnpm version in [package.json](package.json). Keep the `ollupi` and `ollupi-desktop` checkouts beside this repository or in the ignored `.sources/` directory. To override the location, set `OLLUPI_SOURCES` to their common parent. Both checkouts supply build inputs. The engine checkout needs release tags.
+Use the pnpm version in [package.json](package.json). Keep the `ollupi` and `ollupi-desktop` checkouts beside this repository or in the ignored `.sources/` directory. To override the location, set `OLLUPI_SOURCES` to their common parent. The build checks engine tags and the protocol schema, and reads Desktop branding and version information. It uses the SVGs committed here. Only regenerating or verifying the shared charts requires the engine benchmark archives.
 
 ```bash
 pnpm install --frozen-lockfile
@@ -46,19 +46,26 @@ pnpm dev
 
 GitHub Actions 在未配置仓库变量时使用项目路径 `/ollupi-docs/`。切换域名时，在 Pages 配置自定义域名和对应 DNS，将 Actions 仓库变量 `OLLUPI_SITE_URL` 设为 `https://ollupi.app/`，再运行 Deploy。变量只用于生成资源链接、规范网址和站点地图，不会配置 DNS。可在本机用 `OLLUPI_SITE_URL=https://ollupi.app/ pnpm build` 验证子路径。
 
-## 共享图片资产（统一存放在本仓库）
+<a id="figures"></a>
 
-`ollupi-docs` 是 Ollupi 品牌 Logo 与客户端截图的**唯一源头**：
+## 引擎与压测图表
 
-- **品牌 SVG**：`docs/public/logo/` → 分发到 `ollupi-desktop/assets/brand/`
-- **iOS 截图**：`docs/public/screenshots/ios/` → 分发到 `ollupi-ios/docs/screenshots/` 与 `docs/.vitepress/theme/product/`
+[共享 SVG](docs/public/images/) 和[绘图脚本](scripts/figures/engine.py)由本仓库维护。站内用 `/images/<文件名>.svg`，引擎的 README 和压测报告用 `https://ollupi.app/images/<文件名>.svg`。已发布的文件名保持稳定。只在单篇文档使用的插图放在文章旁边。
 
-在本仓库更新图片后运行（支持通过 `OLLUPI_SOURCES` 指定父目录）：
+测量记录保存在引擎仓库的 [bench/results](https://github.com/ollupi/ollupi/tree/main/bench/results)。将引擎检出到相邻目录或 `.sources/ollupi`，也可用 `OLLUPI_SOURCES` 指定包含 `ollupi` 的父目录。更新测量数据或图表设计后，在文档仓库根目录执行以下命令。
 
 ```bash
-pnpm sync:assets
-pnpm check:assets
+pnpm figures:engine
+pnpm check:figures
 ```
+
+第一条用 Python 3 标准库生成图表，第二条只比较输出。早期图表使用脚本中记录的测量值。[队列图](docs/public/images/queues.svg)直接编辑 SVG。提交时同时检查脚本、数据来源和生成的图表。`pnpm sync` 和站点构建都不会改写这个目录。
+
+## 品牌和客户端素材
+
+Desktop 维护 `assets/brand/` 和小狼渲染器。`pnpm sync` 从 Desktop 准备站点的 `docs/public/logo/`，并检查版本基线。iOS 截图由本仓库的 `docs/public/screenshots/ios/` 维护，分发给 `ollupi-ios/docs/screenshots/` 和站点产品页。
+
+更新品牌、渲染器或 iOS 截图时，先用 `pnpm check:assets` 检查差异。`pnpm sync:assets` 会写入对应的目标目录，支持用 `OLLUPI_SOURCES` 指定各仓库的父目录。
 
 ## Before publishing
 

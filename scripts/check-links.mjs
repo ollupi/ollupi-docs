@@ -72,6 +72,10 @@ for (const file of await files(dist, '.html')) {
   checkNavigation(route, html)
   const ids = new Set([...html.matchAll(/\sid="([^"]+)"/g)].map(m => m[1]))
   const links = [...html.matchAll(/<a\s[^>]*?href="([^"]+)"/g)].map(m => m[1])
+  // Shared figures have stable public paths, so Vite does not resolve them as imports.
+  for (const [, src] of html.matchAll(/<img\s[^>]*?src="([^"]+)"/g)) {
+    if (src.startsWith(prefix + 'images/') || src.startsWith('/images/')) links.push(src)
+  }
   if (route === '' || route === 'zh/') {
     const mast = html.match(/<nav [^>]*id="main-links"[^>]*>([\s\S]*?)<\/nav>/)?.[1] ?? ''
     const docs = [...mast.matchAll(/href="([^"#]+)"/g)].map(m => m[1])
@@ -177,7 +181,7 @@ for (const [route, { links }] of pages) {
     }
     const dest = decodeURIComponent(url.pathname.slice(prefix.length)).replace(/\.html$/, '')
     if (/\.[a-z0-9]+$/i.test(dest)) {
-      if (dest.startsWith('examples/')) {
+      if (dest.startsWith('examples/') || dest.startsWith('images/')) {
         await access(join(dist, dest)).catch(() => errors.add(route + ' -> ' + href))
       }
       continue

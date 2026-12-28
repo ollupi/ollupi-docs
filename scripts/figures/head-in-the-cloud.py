@@ -1,6 +1,6 @@
 """Figures for 《水在青天云在瓶：agent 的身首错位现象》.
 
-Same visual system as ollupi/docs/images/figures.py: 1600 wide on white, eyebrow + title that states the point +
+Same visual system as scripts/figures/engine.py: 1600 wide on white, eyebrow + title that states the point +
 one line of context, footer rule. Each layer has one fixed color in every figure:
 access = teal, runtime = indigo, execution = pink, model = slate, state = light indigo.
 Isolation boundaries are rose and dashed. Text never takes a series color.

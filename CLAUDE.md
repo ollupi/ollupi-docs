@@ -10,6 +10,8 @@
 
 插图如果是脚本生成的，脚本放在 `scripts/figures/<slug>.py`，按语言输出到对应的文章目录 `docs/<lang>/articles/<NN>-<slug>/`（`python3 scripts/figures/<slug>.py zh`、`... en`），生成结果提交进仓库。只有需要固定网址的文件（favicon、logo、给外站引用的社交卡片图、两种语言共用的可运行示例）才放 `docs/public/`。文章的分享卡片图放在 `docs/public/og/<slug>.png`（1200×630），在两种语言的 frontmatter 里写 `image: /og/<slug>.png`，`config.ts` 的 `transformHead` 据此生成 og 和 twitter 标签；源文件放 `scripts/figures/<slug>-og.svg`。
 
+引擎 README 和压测报告引用的图表在本站 `docs/public/images/` 维护，使用固定的 `https://ollupi.app/images/` 地址。原始测量留在引擎仓库。更新图表时运行 `pnpm figures:engine` 和 `pnpm check:figures`，把生成结果一起提交。`queues.svg` 直接编辑。
+
 ## 站点主线
 
 Ollupi 是为大规模云端 Agent 服务设计的 Go 运行时。首页由 `Landing.vue` 展示多用户调度实验，数据要能对应到原始输出。Desktop 与 iOS 是应用案例。

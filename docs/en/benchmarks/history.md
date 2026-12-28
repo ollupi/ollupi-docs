@@ -239,4 +239,4 @@ run.sh runs one experiment at a time; before each, it waits until Docker Desktop
 | `bench/serve.go` | Runs a shard as a process of its own, for the comparison to drive over the protocol |
 | `bench/compare/` | The comparison with pi and DeepSeek Harness |
 | `bench/results/`, `bench/compare/results/` | Raw output |
-| `docs/images/figures.py` | The figures on this page |
+| [`ollupi-docs/scripts/figures/engine.py`](https://github.com/ollupi/ollupi-docs/blob/main/scripts/figures/engine.py) | Generate the charts from archived engine measurements |

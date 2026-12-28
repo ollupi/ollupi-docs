@@ -7,6 +7,8 @@
     "sync": "node scripts/sync.mjs",
     "sync:assets": "bash scripts/sync-assets.sh",
     "check:assets": "bash scripts/sync-assets.sh --check",
+    "figures:engine": "python3 scripts/figures/engine.py",
+    "check:figures": "python3 scripts/figures/engine.py --check",
     "check:evidence": "node scripts/check-evidence.mjs",
     "dev": "pnpm sync && vitepress dev docs",
     "build": "pnpm sync && vitepress build docs && node scripts/check-links.mjs",

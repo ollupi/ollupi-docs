@@ -8,7 +8,6 @@ a bad outcome = rose, a good one = teal. Text never takes a series color except 
 
 Run: python3 scripts/figures/why.py zh   and   python3 scripts/figures/why.py en
 Output: docs/{zh,en}/intro/why-fig-*.svg, next to the page that uses them. Commit the output.
-Not under docs/public/images: scripts/sync.mjs replaces that folder with the engine repository's figures.
 """
 import glob
 import os

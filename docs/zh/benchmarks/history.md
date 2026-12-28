@@ -239,4 +239,4 @@ run.sh 一次只跑一个实验；每个实验开始前等到 Docker Desktop 没
 | `bench/serve.go` | 把一个分片作为独立进程跑起来，供对比实验经协议驱动 |
 | `bench/compare/` | 和 pi、DeepSeek Harness 的对比 |
 | `bench/results/`、`bench/compare/results/` | 原始输出 |
-| `docs/images/figures.py` | 本页的图 |
+| [`ollupi-docs/scripts/figures/engine.py`](https://github.com/ollupi/ollupi-docs/blob/main/scripts/figures/engine.py) | 读取引擎仓库的归档数据，生成本页图表 |
