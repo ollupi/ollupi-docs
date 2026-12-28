@@ -34,6 +34,12 @@ const questions = [
     'app/models#qwen4', '接入本地 Qwen4', 'Connect local Qwen4',
   ],
   [
+    'Ollupi 在 Terminal-Bench 上表现如何？', 'How does Ollupi perform on Terminal-Bench?',
+    '我们用 Qwen4 测试了 Ollupi 在终端里完成任务的能力。报告列出三个版本的首次作答和复测结果，可以逐题查看哪些通过、哪些失败、哪些还没判分。',
+    'We tested Ollupi with Qwen4 on three versions of Terminal-Bench. The report shows first attempts and reruns, with a record of every task that passed, failed or went ungraded.',
+    'benchmarks/terminal-bench', '查看任务评测结果', 'View Terminal-Bench results',
+  ],
+  [
     '云端模型的 API 密钥填在哪里？', 'Where do I enter my cloud API key?',
     '打开「模型 → 添加提供方」，选择签发密钥的服务，填入密钥，勾选模型并保存。连接已有服务器时，可以直接选择管理员配置好的模型。',
     'Open Models → Add provider. Choose the service that issued the key, enter it there, select a model and save. On an existing server you can choose a model configured by the operator.',

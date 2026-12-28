@@ -16,8 +16,10 @@ const collect = text => {
   return links.map(match => match[0]).sort()
 }
 
-if (collect(read('zh/runtime.md')).join() !== collect(read('en/runtime.md')).join()) {
-  failures.push('Runtime measurements have different sources')
+for (const page of ['runtime.md', 'benchmarks/terminal-bench.md']) {
+  if (collect(read('zh/' + page)).join() !== collect(read('en/' + page)).join()) {
+    failures.push(page + ' has different source links')
+  }
 }
 
 for (const name of readdirSync(join(root, 'docs/zh/journal')).filter(f => f.endsWith('.md'))) {

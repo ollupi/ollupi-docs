@@ -39,6 +39,7 @@ One project can have several execution environments. Start with [threads, turns 
 
 ## Explore an engineering question
 
+- **Which terminal tasks can Ollupi complete?** Compare first attempts, targeted reruns and individual verdicts in the [Terminal-Bench results](/benchmarks/terminal-bench).
 - **One user delays another.** Inspect [scheduler experiments](/runtime), [run the local lab](/app/experiment) and compare [benchmark conditions](/benchmarks/).
 - **Embed Ollupi.** Begin with a [minimal Go host](/integrate/embed), replace [models, tools or providers](/integrate/extend) and consult the [configuration reference](/integrate/config).
 - **Modify Desktop.** Follow the [local service lifecycle](/desktop/sidecar), then trace events through the [main process](/desktop/main-process) and [renderer](/desktop/renderer).

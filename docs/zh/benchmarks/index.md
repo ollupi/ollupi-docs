@@ -2,6 +2,8 @@
 
 本页按测量版本记录连接容量、调度、持久化与故障恢复实验。各批次的机器、模拟延迟和并发上限不同，跨批次的吞吐差异无法单独归因于代码改动。
 
+想了解 Ollupi 使用 Qwen4 完成终端任务的表现，请看 [Terminal-Bench 任务评测](/zh/benchmarks/terminal-bench)。
+
 ## 1 万个对话的突发压测 {#burst-10k}
 
 **10,000 个独立对话各提交一条消息，最终全部完成，失败 0 轮。** Ollupi 运行在一台 Apple M6（32 GiB）上。使用 [v0.35.49 的 burst 工具](https://github.com/ollupi/ollupi/blob/v0.35.49/bench/burst.go)，在 macOS 27.2.1、Go 1.27.5 arm64 下测试一次。真实调度器、SQLite 和 HTTP 模型客户端连接本机模拟模型，每次响应延迟 300 ± 50 毫秒，不调用工具，不经过网关。

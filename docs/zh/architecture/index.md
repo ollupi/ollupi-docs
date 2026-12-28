@@ -39,6 +39,7 @@ Ollupi 把会话历史和待办状态保存在数据库里，分别控制三种�
 
 ## 按工程问题深入
 
+- **Ollupi 能完成哪些终端任务？** 查看 [Terminal-Bench 任务评测](/zh/benchmarks/terminal-bench)，对照首次作答、定向复测和逐题判分。
 - **多个用户互相影响**。从[调度实验](/zh/runtime)查看等待时间，结合[本机实验](/zh/app/experiment)和[测量条件](/zh/benchmarks/)判断瓶颈。
 - **接入自己的产品**。从[最小 Go 宿主](/zh/integrate/embed)开始，按需替换[模型、工具或沙箱](/zh/integrate/extend)。现有服务的运行参数见[配置参考](/zh/integrate/config)。
 - **改桌面端**。先看[本机服务生命周期](/zh/desktop/sidecar)，再跟踪[主进程](/zh/desktop/main-process)和[渲染进程](/zh/desktop/renderer)怎样接收和展示事件。

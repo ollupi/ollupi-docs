@@ -2,6 +2,8 @@
 
 The experiments below cover connection capacity, scheduling, persistence and recovery. Hardware, simulated delays and concurrency limits vary between suites, so differences in throughput cannot be attributed to code changes alone.
 
+For task completion with Qwen4, see [Ollupi’s Terminal-Bench results](/benchmarks/terminal-bench).
+
 ## A burst of 10,000 conversations {#burst-10k}
 
 **10,000 conversations submitted one message each. All 10,000 turns completed with zero failed turns.** This single run of the [v0.35.49 burst benchmark](https://github.com/ollupi/ollupi/blob/v0.35.49/bench/burst.go) used an Apple M6 with 32 GiB, macOS 27.2.1 and Go 1.27.5 arm64. The real scheduler, SQLite and HTTP model client used a local mock provider with 300 ± 50 ms response latency. The run excluded tools and the gateway.

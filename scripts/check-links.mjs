@@ -110,7 +110,7 @@ for (const locale of ['', 'zh/']) {
       errors.add(locale + path + ': missing direct Mac download')
     }
   }
-  for (const path of ['app/clients', 'iphone/connect', 'iphone/', 'integrate/', 'architecture/', 'journal/']) {
+  for (const path of ['app/clients', 'iphone/connect', 'iphone/', 'integrate/', 'architecture/', 'benchmarks/terminal-bench', 'journal/']) {
     if (!pages.get(locale)?.links.includes(prefix + locale + path)) errors.add(locale + ': missing home link to ' + path)
   }
   for (const retired of ['app/review', 'app/desktop']) {

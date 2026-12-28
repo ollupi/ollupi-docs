@@ -80,6 +80,7 @@ const architecture: Group[] = [
       { en: 'Scheduling under load', zh: '多用户调度实验', link: 'runtime' },
       { en: 'Local scheduling lab', zh: '本机调度实验', link: 'app/experiment' },
       { en: 'Performance benchmarks', zh: '性能基准', link: 'benchmarks/' },
+      { en: 'Terminal-Bench results', zh: 'Terminal-Bench 任务评测', link: 'benchmarks/terminal-bench' },
       { en: 'Glossary', zh: '术语表', link: 'reference/glossary' },
     ],
   },
