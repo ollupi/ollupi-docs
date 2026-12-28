@@ -32,7 +32,7 @@ Suppose the user also needs a job application checked against an employer's orig
 
 ## Validation and status
 
-- Each [plan](https://github.com/ollupi/ollupi/blob/b1ef71faf3095395f2989deca698c7a7209e0fe1/tool/builtin/plan/plan.go) replaces the previous one and contains 1–12 steps. Owners are `main` by default, or `general`, `explore` and `verify`. IDs must be unique. Only one parent step may be `in_progress`. Delegated steps remain `pending` until accepted. Children can make local plans but cannot delegate further.
+- Each [plan](https://github.com/ollupi/ollupi/blob/v0.35.60/tool/builtin/plan/plan.go) replaces the previous one and contains 1–24 steps. Owners are `main` by default, or `general`, `explore` and `verify`. IDs must be unique. Only one parent step may be `in_progress`. Delegated steps remain `pending` until accepted. Children can make local plans but cannot delegate further.
 - Dispatch requires the plan tool and an available child role. Calls can be prepared in parallel. Results commit in model order. An unknown step ID, mismatched role, duplicate launch or failed prerequisite plan prevents the corresponding launch.
 - While a report is pending, preserve the ID, owner, task and status. Reordering is fine. After user steering, update the plan before a new dispatch. IDs can be reused across turns.
 - Each launch creates one child thread. The launch call ID ties the report to that attempt. Retry a failed attempt explicitly. Give a new investigation after success its own step.

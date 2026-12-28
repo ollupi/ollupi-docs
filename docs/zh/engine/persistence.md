@@ -47,12 +47,13 @@
 
 ## 升级数据库 {#migration}
 
-先停止服务并[备份数据库、附件和工作目录](/zh/operate/backup)。v0.35.49 使用 schema 48，旧版本无法打开升级后的库。
+先停止服务并[备份数据库、附件和工作目录](/zh/operate/backup)。v0.35.60 使用 schema 49，旧版本无法打开升级后的库。
 
 - **0047** 按会话和序号核对旧事件与响应，保留响应时间与用量键。缺少对应记录时迁移回滚。旧事件保留在 `legacy_entries`，删除会话时一并删除。新库没有这张表。
 - **0048** 把中枢当前会话的选择移至 `workspace_thread_selection`。普通工作区无需额外写入选择记录。
+- **0049** 在 `skills` 表新增 `short_description` 列，已有技能的短描述默认为空。
 
-需要回退时，恢复升级前备份。可对照[迁移脚本](https://github.com/ollupi/ollupi/tree/v0.35.49/store/sqlite/migrations)和[存储设计](https://github.com/ollupi/ollupi/blob/v0.35.49/docs/architecture.md)。
+需要回退时，恢复升级前备份。可对照[迁移脚本](https://github.com/ollupi/ollupi/tree/v0.35.60/store/sqlite/migrations)和[存储设计](https://github.com/ollupi/ollupi/blob/v0.35.49/docs/architecture.md)。
 
 ## 附件存储
 

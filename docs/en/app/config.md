@@ -30,7 +30,9 @@ When connected to a remote Ollupi, its databases and Sandbox providers are autho
 
 ## Before upgrading
 
-Ollupi v0.35.49 upgrades local storage to schema 48. Stop the service and make a full backup before upgrading. Older binaries cannot open the newer database. To roll back, restore the pre-upgrade copy.
+Desktop v0.8.134 includes Ollupi v0.35.60. Stop the service and make a full backup before upgrading. The local service upgrades storage to schema 49 on first launch to support optional skill summaries. Older engines cannot open this database. Restore a pre-upgrade backup to roll back.
+
+If the app stays on the connection screen, check the last startup in `~/Library/Logs/Ollupi/local-server.log`. If the database is at version 49 and the program supports only 48, quit Ollupi, install Desktop v0.8.134 or later and reopen it. Keep the existing data directory and server settings.
 
 
 ## Start over locally

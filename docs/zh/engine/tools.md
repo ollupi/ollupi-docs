@@ -61,7 +61,7 @@
 | `workspace` | `command_session` | 否 | 串行管理同一对话里的后台命令 |
 | `workspace` | `read_file`、`glob`、`grep` | 是 | 见[读文件和搜索](#读文件和搜索) |
 | `web` | `web_fetch`、`web_search` | 否 | 设置 `OLLUPI_SEARCH_URL=off` 后只保留抓取。见[网页](#网页) |
-| `plan` | `update_plan` | 是 | `explanation`（≤500）、`plan[]`（1 到 12 步），委派步骤须有 `id`、`owner` |
+| `plan` | `update_plan` | 是 | `explanation`（≤500）、`plan[]`（1 到 24 步），委派步骤须有 `id`、`owner` |
 | `user_input` | `request_user_input` | 是 | 1 到 4 个问题，见[提问的请求与类型](https://github.com/ollupi/ollupi/blob/v0.35.57/gateway/protocol.go) |
 | `subagents` | `general-sub-agent`、`explore-sub-agent`、`verify-sub-agent` | 是 | `step_id`、`description`（1 到 80）、`prompt`（1 到 20000） |
 | `context` | `read_tool_output` | 是 | `output_id`、`offset`、`length`（默认 8000，上限 20000） |

@@ -26,8 +26,8 @@ The serialized writer and four read connections use SQLite snapshots. The user s
 - Unfinished background work lives on its launching item. `TaskLaunched` queues it and `TaskReported` returns its result to the originating turn. The same interruption rule applies.
 - Feed notifications and uncommitted streaming fragments are transient. Reconnect by reading committed state.
 
-## Upgrade to schema 48 {#migration}
+## Upgrade to schema 49 {#migration}
 
 Stop the service and [back up its data](/operate/backup) first. Migration 0047 checks old responses against events by thread and sequence and preserves timestamps and usage keys. Missing records cause rollback. Upgraded databases keep old events in `legacy_entries` until thread deletion. New databases omit that table. Migration 0048 moves the active hub thread selection to `workspace_thread_selection`.
 
-Older versions cannot open the upgraded store. Restore your pre-upgrade backup to roll back. See the [migrations](https://github.com/ollupi/ollupi/tree/v0.35.49/store/sqlite/migrations) and [recovery experiment](/journal/recovery).
+Ollupi v0.35.60 applies migration 0049 to add the `short_description` column to `skills`. Existing skills start with an empty short description. Older versions cannot open the upgraded store. Restore your pre-upgrade backup to roll back. See the [migrations](https://github.com/ollupi/ollupi/tree/v0.35.60/store/sqlite/migrations) and [recovery experiment](/journal/recovery).

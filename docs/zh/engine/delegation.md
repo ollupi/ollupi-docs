@@ -36,7 +36,7 @@
 
 ## 约束和状态
 
-- [计划](https://github.com/ollupi/ollupi/blob/b1ef71faf3095395f2989deca698c7a7209e0fe1/tool/builtin/plan/plan.go)仍为 1 到 12 步，每次全量替换。`owner` 省略时为 `main`，也可指定 `general`、`explore` 或 `verify`。编号在计划中唯一。最多一个主方步骤为 `in_progress`，子方步骤在验收前保持 `pending`。子 agent 可以制定自己的本地步骤，不能继续委派。
+- [计划](https://github.com/ollupi/ollupi/blob/v0.35.60/tool/builtin/plan/plan.go)包含 1 到 24 步，每次全量替换。`owner` 省略时为 `main`，也可指定 `general`、`explore` 或 `verify`。编号在计划中唯一。最多一个主方步骤为 `in_progress`，子方步骤在验收前保持 `pending`。子 agent 可以制定自己的本地步骤，不能继续委派。
 - [派发](https://github.com/ollupi/ollupi/blob/b1ef71faf3095395f2989deca698c7a7209e0fe1/tool/builtin/subagent/subagent.go)沿用原工具和权限。计划工具不可用时隐藏派发工具。工具可以并行准备，[提交](https://github.com/ollupi/ollupi/blob/b1ef71faf3095395f2989deca698c7a7209e0fe1/run/tools.go)按模型给出的顺序进行。[校验](https://github.com/ollupi/ollupi/blob/b1ef71faf3095395f2989deca698c7a7209e0fe1/run/plan.go)读取同一事务内已生效的记录。不存在对应步骤、角色不符、重复派发或同批前置计划失败时，仅拒绝相应调用，不创建子会话。
 - 未回报时保留原编号、负责人、任务和状态，可重排计划。用户插话后旧分工仍可见，新的派发要基于更新过的计划。不同轮次可复用编号。
 - 一次启动对应一个子会话，报告按启动调用 ID 关联。失败后主方可以手动重试同一步，成功回报后如需新调查则另列步骤。只有收到成功报告才允许标记该委派步骤完成，内容是否足以验收仍由主方判断。
