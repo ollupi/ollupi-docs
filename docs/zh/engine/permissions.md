@@ -7,7 +7,7 @@ agent 的每个工具调用在写入会话时就已经判定：直接运行、�
 - **规则先于策略，下层去不掉上层的 deny。** deny 和 ask 代表用户本人，所有模式下都先判定；规则在各层之间取并集。
 - **按命令的结构匹配，读不懂就不算数。** 规则看拆开包装后的每个子命令：deny 命中任一部分就生效，allow 要覆盖全部；只有纯字面量的脚本读得懂，其余标为看不清，带说明符的 allow 不算数。
 - **全权单独一档。** 全权（full access）指不受沙箱限制地运行，allow 规则不足以让它直接跑，默认模式下可用 escalate 规则放行，见[全权](#全权)。
-- **`never` 是"不问"，不是"不许"。** 规则之外的一切都运行，全权调用也包括在内；规则读不懂又可能命中 deny 的命令直接拒绝，否则 deny 形同虚设。
+- **完全访问仍受规则约束。** 已有的询问和禁止规则继续生效。若命令结构过于复杂，无法排除命中禁止规则的可能，引擎会拒绝执行。
 
 ## 判定顺序
 
@@ -20,27 +20,27 @@ agent 的每个工具调用在写入会话时就已经判定：直接运行、�
 5. `allow` 与 `escalate` 的合集按同样的方式覆盖这次调用：通过。
 6. 都没有：没有结论。
 
-`Checker.decide` 再叠上策略和会话状态（`policy/checker.go`）：deny 拒绝，ask 问，escalate 运行；allow 只在调用不申请全权时直接运行，`needsFullAccess` 成立就继续往下；看不清时本会话允许过就运行，`never` 且带说明符的 deny 可能命中就拒绝，其余问；没有结论时 `never` 运行，本会话允许过运行，申请全权或策略要求审批就问，否则运行。
+`Checker.decide` 再叠上策略和会话状态（`policy/checker.go`）：deny 拒绝，ask 问，escalate 运行；allow 只在调用不申请全权时直接运行，`needsFullAccess` 成立就继续往下；看不清时本会话允许过就运行，`full-access` 且带说明符的 deny 可能命中就拒绝，其余问；没有结论时 `full-access` 运行，本会话允许过运行，申请全权或策略要求审批就问，否则运行。
 
-`requiresApproval` 把沙箱与只读条件叠到策略上，明细见[审批策略](#审批策略)。拒绝的原因交给模型：被规则拒绝的告诉它不要重试、换个办法；`never` 下读不懂的命令告诉它写清楚。规则触发的询问带规则名，看不清的说明为什么要问。
+`requiresApproval` 把沙箱与只读条件叠到策略上，明细见[审批策略](#审批策略)。拒绝的原因交给模型：被规则拒绝的告诉它不要重试、换个办法；`full-access` 下读不懂的命令告诉它写清楚。规则触发的询问带规则名，看不清的说明为什么要问。
 
 ## 全权
 
-`needsFullAccess` 是策略不是 `never`、且 `Call.Escalated` 为真。`Escalated` 由工具的准备阶段给出（`tool.Plan`，`run/tools.go` 和 `Sandboxed` 一起交给判定），`run_command` 带 `sandbox_permissions: "require_escalated"`、本机沙箱下运行 `claude` 都会置位（`tool/builtin/workspace/claude.go`）。
+当策略为 `untrusted` 或 `on-request` 且 `Call.Escalated` 为真时，`needsFullAccess` 为真。`Escalated` 由工具的准备阶段给出（`tool.Plan`，`run/tools.go` 和 `Sandboxed` 一起交给判定），`run_command` 带 `sandbox_permissions: "require_escalated"`、本机沙箱下运行 `claude` 都会置位（`tool/builtin/workspace/claude.go`）。
 
 - allow 规则命中不直接运行，`on-request` 和 `untrusted` 下转为询问；escalate 规则命中就直接运行，申请全权的调用因此以全权跑完，deny 仍然优先。
-- `never` 下不问，全权调用直接运行。
+- `full-access` 下不问，全权调用直接运行。
 - "本会话允许"对全权调用只覆盖全权调用：`coveredBySuggestion` 用 escalate 规则匹配，还要求调用本身不申请全权才算 allow 覆盖。
 
 协议上这个状态是审批请求的 `escalated` 字段（`gateway/protocol.go` 的 `ApprovalRequestParams`）；只有显式申请全权的命令在执行结果里将 `sandbox` 写成 `escalated: ran with full access, without the sandbox's limits`。沙箱什么时候能给全权、给不了怎么报错，见[沙箱](/zh/engine/sandbox#全权)。
 
 ## 审批策略
 
-`approvalPolicy` 接受 `untrusted`、`on-request`、`never` 和 `full-access`。部署层默认使用 `on-request`。
+`approvalPolicy` 的三种模式是 `untrusted`、`on-request`（默认）和 `full-access`。协议仍接受旧值 `never`，引擎 v0.35.59 起将它视为 `full-access` 的别名。
 
-`policy.New` 把 `full-access` 解析为自动审批和命令默认全权。后续审批判断与 `never` 相同。普通命令在支持全权的环境中首次准备时就设置 `Escalated`，系统提示与命令参数列表同步省略提权指引。原有 `never` 仍先用沙箱。交互输入、只读子 agent 的命令默认值和环境自身的能力限制仍然有效。
+`policy.Resolve` 先按层级选择最后一个非空模式，再将历史值转换为当前模式。网关返回设置和应用保存设置时也使用相同的转换。支持全权的环境中，普通命令首次准备时就设置 `Escalated`，模型不再收到申请全权的提示。交互输入、只读子 agent 的命令默认值和环境自身的能力限制仍然有效。
 
-| 调用 | `never` 和 `full-access` | `on-request` | `untrusted` |
+| 调用 | `full-access` | `on-request` | `untrusted` |
 | --- | --- | --- | --- |
 | 只读且封闭：`read_file`、`glob`、`grep`、`update_plan`、`request_user_input`、`load_tools`、`read_tool_output`、记忆搜索、派生子 agent | 运行 | 运行 | 运行 |
 | 只读但没关 `openWorldHint` | 运行 | 运行 | 问 |
@@ -52,7 +52,7 @@ agent 的每个工具调用在写入会话时就已经判定：直接运行、�
 
 `on-request` 免问的依据是 `Prepared.Sandboxed`：沙箱已经限制了命令能做什么。`claude` 要网络和主目录里自己的设置，在能给全权的本机沙箱下总是以全权运行，见[工作区工具](/zh/engine/workspace)。
 
-`never` 是"不问任何人"：规则之外的一切都运行，包括全权调用；读不懂又可能命中 deny 的命令直接拒绝，否则把 `rm` 包进 `sh -c "$X"` 就能绕过 `run_command(rm:*)`。
+在完全访问模式下，规则之外的调用直接运行。命令无法解析且可能命中禁止规则时，引擎会拒绝执行。
 
 ## 规则语法
 
@@ -119,7 +119,7 @@ agent 的每个工具调用在写入会话时就已经判定：直接运行、�
 ## 边界与已知问题
 
 - **escalate 规则是直通。** 命中即运行，不看审批策略和是否申请全权，只有 deny 排在它前面；写它等于预先批准这一类调用。
-- **`never` 档下全权不问。** 规则没有给出结论的调用一律运行，全权调用也包括在内，仍然遵守 ask 与 deny 规则，见[审批策略](#审批策略)。
+- **`full-access` 档下全权不问。** 规则没有给出结论的调用一律运行，全权调用也包括在内，仍然遵守 ask 与 deny 规则，见[审批策略](#审批策略)。
 - **看不清的命令只在有带说明符的规则时才问。** 工具上没有这类规则时结论落到审批策略，`on-request` 下沙箱内的命令直接运行。
 - **沙箱不生效时 `on-request` 每条命令都问。** 免问依据是 `Prepared.Sandboxed`；本机 `full-access` 下 `Sandboxed` 恒为假。
 - **MCP 工具只能整体放行或禁止。** 规则不能带说明符，只读标注又不被采信，`on-request` 下每次调用都问，见[权限与沙箱](/zh/engine/skills-mcp#权限与工作区)。

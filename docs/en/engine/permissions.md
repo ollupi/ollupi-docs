@@ -10,6 +10,6 @@ to that thread's workspace, including for child threads. Scratch workspaces
 have no persisted project root, so file paths shown for rule matching may be
 absolute even though the thread still has a scratch workspace.
 
-The `approvalPolicy` field accepts `untrusted`, `on-request` (default), `never` and `full-access`. The last two share automatic approval behavior, including checks for explicit ask and deny rules. Only `full-access` selects unrestricted ordinary commands on the first attempt when the provider supports it. The runtime uses this decision for the model's environment instructions, command schema and frozen execution plan. Interactive stdin still requires confinement. Exploration and verification roles do not inherit unrestricted execution by default.
+The three modes are `untrusted`, `on-request` (default) and `full-access`. From engine v0.35.59, the protocol accepts `never` as a legacy alias for `full-access`. The engine normalizes the selected mode after resolving inheritance and when returning or saving settings. Ordinary commands start with full access where supported. Ask and deny rules, provider limits and the confinement requirement for interactive stdin still apply. Exploration and verification roles do not inherit unrestricted execution by default.
 
 [Full guide in Chinese](/zh/engine/permissions)
