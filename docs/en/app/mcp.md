@@ -20,4 +20,4 @@ MCP servers are profile-wide and run through that profile's **first environment*
 
 This may be a remote machine rather than the Mac running Desktop. If the first environment is unavailable, the MCP servers are unavailable too. The capability card shows connected tools, connection errors and tools skipped because their names or schemas cannot be exposed safely.
 
-MCP tools follow the same approval engine as built-ins. Ollupi does not trust an MCP server's self-declared read-only or closed-world hints, so every MCP tool is treated as mutating and external for policy purposes: it asks under the first two policies and runs automatically only under **Just do it** or a matching allow rule.
+MCP tools follow the same approval engine as built-ins. Ollupi does not trust an MCP server's self-declared read-only or closed-world hints, so every MCP tool is treated as mutating and external for policy purposes: it asks under **Read-only by default** and **Default**. **Auto-approve**, **Full access** or a matching allow rule can run the tool automatically. Explicit ask and deny rules still apply.

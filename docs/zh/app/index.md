@@ -25,7 +25,7 @@ import MacDownload from '../../.vitepress/theme/MacDownload.vue'
 
 只需要阅读材料，直接把附件拖进[对话](/zh/app/sessions)。要让 Ollupi 修改原文件，在侧栏[添加本地文件夹或仓库](/zh/app/workspaces)，核对当前工作区和环境。
 
-想在写入前逐项决定，先在[审批策略](/zh/app/permissions)选择「什么都先问我」，检查已有的例外规则。操作结束后，在[改动面板](/zh/app/panels)核对实际差异。
+想在写入前逐项决定，先在[权限模式](/zh/app/permissions)选择「只读优先」，检查已有的例外规则。操作结束后，在[改动面板](/zh/app/panels)核对实际差异。
 
 ## 持续跟进
 

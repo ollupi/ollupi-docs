@@ -154,7 +154,7 @@ func run() error {
 | `host: environment: the deployment offers no sandbox` | `Sandboxes` 为空 |
 | `host: environment: the first environment is a sandbox of "x", which is not offered` | `Sandbox` 不是 `Sandboxes` 的键 |
 | `host: workspace: max_command_timeout_sec must be ...` | `Commands.MaxCommandTimeoutSec` 为负，或小于 `CommandTimeoutSec` |
-| `host: the permissions: ...` | `Permissions` 的审批策略不是 `untrusted`、`on-request`、`never` 之一，或某条规则写不对，如 `permissions.ask: permission rule "": expected Tool or Tool(specifier)` |
+| `host: the permissions: ...` | `Permissions` 的审批策略不是 `untrusted`、`on-request`、`never`、`full-access` 之一，或某条规则写不对，如 `permissions.ask: permission rule "": expected Tool or Tool(specifier)` |
 | `storage: open ...` | `Home` 建不了目录、打不开，或是相对路径 |
 | `store: <路径>: the database is at schema version N, from a newer version of this program; this one knows up to M` | 用旧二进制打开了新版本升级过的库，见[运维](/zh/operate/backup#自定义宿主与多分片的停机顺序) |
 | `gateway: Authenticate is required: ...` | 直接使用 `gateway.Options` 时没有提供 `Authenticate`；`server.New` 会从 profile token 配好它 |

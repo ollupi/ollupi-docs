@@ -4,9 +4,9 @@ agent 的每个工具调用在写入会话时就已经判定：直接运行、�
 
 ## 为什么这样设计
 
-- **规则先于策略，下层去不掉上层的 deny。** deny 和 ask 代表用户本人，三档策略下都先判定；规则在各层之间取并集。
+- **规则先于策略，下层去不掉上层的 deny。** deny 和 ask 代表用户本人，所有模式下都先判定；规则在各层之间取并集。
 - **按命令的结构匹配，读不懂就不算数。** 规则看拆开包装后的每个子命令：deny 命中任一部分就生效，allow 要覆盖全部；只有纯字面量的脚本读得懂，其余标为看不清，带说明符的 allow 不算数。
-- **全权单独一档。** 全权（full access）指不受沙箱限制地运行，allow 规则不足以让它直接跑，只有 escalate 规则命中才放行，见[全权](#全权)。
+- **全权单独一档。** 全权（full access）指不受沙箱限制地运行，allow 规则不足以让它直接跑，默认模式下可用 escalate 规则放行，见[全权](#全权)。
 - **`never` 是"不问"，不是"不许"。** 规则之外的一切都运行，全权调用也包括在内；规则读不懂又可能命中 deny 的命令直接拒绝，否则 deny 形同虚设。
 
 ## 判定顺序
@@ -32,13 +32,15 @@ agent 的每个工具调用在写入会话时就已经判定：直接运行、�
 - `never` 下不问，全权调用直接运行。
 - "本会话允许"对全权调用只覆盖全权调用：`coveredBySuggestion` 用 escalate 规则匹配，还要求调用本身不申请全权才算 allow 覆盖。
 
-协议上这个状态是审批请求的 `escalated` 字段（`gateway/protocol.go` 的 `ApprovalRequestParams`）；执行结果里 `sandbox` 写成 `escalated: ran with full access, without the sandbox's limits`。沙箱什么时候能给全权、给不了怎么报错，见[沙箱](/zh/engine/sandbox#全权)。
+协议上这个状态是审批请求的 `escalated` 字段（`gateway/protocol.go` 的 `ApprovalRequestParams`）；只有显式申请全权的命令在执行结果里将 `sandbox` 写成 `escalated: ran with full access, without the sandbox's limits`。沙箱什么时候能给全权、给不了怎么报错，见[沙箱](/zh/engine/sandbox#全权)。
 
 ## 审批策略
 
-策略只有三档，取 `untrusted`、`on-request`、`never`，在规则没有给出结论时起作用；部署层不设时默认 `on-request`。
+`approvalPolicy` 接受 `untrusted`、`on-request`、`never` 和 `full-access`。部署层默认使用 `on-request`。
 
-| 调用 | `never` | `on-request` | `untrusted` |
+`policy.New` 把 `full-access` 解析为自动审批和命令默认全权。后续审批判断与 `never` 相同。普通命令在支持全权的环境中首次准备时就设置 `Escalated`，系统提示与命令参数列表同步省略提权指引。原有 `never` 仍先用沙箱。交互输入、只读子 agent 的命令默认值和环境自身的能力限制仍然有效。
+
+| 调用 | `never` 和 `full-access` | `on-request` | `untrusted` |
 | --- | --- | --- | --- |
 | 只读且封闭：`read_file`、`glob`、`grep`、`update_plan`、`request_user_input`、`load_tools`、`read_tool_output`、记忆搜索、派生子 agent | 运行 | 运行 | 运行 |
 | 只读但没关 `openWorldHint` | 运行 | 运行 | 问 |
@@ -117,7 +119,7 @@ agent 的每个工具调用在写入会话时就已经判定：直接运行、�
 ## 边界与已知问题
 
 - **escalate 规则是直通。** 命中即运行，不看审批策略和是否申请全权，只有 deny 排在它前面；写它等于预先批准这一类调用。
-- **`never` 档下全权不问。** 规则没有给出结论的调用一律运行，全权调用也包括在内，能拦住它们的只有 deny 规则，见[审批策略](#审批策略)。
+- **`never` 档下全权不问。** 规则没有给出结论的调用一律运行，全权调用也包括在内，仍然遵守 ask 与 deny 规则，见[审批策略](#审批策略)。
 - **看不清的命令只在有带说明符的规则时才问。** 工具上没有这类规则时结论落到审批策略，`on-request` 下沙箱内的命令直接运行。
 - **沙箱不生效时 `on-request` 每条命令都问。** 免问依据是 `Prepared.Sandboxed`；本机 `full-access` 下 `Sandboxed` 恒为假。
 - **MCP 工具只能整体放行或禁止。** 规则不能带说明符，只读标注又不被采信，`on-request` 下每次调用都问，见[权限与沙箱](/zh/engine/skills-mcp#权限与工作区)。
@@ -129,7 +131,7 @@ agent 的每个工具调用在写入会话时就已经判定：直接运行、�
 | --- | --- |
 | ollupi `policy/rules.go` | 规则解析、`ruleSet.decide`、`suggest` 与敏感程序、子命令、代码解释器名单 |
 | ollupi `policy/checker.go` | `Checker.Decide`、判定顺序、`needsFullAccess`、`coveredBySuggestion` |
-| ollupi `policy/policy.go`、`policy/validate.go` | `Settings`、`Rules`（含 `Escalate`）、三档策略、`Layer`、`Kept`、`Resolve`；`Validate` |
+| ollupi `policy/policy.go`、`policy/validate.go` | `Settings`、`Rules`（含 `Escalate`）、权限模式、`Layer`、`Kept`、`Resolve`；`Validate` |
 | ollupi `account/account.go`、`agent/agent.go`、`host/host.go` | 各层、角色层、`Launchable`；部署层的默认策略与校验 |
 | ollupi `run/run.go`、`run/tools.go` | `step.permit`；`decide` 把 `Plan.Sandboxed`、`Plan.Escalated` 交给 `policy` |
 | ollupi `tool/builtin/workspace/command.go`、`prepared.go`、`claude.go` | 命令解析与黑名单、执行前核对、`claude` 的全权条件 |

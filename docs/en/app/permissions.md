@@ -2,14 +2,20 @@
 
 Ollupi combines an approval policy with explicit permission rules. The most specific policy wins, while rules are layered from the deployment to the profile, workspace and conversation.
 
-## Approval policies
+## Permission modes
 
-| Agent action | Always ask first | Ask on what matters (default) | Just do it |
+Full access is available from Desktop v0.8.131 with engine v0.35.58. If you connect remotely, update the server as well. Use the shield beside the composer to choose a mode. Your explicit ask and deny rules apply in every mode.
+
+| Agent action | Read-only by default | Default | Full access |
 |---|---|---|---|
 | Read files and search | Run | Run | Run |
-| Edit project files or run a limited command | Ask | Run | Run |
-| Fetch the web, click or type in the browser, or use an external tool that may change things | Ask | Ask | Run |
-| Run a command with full access | Ask | Ask | Run, if the provider supports it |
+| Edit project files | Ask | Run | Run |
+| Run an ordinary command | Ask | Start in the sandbox and ask for full access when needed | Start with full access where supported |
+| Fetch a web page, click in the browser or call an external tool | Ask | Ask | Run |
+
+For a trusted task such as a Git pull over SSH, **Full access** lets commands use the Mac runner account's credentials and network on the first attempt. This can also expose files outside the project to commands.
+
+Existing **Just do it** settings keep their original behavior under the name **Auto-approve** (`never`). Commands start in the sandbox and may retry with full access automatically. This mode remains available in permission settings. Interactive input still requires confinement, and exploration and verification subagents do not inherit full command access by default.
 
 Set the profile default under **Settings → Permissions**. Workspace settings layer rules over it; a repository workspace's rules cover its checkouts in every environment, while each environment scratch workspace has its own settings. A started conversation can set its own policy and rules from the composer. A running turn uses saved changes from its next batch of calls.
 

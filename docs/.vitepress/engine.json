@@ -1,6 +1,6 @@
 {
-  "version": "v0.35.57",
-  "protocolSha256": "3cf36080a15d8579982a8f4cdbf0e9206511ad1d5d6bc1264202434185fe428f",
-  "desktop": "v0.8.128",
-  "ios": "v1.0.25"
+  "version": "v0.35.58",
+  "protocolSha256": "d3b2efc63ef648f14f7420020a80107eedf37cc8db5b377277a7f73665480f3b",
+  "desktop": "v0.8.131",
+  "ios": "v1.0.26"
 }

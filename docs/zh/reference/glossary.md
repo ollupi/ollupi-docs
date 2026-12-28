@@ -66,7 +66,7 @@
 - **Box** —— 一个执行环境的命令运行与文件所在的地方，工具只经它访问系统。代码：`sandbox.Box`、`sandbox.Boxes`、`environment.Boxes`。见 [沙箱](/zh/engine/sandbox)
 - **沙箱提供者**（provider）—— 部署提供的一种沙箱，负责建出、找回和删除执行环境的沙箱；本机是其中一个。代码：`sandbox.Provider`、`host.Config.Sandboxes`。见 [提供者与执行环境](/zh/engine/sandbox#提供者与执行环境)
 - **Machine** —— 云沙箱的最小接口：跑一条命令，按路径读写；提供者用 `sandbox.Remote` 把它包成 Box。代码：`sandbox.Machine`、`sandbox.Remote`。见 [沙箱](/zh/engine/sandbox)
-- **全权**（full access）—— 请求移除 provider 内层限制，不等于越过所有外层边界：本机 box 可以解除 Seatbelt（部署指定的禁读边界仍可保留），Cloudflare 仍在自己的容器里，固定任务 Mac provider 拒绝全权，受管 Mac 工作区会报告它是否能提升。`untrusted` 和 `on-request` 下通常要单独批准，`never` 下按规则直接运行。代码：`workspace.Prepared.Escalated`、`sandbox.Command.FullAccess`。见 [沙箱](/zh/engine/sandbox)、[审批与权限](/zh/engine/permissions)
+- **全权**（full access）—— 请求移除 provider 内层限制，不等于越过所有外层边界：本机 box 可以解除 Seatbelt（部署指定的禁读边界仍可保留），Cloudflare 仍在自己的容器里，固定任务 Mac provider 拒绝全权，受管 Mac 工作区会报告它是否能提升。`untrusted` 和 `on-request` 下通常要单独批准，`never` 下按规则自动批准申请，`full-access` 下普通命令默认使用环境允许的完全访问。代码：`workspace.Prepared.Escalated`、`sandbox.Command.FullAccess`。见 [沙箱](/zh/engine/sandbox)、[审批与权限](/zh/engine/permissions)
 - **脱敏**（redaction）—— 发给模型前把敏感值换成占位符，回答回来再换回。代码：`redact.Redactor`（`pkg/redact`）。见 [脱敏](/zh/engine/redaction)
 - **占位符**（placeholder）—— 敏感值的替身，形如 `<PHONE:a1b2c3d4>`。代码：`Redactor.placeholder`（未导出）、`settings.redaction_key`。见 [脱敏](/zh/engine/redaction)
 
