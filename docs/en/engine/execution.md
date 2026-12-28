@@ -14,7 +14,7 @@ The conversation scheduler handles ordinary turns, subagents and scheduled messa
 | Ready queue | 1,024 | Per scheduler, at least its slot count |
 | Owned work | 1,280 | Per scheduler, at least its slot count |
 
-Waiting for a model permit, running a model call and waiting for a foreground tool release the execution slot but still count toward the owned-work limit. One user's backlog can still delay others. See the [shared window experiment](/benchmarks/#shared-window).
+Waiting for a model permit, running a model call and waiting for a foreground tool release the execution slot but still count toward the owned-work limit. One user's backlog can still delay others. See the [shared window experiment](/runtime#limits).
 
 ## Follow a turn
 

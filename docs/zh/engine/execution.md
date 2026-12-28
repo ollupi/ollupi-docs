@@ -14,7 +14,7 @@
 | 就绪队列 | 1,024 | 每个调度器各自维护，至少等于对应槽位数 |
 | 已接管工作 | 1,280 | 各自限制，至少等于对应槽位数 |
 
-等待模型连接、正在调用模型或等待前台工具结果时，会话让出执行槽位，但仍计入接管总数。一个用户的积压仍可能让其他用户排队。[共享窗口实验](/zh/benchmarks/#shared-window)测量了这种情况。
+等待模型连接、正在调用模型或等待前台工具结果时，会话让出执行槽位，但仍计入接管总数。一个用户的积压仍可能让其他用户排队。[共享窗口实验](/zh/runtime#limits)测量了这种情况。
 
 ## 轮次状态机
 
@@ -54,7 +54,7 @@
 
 工具只返回要启动什么（`tool.Launch`），`run.launch` 在写结果的同一次提交里建子会话：`Parent`、`ParentItem` 指回父会话与调用，工作区、执行环境与 `Settings` 取启动它的会话（权限继承、之后各改各的），并追加 `TurnQueued`、任务消息、`ChildLaunched` 与 `Launched{Subagent, Description, Note}`。
 
-子会话的轮次结束时 `run.End` 向父轮次追加 `ChildReported`，形成 `agentReport` 条目；父轮次写完回答后还有子 agent 没汇报就等汇报、让出槽位，全部汇报完才结束，见[性能基准](/zh/benchmarks/#混合负载与子-agent)。
+子会话的轮次结束时 `run.End` 向父轮次追加 `ChildReported`，形成 `agentReport` 条目；父轮次写完回答后还有子 agent 没汇报就等汇报、让出槽位，全部汇报完才结束，见[性能基准](/zh/benchmarks/history#混合负载与子-agent)。
 
 三个子 agent 的 provider 与限制都在 `agent/agent.go` 的 `roles` 表里，均 `Recalls: true`：
 

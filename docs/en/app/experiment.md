@@ -4,10 +4,10 @@ Change one variable. Each user has an independent model quota. Limit how many sl
 
 ## Prepare
 
-On macOS or Linux, install Git, a Go toolchain compatible with [go.mod](https://github.com/ollupi/ollupi/blob/v0.35.39/go.mod), CGO and a C compiler. If you already have this version, enter the checkout. The first build may download dependencies.
+On macOS or Linux, install Git, a Go toolchain compatible with [go.mod](https://github.com/ollupi/ollupi/blob/v0.35.57/go.mod), CGO and a C compiler. If you already have this version, enter the checkout. The first build may download dependencies.
 
 ```sh
-git clone --branch v0.35.39 --depth 1 https://github.com/ollupi/ollupi.git
+git clone --branch v0.35.57 --depth 1 https://github.com/ollupi/ollupi.git
 cd ollupi
 go test -tags sqlite_fts5 ./bench -run '^TestParked$' -count=1 -v
 ```
@@ -16,11 +16,12 @@ A passing `TestParked` exercised the scheduler and SQLite with 200 parked sessio
 
 ## Compare two caps
 
-Run this in the same shell. One user maintains 64 sessions and four others maintain two each. Each key allows two in-flight requests. The pool has 16 slots. A zero cap inherits the pool limit. The second run caps each user at four.
+Run this in the same shell. One user maintains 64 sessions and four others maintain two each. Each key allows two in-flight requests. The pool has 16 slots. A zero cap inherits the pool limit. A cap of four limits each user to four slots. The second of three pairs reverses the order.
 
 ```sh
-for cap in 0 4; do
-  go run -tags sqlite_fts5 ./bench users -users 4 -c 2 -heavy 64 \
+go build -tags sqlite_fts5 -o runner ./bench
+for cap in 0 4 4 0 0 4; do
+  ./runner users -users 4 -c 2 -heavy 64 \
     -slots 16 -user-slots "$cap" -calls 2 -heavy-calls 2 \
     -latency 80ms -jitter 0s -tool 10ms -d 4s
 done
@@ -30,15 +31,21 @@ done
 
 ## Interpret the output
 
-[One local run](/examples/users-v0.35.39.txt) on December 13, 2026 used an Apple M6, Go 1.27.5 and Ollupi v0.35.39. One run per setting.
+These [six runs](/examples/v0.35.57/users-5.txt) used Ollupi v0.35.57 on an Apple M6 (32 GiB), macOS 27.2.1 and Go 1.27.5 arm64 on December 28, 2026. The table shows the other four users in run order, with three runs per setting.
 
-| Per-user cap | Other users’ wait P50 | Heavy user’s wait P50 | Other users’ turns |
-|---|---:|---:|---:|
-| 16 | 5,694 ms | 4,670 ms | 8 |
-| 4 | 9 ms | 5,938 ms | 112 |
+| Pair | Per-user cap | First request P50 | Turns completed |
+| --- | ---: | ---: | ---: |
+| 1 | 16 | 9 ms | 104 |
+| 1 | 4 | 9 ms | 112 |
+| 2 | 4 | 11 ms | 104 |
+| 2 | 16 | 10 ms | 104 |
+| 3 | 16 | 10 ms | 104 |
+| 3 | 4 | 11 ms | 108 |
 
-The heavy account waited longer and other users got earlier service. Each conversation sends again only after completion, so submission counts changed too. Short runs are sensitive to machine load and ordering. Repeat and keep all results.
+**Lowering the cap did not reduce the other users’ median wait in these runs.** The heavy user completed 64 turns in every run with median waits of 1,515–1,631 ms. Each session submits again only after its previous turn ends, so the number of completed turns depends on waiting time.
+
+In [one v0.35.39 pair](/examples/users-v0.35.39.txt), the other users’ median wait dropped from 5,694 to 9 ms. [Six v0.35.41 pairs](https://github.com/ollupi/ollupi/blob/v0.35.57/bench/results/v0.35.41/fairness/README.md) also showed a drop. The current build releases execution slots while waiting for a model, and 72 sessions fall well below the ownership limit. See the [nine-user experiment](/runtime#limits) for what happens as that limit fills.
 
 For a missing `fts5` module, check the build tag and that `go env CGO_ENABLED` prints `1`. A loopback error may indicate that the environment blocks local HTTP test servers.
 
-[Read the scheduler](/journal/fairness) · [Original 33-user test](/benchmarks/) · [Inject a crash](/journal/takeover)
+[Original 33-user experiment](/journal/fairness) · [Capacity planning](/integrate/capacity)

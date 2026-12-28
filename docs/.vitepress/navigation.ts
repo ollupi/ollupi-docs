@@ -13,6 +13,7 @@ const architecture: Group[] = [
     items: [
       { en: 'From Mac to iPhone', zh: '一次任务如何跨设备完成', link: 'architecture/' },
       { en: 'Core concepts', zh: '核心概念', link: 'intro/concepts' },
+      { en: 'Glossary', zh: '术语表', link: 'reference/glossary' },
       { en: 'Engine architecture', zh: '引擎架构', link: 'engine/architecture' },
       { en: 'Why pool agents?', zh: '为什么要池化 Agent', link: 'intro/why' },
     ],
@@ -75,13 +76,20 @@ const architecture: Group[] = [
     ],
   },
   {
-    en: 'Measurements and reference', zh: '实验与参考',
+    en: 'Agent evaluations', zh: 'Agent 任务评测',
     items: [
-      { en: 'Scheduling under load', zh: '多用户调度实验', link: 'runtime' },
-      { en: 'Local scheduling lab', zh: '本机调度实验', link: 'app/experiment' },
-      { en: 'Performance benchmarks', zh: '性能基准', link: 'benchmarks/' },
-      { en: 'Terminal-Bench results', zh: 'Terminal-Bench 任务评测', link: 'benchmarks/terminal-bench' },
-      { en: 'Glossary', zh: '术语表', link: 'reference/glossary' },
+      { en: 'Terminal-Bench', zh: 'Terminal-Bench', link: 'benchmarks/terminal-bench' },
+      { en: 'Local Qwen4 tasks', zh: '本地 Qwen4 离线任务', link: 'benchmarks/offline' },
+    ],
+  },
+  {
+    en: 'Runtime performance', zh: '运行时性能',
+    items: [
+      { en: 'Throughput and latency', zh: '并发、吞吐与延迟', link: 'benchmarks/' },
+      { en: 'Multi-user queueing', zh: '多用户排队时间', link: 'runtime' },
+      { en: 'WebSocket capacity and recovery', zh: 'WebSocket 容量与重连', link: 'benchmarks/connections' },
+      { en: 'Per-user limits lab', zh: '本机实验 · 用户限额', link: 'app/experiment' },
+      { en: 'Earlier benchmarks', zh: '历史压测记录', link: 'benchmarks/history' },
     ],
   },
 ]

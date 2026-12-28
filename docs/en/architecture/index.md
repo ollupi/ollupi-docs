@@ -25,7 +25,7 @@ Ollupi stores conversation history and pending work in the database and applies 
 - **Model calls.** Requests share a limit per model connection. With a limit of 32, the next request waits until one of the 32 in flight returns.
 - **Tools.** Foreground tools and background tasks share a separate pool so long commands can run without occupying conversation slots.
 
-If arrivals keep outpacing completions, queues and wait times still grow. [Plan capacity](/integrate/capacity) around provider quotas, storage and hardware. Separate tests cover [10,000 conversations queuing for a model](/benchmarks/#burst-10k) and [how long new chats wait while slow tools run](/benchmarks/#stress-cases).
+If arrivals keep outpacing completions, queues and wait times still grow. [Plan capacity](/integrate/capacity) around provider quotas, storage and hardware. Separate tests cover [10,000 conversations queuing for a model](/benchmarks/#burst-10k) and [how long new chats wait while slow tools run](/benchmarks/history#stress-cases).
 
 ## When does the Mac need to stay online?
 
@@ -39,7 +39,8 @@ One project can have several execution environments. Start with [threads, turns 
 
 ## Explore an engineering question
 
-- **Which terminal tasks can Ollupi complete?** Compare first attempts, targeted reruns and individual verdicts in the [Terminal-Bench results](/benchmarks/terminal-bench).
+- **Which terminal tasks can Ollupi complete?** Compare first attempts, targeted reruns and individual verdicts in the [Terminal-Bench results](/benchmarks/terminal-bench). For files and follow-up questions see [local Qwen4 tasks](/benchmarks/offline).
+- **How much work can a server handle?** Check [idle sockets and reconnections](/benchmarks/connections) separately from [active session throughput and latency](/benchmarks/#mixed).
 - **One user delays another.** Inspect [scheduler experiments](/runtime), [run the local lab](/app/experiment) and compare [benchmark conditions](/benchmarks/).
 - **Embed Ollupi.** Begin with a [minimal Go host](/integrate/embed), replace [models, tools or providers](/integrate/extend) and consult the [configuration reference](/integrate/config).
 - **Modify Desktop.** Follow the [local service lifecycle](/desktop/sidecar), then trace events through the [main process](/desktop/main-process) and [renderer](/desktop/renderer).

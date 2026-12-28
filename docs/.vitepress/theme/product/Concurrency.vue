@@ -8,6 +8,7 @@ import { useProduct } from './site'
 const { t, doc } = useProduct()
 const last = samples.length - 1
 // Show the result before the reader chooses to replay or scrub the test.
+const duration = samples[last][0].toFixed(1)
 const frame = ref(last)
 const current = computed(() => samples[frame.value])
 const playing = ref(false)
@@ -48,7 +49,7 @@ const fill = computed(() => {
       <p>
         <strong>{{ t('大量对话同时进入就绪队列。', 'Incoming chats enter a shared ready queue.') }}</strong>{{ t('调度器并行取出对话，按需把 LLM 调用和工具调用送入各自的队列。两组执行器分别取任务，各有并发上限。对话等待结果时会让出执行名额，其他对话可以继续。', ' Schedulers pick up chats in parallel and route LLM and tool calls to separate queues. Each queue has its own workers and concurrency limit. While a chat waits for a result, its slot is free for another chat.') }}
       </p>
-      <p>{{ t('我们在一台 Mac 上给 1 万个对话各发了一条消息，等全部提交后才让模拟模型开始回复。95.6 秒后，1 万轮全部完成。', 'On one Mac, we sent a message to each of 10,000 chats before letting a mock model respond. All 10,000 turns finished in 95.6 seconds after release.') }}</p>
+      <p>{{ t(`我们在一台 Mac 上给 1 万个对话各发了一条消息，等全部提交后才让模拟模型开始回复。${duration} 秒后，1 万轮全部完成。`, `On one Mac, we sent a message to each of 10,000 chats before letting a mock model respond. All 10,000 turns finished in ${duration} seconds after release.`) }}</p>
       <div class="links">
         <a :href="doc('architecture/#concurrency')">{{ t('了解并发控制', 'How scheduling works') }} <ArrowRight /></a>
         <a :href="doc('benchmarks/#burst-10k')">{{ t('查看压测报告', 'Benchmark report') }} <ArrowRight /></a>
@@ -75,7 +76,7 @@ const fill = computed(() => {
         </button>
         <input type="range" min="0" :max="last" v-model.number="frame" @input="pause"
           :aria-label="t('压测进度', 'Test progress')" :aria-valuetext="current[0] + ' s · ' + current[2] + ' / 10,000'">
-        <span>{{ current[0].toFixed(1) }} / 95.6 s</span>
+        <span>{{ current[0].toFixed(1) }} / {{ duration }} s</span>
       </div>
     </div>
     <small>{{ t('本次压测将模型并发设为 32，未调用工具。实际等待时间取决于模型、工具耗时和服务器负载。', 'This test used a model concurrency limit of 32 and no tools. Actual wait times depend on model speed, tool duration and server load.') }}</small>

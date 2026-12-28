@@ -124,7 +124,10 @@ for (const locale of ['', 'zh/']) {
   // relevant task directly, even when the next page belongs to another section.
   const handoffs = {
     'app/': ['app/install', 'app/models', 'app/connection#remote', 'app/workspaces'],
-    'runtime': ['app/experiment', 'benchmarks/#shared-window'],
+    'runtime': ['app/experiment', 'benchmarks/history#shared-window'],
+    'benchmarks/': ['runtime#limits', 'benchmarks/connections', 'benchmarks/history#async', 'benchmarks/terminal-bench'],
+    'benchmarks/terminal-bench': ['benchmarks/offline'],
+    'app/experiment': ['runtime#limits'],
     'app/install': ['app/connection#remote', 'app/models'],
     'iphone/': ['iphone/connect'],
     'iphone/connect': ['app/clients', 'operate/access', 'operate/cloudflare-tunnel'],

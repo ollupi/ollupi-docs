@@ -40,4 +40,4 @@ The [14 reruns](https://github.com/ollupi/ollupi/blob/acc9cdc9249f56b8ba15d51769
 
 ## Other measurements {#other}
 
-The [offline Qwen4 checks](https://github.com/ollupi/ollupi/blob/acc9cdc9249f56b8ba15d5176953b81d26d66977/eval/results/offline-qwen4/README.md) covered 10 in-house tasks. All passed on the first attempt. Three tasks ran three more times each and all nine attempts passed. These checks are scored separately. For connection capacity, scheduling and recovery, see [performance benchmarks](/benchmarks/).
+The [offline Qwen4 report](/benchmarks/offline) covers verdicts, timing and repeated attempts for 10 in-house tasks. See [runtime performance](/benchmarks/) for throughput and latency.

@@ -1,16 +1,11 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
+import { data as waits } from './waits.data'
 import { useProduct } from './product/site'
 
 const { t } = useProduct()
-// stress-2026-12-18/runs.log, class=others. Use the first run for each load.
-const waits = [
-  { sessions: '128', p50: 7, p99: 224 },
-  { sessions: '960', p50: 7, p99: 503 },
-  { sessions: '1,056', p50: 417, p99: 692 },
-  { sessions: '1,152', p50: 1325, p99: 1518 },
-]
 const percentile = ref<'p50' | 'p99'>('p50')
+const scale = computed(() => Math.max(1, ...waits.map(row => row[percentile.value])))
 </script>
 
 <template>
@@ -27,9 +22,9 @@ const percentile = ref<'p50' | 'p99'>('p50')
         <span>{{ t('重负载用户会话数', 'Heavy user sessions') }}</span>
         <span>{{ t('其他用户', 'Others') }} · {{ percentile.toUpperCase() }}</span>
       </div>
-      <div v-for="row in waits" :key="row.sessions" class="wait-row">
-        <strong>{{ row.sessions }}</strong>
-        <div class="track" aria-hidden="true"><div :style="{ width: row[percentile] / 1600 * 100 + '%' }" /></div>
+      <div v-for="(row, i) in waits" :key="i" class="wait-row">
+        <strong>{{ row.sessions.toLocaleString('en-US') }}{{ row.repeat ? ' *' : '' }}</strong>
+        <div class="track" aria-hidden="true"><div :style="{ width: row[percentile] / scale * 100 + '%' }" /></div>
         <strong>{{ row[percentile].toLocaleString('en-US') }} ms</strong>
       </div>
     </div>
@@ -49,7 +44,7 @@ const percentile = ref<'p50' | 'p99'>('p50')
 .waits { margin-top: 14px; font-size: 14px; font-variant-numeric: tabular-nums; }
 .wait-row { margin-top: 10px; }
 .wait-row:first-child { color: var(--vp-c-text-2); font-size: 12px; }
-.wait-row strong:first-child { width: 3em; }
+.wait-row strong:first-child { width: 4.3em; }
 .wait-row strong:last-child { width: 5.5em; text-align: right; color: var(--vp-c-brand-1); }
 .track { flex: 1; height: 10px; background: var(--vp-c-brand-soft); border-radius: 6px; }
 .track > div { height: 100%; background: var(--vp-c-brand-1); border-radius: inherit; min-width: 1px; }

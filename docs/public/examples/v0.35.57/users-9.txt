@@ -1,0 +1,27 @@
+users=8 c=4 heavy=128 calls=4 heavy_calls=16 heavy_limit=16 slots=32 user_slots=0 run_s=9 alone_s=0.1 jain_others=1.000 heavy_peak_in_flight=16 heavy_refused_429=0 heavy_failed_turns=0 others_refused_429=0 others_failed_turns=0
+class=others turns=1530 wait_p50_ms=11 wait_p99_ms=232 took_p50_s=0.2 took_p99_s=0.4 took_max_s=0.4
+class=heavy turns=914 wait_p50_ms=1100 wait_p99_ms=1318 took_p50_s=1.3 took_p99_s=1.5 took_max_s=1.5
+users=8 c=4 heavy=960 calls=4 heavy_calls=16 heavy_limit=16 slots=32 user_slots=0 run_s=17 alone_s=0.1 jain_others=1.000 heavy_peak_in_flight=16 heavy_refused_429=0 heavy_failed_turns=0 others_refused_429=0 others_failed_turns=0
+class=others turns=1228 wait_p50_ms=19 wait_p99_ms=605 took_p50_s=0.2 took_p99_s=0.8 took_max_s=0.8
+class=heavy turns=1674 wait_p50_ms=9099 wait_p99_ms=10122 took_p50_s=9.3 took_p99_s=10.3 took_max_s=10.4
+users=8 c=4 heavy=1056 calls=4 heavy_calls=16 heavy_limit=16 slots=32 user_slots=0 run_s=20 alone_s=0.1 jain_others=1.000 heavy_peak_in_flight=16 heavy_refused_429=0 heavy_failed_turns=0 others_refused_429=0 others_failed_turns=0
+class=others turns=909 wait_p50_ms=50 wait_p99_ms=706 took_p50_s=0.2 took_p99_s=0.8 took_max_s=0.9
+class=heavy turns=1688 wait_p50_ms=10167 wait_p99_ms=12920 took_p50_s=10.5 took_p99_s=13.1 took_max_s=13.2
+users=8 c=4 heavy=1152 calls=4 heavy_calls=16 heavy_limit=16 slots=32 user_slots=0 run_s=19 alone_s=0.1 jain_others=1.000 heavy_peak_in_flight=16 heavy_refused_429=0 heavy_failed_turns=0 others_refused_429=0 others_failed_turns=0
+class=others turns=1423 wait_p50_ms=10 wait_p99_ms=631 took_p50_s=0.2 took_p99_s=0.8 took_max_s=0.8
+class=heavy turns=1889 wait_p50_ms=9826 wait_p99_ms=11672 took_p50_s=10.0 took_p99_s=11.8 took_max_s=12.0
+users=8 c=4 heavy=1152 calls=4 heavy_calls=16 heavy_limit=16 slots=32 user_slots=0 run_s=20 alone_s=0.1 jain_others=1.000 heavy_peak_in_flight=16 heavy_refused_429=0 heavy_failed_turns=0 others_refused_429=0 others_failed_turns=0
+class=others turns=1092 wait_p50_ms=14 wait_p99_ms=643 took_p50_s=0.2 took_p99_s=0.8 took_max_s=0.8
+class=heavy turns=1824 wait_p50_ms=10359 wait_p99_ms=12555 took_p50_s=10.6 took_p99_s=12.7 took_max_s=12.9
+users=8 c=4 heavy=1248 calls=4 heavy_calls=16 heavy_limit=16 slots=32 user_slots=0 run_s=21 alone_s=0.1 jain_others=1.000 heavy_peak_in_flight=16 heavy_refused_429=0 heavy_failed_turns=0 others_refused_429=0 others_failed_turns=0
+class=others turns=1000 wait_p50_ms=24 wait_p99_ms=883 took_p50_s=0.2 took_p99_s=1.0 took_max_s=1.1
+class=heavy turns=1874 wait_p50_ms=11284 wait_p99_ms=14140 took_p50_s=11.4 took_p99_s=14.3 took_max_s=14.5
+users=8 c=4 heavy=1280 calls=4 heavy_calls=16 heavy_limit=16 slots=32 user_slots=0 run_s=22 alone_s=0.1 jain_others=1.000 heavy_peak_in_flight=16 heavy_refused_429=0 heavy_failed_turns=0 others_refused_429=0 others_failed_turns=0
+class=others turns=523 wait_p50_ms=182 wait_p99_ms=1123 took_p50_s=0.3 took_p99_s=1.8 took_max_s=1.8
+class=heavy turns=1856 wait_p50_ms=11724 wait_p99_ms=15820 took_p50_s=11.9 took_p99_s=16.0 took_max_s=16.2
+users=8 c=4 heavy=1408 calls=4 heavy_calls=16 heavy_limit=16 slots=32 user_slots=0 run_s=23 alone_s=0.1 jain_others=0.999 heavy_peak_in_flight=16 heavy_refused_429=0 heavy_failed_turns=0 others_refused_429=0 others_failed_turns=0
+class=others turns=165 wait_p50_ms=1339 wait_p99_ms=2368 took_p50_s=1.5 took_p99_s=2.5 took_max_s=2.5
+class=heavy turns=2123 wait_p50_ms=11252 wait_p99_ms=14517 took_p50_s=11.4 took_p99_s=14.7 took_max_s=14.8
+users=8 c=4 heavy=1408 calls=4 heavy_calls=16 heavy_limit=16 slots=32 user_slots=0 run_s=24 alone_s=0.1 jain_others=0.995 heavy_peak_in_flight=16 heavy_refused_429=0 heavy_failed_turns=0 others_refused_429=0 others_failed_turns=0
+class=others turns=113 wait_p50_ms=1355 wait_p99_ms=4973 took_p50_s=1.5 took_p99_s=5.1 took_max_s=5.1
+class=heavy turns=1744 wait_p50_ms=13103 wait_p99_ms=18793 took_p50_s=13.3 took_p99_s=19.0 took_max_s=19.1

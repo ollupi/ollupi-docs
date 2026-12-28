@@ -7,7 +7,7 @@ export { data }
 
 export default {
   load(): Sample[] {
-    const read = (ext: string) => readFileSync(join(__dirname, '../../../public/examples/burst-10k.' + ext), 'utf8')
+    const read = (ext: string) => readFileSync(join(__dirname, '../../../public/examples/v0.35.57/burst-10k.' + ext), 'utf8')
     const summary = Object.fromEntries(read('txt').trim().split(' ').map(pair => pair.split('=')))
     const rows = read('csv').trim().split('\n').slice(1).map(line => line.split(',').map(Number) as Sample)
     // -hold resets the clock when all turns are submitted. Discard the setup samples.

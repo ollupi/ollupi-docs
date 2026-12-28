@@ -16,7 +16,10 @@ const collect = text => {
   return links.map(match => match[0]).sort()
 }
 
-for (const page of ['runtime.md', 'benchmarks/terminal-bench.md']) {
+for (const page of [
+  'runtime.md', 'app/experiment.md', 'benchmarks/index.md', 'benchmarks/history.md',
+  'benchmarks/connections.md', 'benchmarks/terminal-bench.md', 'benchmarks/offline.md',
+]) {
   if (collect(read('zh/' + page)).join() !== collect(read('en/' + page)).join()) {
     failures.push(page + ' has different source links')
   }

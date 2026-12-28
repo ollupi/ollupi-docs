@@ -20,7 +20,7 @@ These library defaults come from [host.New](https://github.com/ollupi/ollupi/blo
 
 **Models.** Users share a model connection by default. A custom `ClientFor` can choose clients per account. Reuse each instance for its quota. Fresh instances defeat shared limits. Multiple processes using one key can exceed its quota in aggregate. Also account for request and token limits per minute.
 
-**Conversations.** Waiting for a model or a foreground tool releases the execution slot. The conversation still counts toward the shared ownership limit. `UserSlots` caps active execution. A model queue can still fill the [shared window](/benchmarks/#shared-window).
+**Conversations.** Waiting for a model or a foreground tool releases the execution slot. The conversation still counts toward the shared ownership limit. `UserSlots` caps active execution. A model queue can still fill the [shared window](/runtime#limits).
 
 **Tools.** Moving a call into the background lets the turn continue. The two modes share one tool pool.
 

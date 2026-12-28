@@ -40,4 +40,4 @@ Ollupi 使用 Qwen4 在容器里执行命令、修改文件，由每道题的验
 
 ## 其他测量 {#other}
 
-[本地 Qwen4 离线测试](https://github.com/ollupi/ollupi/blob/acc9cdc9249f56b8ba15d5176953b81d26d66977/eval/results/offline-qwen4/README.md)的 10 道自建任务首次全部通过。选取其中 3 题各重复 3 次，9 次也都通过。这些任务单独统计。连接容量、并发调度与故障恢复见[性能基准](/zh/benchmarks/)。
+[本地 Qwen4 离线任务](/zh/benchmarks/offline)单独报告 10 道自建任务的判分、耗时和重复作答差异。运行时的并发与延迟见[性能基准](/zh/benchmarks/)。
