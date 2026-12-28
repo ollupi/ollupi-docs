@@ -102,7 +102,7 @@
 | 有可用的模型：沿用会话上一轮的连接，没有就用第一个模型 | 连接不可用时拒收 |
 | 消息放得进模型的输入 | 拒收 |
 
-通过后提交两项变更：`TurnQueued`（带模型、角色和 `CronJob` 任务 ID；角色按输入大小在 `full-main-agent` 和 `compact-main-agent` 之间选，hub 工作区的会话固定是 `hub-main-agent`）和这条 `UserMessage`。会话空闲时它就是当前轮次；会话正忙时它排在后面，每条消息各自一个轮次，正在跑的那一轮不会被打断。轮次的 `CronJob` 也写进 `turns.cron_job`，界面据此标出消息来源、视图据此算 `lastRunAt`。
+通过后提交两项变更：`TurnQueued`（带模型、角色和 `CronJob` 任务 ID；新普通会话使用 `full-main-agent`，兼容已有的 `compact-main-agent`，hub 工作区的会话固定是 `hub-main-agent`）和这条 `UserMessage`。会话空闲时它就是当前轮次；会话正忙时它排在后面，每条消息各自一个轮次，正在跑的那一轮不会被打断。轮次的 `CronJob` 也写进 `turns.cron_job`，界面据此标出消息来源、视图据此算 `lastRunAt`。
 
 之后它和用户的轮次没有区别：调度器按会话变成可运行的先后（`runnable_since`）分配槽位，顶层会话排在子 agent 会话前面，不看轮次是谁发的。见[执行模型](/zh/engine/execution)。
 

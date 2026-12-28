@@ -2,6 +2,8 @@
 
 **Ollupi v0.35.57** averaged **100.2 turns/s** in a burst of 10,000 single-request turns. With three model requests and two tool calls per turn, 128 concurrent sessions delivered **38.1 turns/s** with **P50 latency of 3.1 s and P99 of 3.5 s** per turn. Both tests allowed 32 concurrent requests to a simulated model.
 
+See [measurement methods](/benchmarks/method) for first-request wait, turn latency and cost per pass.
+
 The runs took place serially on December 28, 2026 on an Apple M6 (12 logical cores, 32 GiB) with macOS 27.2.1 and Go 1.27.5 arm64. Each run used a fresh SQLite database, the real scheduler and the HTTP model client. Model and tool delays were simulated and the tests bypassed the gateway. For task completion with a real model, see [Terminal-Bench](/benchmarks/terminal-bench).
 
 ## A burst of 10,000 conversations {#burst-10k}

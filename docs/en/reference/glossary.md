@@ -12,7 +12,7 @@ The [Chinese glossary](/zh/reference/glossary) includes additional code identifi
 - **`item/delta`** — The one streaming notification for both `agentMessage` and `reasoning` text. It names the item and carries the delta plus its offset.
 - **Slot** — One admission unit in the session pool. Waiting turns release their slot.
 - **Background tool** — A tool call scheduled in a pool shared with foreground tools whose report returns to the turn that launched it.
-- **Role** — The instructions, tools and limits selected for a turn. Main has full and compact roles; the hub has its own role.
+- **Role** — The instructions, tools and limits selected for a turn. Main threads share one core tool set. The compact name remains for stored roles. Hub has its own role.
 - **Subagent** — An ordinary child thread launched by a parent. Current roles are **general** (may act and write), **explore** (read-only evidence gathering) and **verify** (read-only acceptance checks). Subagents cannot launch subagents.
 - **Feed** — The committed event stream consumed by the scheduler, gateway and memory extraction. Events from one commit share a sequence number.
 

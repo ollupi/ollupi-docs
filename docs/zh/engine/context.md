@@ -91,9 +91,9 @@ answer  = min(Output, max(reserve, Context - 估算输入))
 
 ## 精简模式
 
-一轮排队时 `app` 按这一轮的输入预算选主 agent 的角色（`agent.MainRole`）：`input` 小于 16384（`compactBelowTokens`）用 `compact-main-agent`，否则 `full-main-agent`，角色记在这一轮上、之后不变。完整的规则和工具列表约 8k token，这样的模型放不下，见[精简模式](#精简模式)。hub 工作区里的会话不走这一条：`app.queue` 直接给 `hub-main-agent`，窗口预算和压缩阈值与其他主 agent 相同，见[工作区](/zh/engine/workspace)。
+[主角色](https://github.com/ollupi/ollupi/blob/b1ef71faf3095395f2989deca698c7a7209e0fe1/agent/agent.go)在不同输入窗口使用同一套初始工具。新普通会话使用 `full-main-agent`，`compact-main-agent` 保留为历史记录兼容标识。中枢使用自己的角色。输入预算仍影响窗口和压缩。
 
-精简角色以 `read_file` 和 `run_command` 为核心。其余可见工具通过 `load_tools` 取回。完整角色、子 agent 和中枢也各有核心集合，见 `agent/agent.go` 和 `prompt/tools.go`。
+[工具系统](/zh/engine/tools#延迟加载)说明每步如何从有权使用的工具中选择本次需要的定义。
 
 ## 前缀缓存的稳定性
 

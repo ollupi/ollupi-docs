@@ -30,7 +30,7 @@ Ollupi 是一个 Go 库。宿主负责装配存储、模型、调度器和工具
 | | `extract` | 记忆提取：从 feed 得知结束的轮次，提炼成记忆 |
 | | `cron` | 定时任务的日历；到点经 `app.Scheduled` 给会话排一轮 |
 | 核心 | `conversation` | 状态变更（`Entry`）、`Check`、`View` 投影 |
-| | `agent` | 角色（两个普通主 agent、三个子 agent、一个中枢主 agent）和 `Next` 决策 |
+| | `agent` | 普通主角色、三个子角色和 `Next` 决策。中枢由 `products/hub` 装配 |
 | | `prompt` | 上下文窗口、系统提示、压缩、渲染 |
 | | `policy` | 权限判定 |
 | | `account` | 工作区、会话、执行环境、用户设置，权限分层 |
@@ -47,7 +47,7 @@ Ollupi 是一个 Go 库。宿主负责装配存储、模型、调度器和工具
 - 记录（entry）用于校验会话状态变化、计算新状态和通知订阅者。
 - 轮次（turn，口语"一轮"）：交给 agent 的一件事，由 `TurnQueued` 记录开始、`TurnEnded` 记录结束，保存在 `turns` 表。
 - 条目（item）：轮次里的一步，比如一条消息、一段思考、一次工具调用，由一条或几条记录折叠而成，保存在 `items` 表。
-- 槽位（slot）：会话池里的一个运行名额，会话只有占着槽位才在运行。
+- 槽位（slot）限制并发执行。会话等待模型或前台工具时会让出 Agent 槽，仍占用接管名额。
 - 宿主（host）：导入引擎、负责装配和启动的程序；`host` 包是引擎替它写好的装配。
 
 记录和持久化的细节见[持久化](/zh/engine/persistence)。
@@ -180,6 +180,20 @@ go func() { running <- h.Run(ctx) }()
 
 支持后台运行的工具可以先把任务登记到发起调用的条目上。结果通过报告回到原轮次。已开始却没有结果的任务在恢复时报告中断。
 
+## 工作在哪里排队
+
+![SQLite 保存已排队的轮次与后台任务。事件总线、连接收发队列和前台工具交接位于内存中。](/images/queues.svg)
+
+按[引擎实现](https://github.com/ollupi/ollupi/blob/b1ef71faf3095395f2989deca698c7a7209e0fe1/schedule/schedule.go)，两个调度器各有一个容量为 1,024 的事件通道。通道满时，工作协程等待空位或停机。Feed 回调标记需要重新读取快照后立即返回，避免阻塞其他订阅方。容量为 1 的唤醒通道合并重复提示。前台工具批次另有容量为 1,024 的提交通道。
+
+[事件流](/zh/engine/event-flow)解释订阅、快照与重连顺序。[调度粒度](/zh/engine/scheduling)说明谁能接管会话、何时交还执行槽，以及模型和工具如何分别排队。
+
+## 执行视图与产品边界
+
+- `WorkingView` 只取未结束的轮次及上一已结束轮次的头信息。审批、回答、中断与任务报告都可以据此校验。需要历史的模型和工具再读 `PromptView`，按[压缩边界](/zh/engine/context)补齐相关消息、记忆、授权和产物。
+- 宿主用 `products.Profile` 注入工作区策略。`products/hub` 负责中枢角色、当前会话选择和首条消息的重试绑定。应用层通过 `products.ForWorkspace` 选择策略，通用运行时不依赖中枢实现。直接构造 Runner 时用 `run.Deployment.Profile` 安装策略。
+- 中枢按轮次倒序取最近的会话内容，再按时间正序返回。排队轮次也计算在内。读取历史工具输出按会话和条目 ID 定位。见[中枢](/zh/engine/hub)与[依赖边界测试](https://github.com/ollupi/ollupi/blob/b1ef71faf3095395f2989deca698c7a7209e0fe1/products/boundary_test.go)。
+
 ## 运行边界
 
 - **单写连接。** 同一个分片内的写事务串行提交。长事务会拖慢后续写入。
@@ -209,9 +223,9 @@ go func() { running <- h.Run(ctx) }()
 | ollupi | `gateway/serve.go` | 选项、监听、连接上限的默认值 |
 | ollupi | `gateway/auth.go`、`auth/auth.go` | Host 校验、令牌 |
 | ollupi | `gateway/protocol.go` | 方法表、通知名、错误码 |
-| ollupi | `tool/builtin/hub/hub.go` | 中枢工具（`Hub` 打开时注册） |
+| ollupi | `products/hub/` | 中枢工具（`Hub` 打开时注册） |
 | ollupi | `gateway/threads.go` | `thread/*`、`turn/*` 方法 |
 | ollupi | `pkg/jsonrpc/jsonrpc.go` | JSON-RPC 连接和发件箱 |
 | ollupi | `pkg/wshub/wshub.go` | 每用户连接数、保活、到龄关闭、准入速率 |
-| ollupi | `eval/main.go` | 最小的装配示例 |
+| ollupi | `eval/main_test.go` | 评测宿主装配与任务执行 |
 | ollupi | `server/server.go`、`cmd/ollupi/main.go` | 通用 server 装配与独立 `ollupi serve` 入口 |

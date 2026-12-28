@@ -22,6 +22,8 @@ const architecture: Group[] = [
     en: 'Conversation lifecycle', zh: '一次对话的生命周期',
     items: [
       { en: 'Execution model', zh: '执行模型', link: 'engine/execution' },
+      { en: 'Scheduling and isolation', zh: '调度粒度与多用户隔离', link: 'engine/scheduling' },
+      { en: 'Event delivery', zh: '事件流与断线恢复', link: 'engine/event-flow' },
       { en: 'Context management', zh: '上下文管理', link: 'engine/context' },
       { en: 'Model connections', zh: '模型接入', link: 'engine/models' },
       { en: 'Tools', zh: '工具系统', link: 'engine/tools' },
@@ -51,6 +53,7 @@ const architecture: Group[] = [
     en: 'Orchestration', zh: '任务编排与扩展', collapsed: true,
     items: [
       { en: 'Hub', zh: '中枢', link: 'engine/hub' },
+      { en: 'Plans and subagents', zh: '计划与子 agent 派发', link: 'engine/delegation' },
       { en: 'Scheduled tasks', zh: '定时任务', link: 'engine/cron' },
       { en: 'Skills and MCP', zh: '技能与 MCP', link: 'engine/skills-mcp' },
     ],
@@ -95,6 +98,7 @@ const evaluations: Group[] = [
       { en: 'Throughput and latency', zh: '并发、吞吐与延迟', link: 'benchmarks/' },
       { en: 'Multi-user queueing', zh: '多用户排队时间', link: 'runtime' },
       { en: 'WebSocket capacity and recovery', zh: 'WebSocket 容量与重连', link: 'benchmarks/connections' },
+      { en: 'Measurement methods', zh: '评测口径与复现', link: 'benchmarks/method' },
       { en: 'Per-user limits lab', zh: '本机实验 · 用户限额', link: 'app/experiment' },
       { en: 'Earlier benchmarks', zh: '历史压测记录', link: 'benchmarks/history' },
     ],
@@ -191,6 +195,7 @@ const cloud: Group[] = [
     items: [
       { en: 'Linux and Docker', zh: '云主机与 Docker', link: 'operate/docker' },
       { en: 'Always-on Mac', zh: '常开 Mac 部署', link: 'operate/server' },
+      { en: 'Server options', zh: '服务参数与部署配置', link: 'operate/serve' },
       { en: 'Home network deployment', zh: '家庭局域网部署', link: 'operate/access' },
       { en: 'Secure Cloudflare Tunnel setup', zh: 'Cloudflare Tunnel 安全接入', link: 'operate/cloudflare-tunnel' },
     ],

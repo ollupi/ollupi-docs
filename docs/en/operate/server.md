@@ -2,6 +2,8 @@
 
 Use this setup to keep tasks running after Desktop exits. For local use, [Desktop bundles both services](/app/install). First verify a single Mac, then add remote access or supervision.
 
+See [ollupi serve options](/operate/serve#options) for flags, profile tokens and deployment storage.
+
 ## 1. Check the execution environment
 
 Start an independent runner using the [Mac runner configuration](https://github.com/ollupi/ollupi-desktop/blob/main/docs/remote-mac-mini.md). Enable `manageWorkspaces`, listen on loopback port 59191 and deny reads of this example’s `~/.ollupi-server/data`. Keep workspaces outside the data directory. Stop any Desktop-managed runner using the same port.

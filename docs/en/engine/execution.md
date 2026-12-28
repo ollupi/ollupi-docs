@@ -2,6 +2,8 @@
 
 A conversation can last days while occupying execution slots only when it can advance. To diagnose a slow first response, distinguish admission, model connections, tool execution and human decisions.
 
+[Scheduling and isolation](/engine/scheduling) tracks resources within a turn. [Event delivery](/engine/event-flow#turn) traces notifications. [Plans and subagents](/engine/delegation) explains how child results rejoin the parent turn.
+
 ## Two schedulers
 
 The conversation scheduler handles ordinary turns, subagents and scheduled messages. The tool scheduler handles foreground and background calls. Both subscribe to the feed before reading a SQLite snapshot, apply subsequent notifications and replenish their queues from storage after overflow or restart.
@@ -23,6 +25,12 @@ Waiting for a model permit, running a model call and waiting for a foreground to
 3. Model responses resume the conversation. Proposed tool calls go through policy checks. A thread can wait for approval, user input or a connected device.
 4. Foreground batches contain up to eight calls. Results commit in order. Background calls use the same pool, store pending work on the launching item and send reports to the original turn.
 5. The runtime checks new input and outstanding reports before completing the turn. Scheduled messages use the same path.
+
+## First messages and retries {#retry}
+
+Desktop supplies a lowercase UUID v4 in `firstMessage.threadId`. A single `thread/start` transaction can create the thread, apply an approval policy and submit the first message. Reuse the UUID when retrying the same intent after a disconnect. Changed content requires a fresh UUID. Setting a policy at creation requires a first message.
+
+Later `turn/start` and `turn/steer` requests accept a nonempty `clientRequestId` of up to 128 bytes. The former identifies a turn and the latter a steering item with an expected turn. Reconcile with `thread/resume`. Message deduplication does not guarantee exactly-once effects in another system.
 
 ## Steering and interruption
 

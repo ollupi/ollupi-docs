@@ -2,6 +2,8 @@
 
 一条会话可以持续几天，执行槽位只在推进工作时分配。排查请求迟迟没有返回时，要分清会话在等调度、模型连接、工具结果，还是用户决定。
 
+[调度粒度与多用户隔离](/zh/engine/scheduling)图解一个轮次如何借用不同资源。[事件流](/zh/engine/event-flow#turn)跟踪从提交到完成的通知。[计划与派发](/zh/engine/delegation)解释子任务怎样回到原轮次。
+
 ## 调度器和槽位
 
 会话调度器处理用户消息、子 agent 和定时消息。工具调度器处理前台和后台调用。两者都先订阅 Feed，再读取 SQLite 快照，只应用快照序号之后的通知。启动、积压补充和事件溢出后都能从持久化状态重建就绪队列。
@@ -42,6 +44,12 @@
 
 支持后台模式的工具可以把结果作为报告送回原轮次。未完成的工作由发起调用的条目保存。默认 `TaskLimit` 是 1 小时。后台调用仍占用共享工具池，调参前先看[容量与限流](/zh/integrate/capacity)。
 
+## 首条消息和断线重试 {#retry}
+
+`thread/start` 可在一个事务中建会话、设置审批策略并提交首条消息。Desktop 为 `firstMessage.threadId` 生成小写 UUID v4。断线重试同一个意图时沿用它，更换内容时使用新 UUID。没有首条消息时不能单独传审批策略。
+
+后续 `turn/start` 与 `turn/steer` 用非空的 `clientRequestId`（最多 128 字节）去重。前者定位轮次，后者定位插话条目，并核对目标轮次。重连时通过 `thread/resume` 核对结果。消息去重不保证外部副作用只发生一次。
+
 ## 排队、插话和中断
 
 插话用 `turn/steer`，带上 `expectedTurnId`。如果插话先提交，正常结束事务会重新检查未回答的输入。如果目标刚刚正常完成，服务端按普通发送规则把插话排为新的队尾轮次，返回实际的 `turnId`。已失败或中断的轮次不会因插话自动重开。断线后用原来的 `expectedTurnId` 和 `clientRequestId` 重试。
@@ -50,7 +58,7 @@
 
 ## 子 agent
 
-子 agent 没有专门的运行机制：启动它是建一个普通会话、排一个普通轮次。工具由 `subagents` provider 一个角色一个，名字见表，参数是 `description`（1–80 字，子会话标题）和 `prompt`（最多 20000 字），标了只读，一次回答里的多个启动一起执行。
+子 agent 使用普通会话和轮次。启动工具需要 `step_id`、`description`（1–80 字）和 `prompt`（最多 20,000 字）。父 agent 先在计划里声明步骤和负责人。多个调用可以并行准备，按模型给出的顺序提交。见[计划与派发](/zh/engine/delegation)。
 
 工具只返回要启动什么（`tool.Launch`），`run.launch` 在写结果的同一次提交里建子会话：`Parent`、`ParentItem` 指回父会话与调用，工作区、执行环境与 `Settings` 取启动它的会话（权限继承、之后各改各的），并追加 `TurnQueued`、任务消息、`ChildLaunched` 与 `Launched{Subagent, Description, Note}`。
 

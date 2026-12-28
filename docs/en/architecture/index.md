@@ -6,6 +6,8 @@ import RequestFlow from '../../.vitepress/theme/RequestFlow.vue'
 
 A Mac requests a file change. An iPhone approves it later. The clients can disconnect at different times because **the server stores the conversation and the pending action**. This example uses an independent server and runner. Select a stage to see which device needs to be online.
 
+Follow a turn through [scheduler queues](/engine/scheduling), [event delivery](/engine/event-flow) and [subagent dispatch](/engine/delegation).
+
 <RequestFlow />
 
 ## Follow a message through the system

@@ -2,6 +2,8 @@
 
 中枢（hub）是一个用户在一处规划所有项目的地方：他说要做什么，由中枢把每件事交给对应项目的会话说清楚，再回来看那些会话做到哪里。分派前可直接读候选项目的根 README，项目中的修改和验证交给目标会话。
 
+同一工作区内可按[计划步骤派给子 agent](/zh/engine/delegation)。中枢处理跨工作区的派发。
+
 中枢由两部分组成：一个叫 hub 的工作区，和在里面回答的 hub 主 agent。工作区是什么、会话是什么，见[核心概念](/zh/intro/concepts)；工作区的种类和协议方法见[工作区与执行环境](https://github.com/ollupi/ollupi/blob/v0.35.40/gateway/protocol.go)。
 
 ## 为什么这样设计

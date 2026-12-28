@@ -2,6 +2,8 @@
 
 首个字迟迟没有出现，可能是会话未获调度，也可能是模型连接没有空位。先看等待发生在哪一层，再决定调哪个上限。
 
+[调度图解](/zh/engine/scheduling#diagnostics)按排队位置解释采样值，另列开发版的隔离策略。
+
 ## 上限落在哪里
 
 下表取自 [host.New](https://github.com/ollupi/ollupi/blob/v0.35.49/host/host.go) 和[模型连接](https://github.com/ollupi/ollupi/blob/v0.35.49/pkg/llm/connection.go)。这是库的默认值。实际部署请检查宿主传入的配置。
@@ -10,7 +12,7 @@
 |---|---:|---|
 | `Slots` | 32 | 同进程内同时推进的会话数，包括子 Agent 和定时任务触发的会话 |
 | `UserSlots` | 与 `Slots` 相同 | 同一用户可同时占用的会话槽位 |
-| `RunLimit` | 4 小时 | 一次占用会话槽位的时长，等待审批退出后再进入会重新计时 |
+| `RunLimit` | 4 小时 | 从接管会话开始，含模型和前台工具等待。审批后重新接管时重新计时 |
 | `calls` | 4 | 内置模型客户端的并发名额。实际以模型配置为准 |
 | `TaskSlots` | 100 | 前台与后台工具共用的执行槽位 |
 | `UserTaskSlots` | 100 | 单用户可占用的工具槽位 |

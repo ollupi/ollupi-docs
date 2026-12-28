@@ -6,6 +6,8 @@ import RequestFlow from '../../.vitepress/theme/RequestFlow.vue'
 
 在 Mac 上要求修改文件，离开后用 iPhone 批准。两台设备可以先后离线，因为**会话和待审批操作保存在服务器上**。下面的任务使用独立运行的服务器和执行环境。切换阶段，看看哪一端需要在线。
 
+沿着一个轮次，查看[调度粒度](/zh/engine/scheduling)、[事件流](/zh/engine/event-flow)和[子 agent 派发](/zh/engine/delegation)。
+
 <RequestFlow />
 
 ## 一条消息经过哪些组件

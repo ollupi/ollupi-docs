@@ -2,6 +2,8 @@
 
 A delayed first token can mean either a scheduling backlog or a busy model connection. Identify the blocked resource before raising a limit.
 
+Use the [scheduler diagrams and diagnostics](/engine/scheduling#diagnostics) to interpret queue counters and development-build policies.
+
 ## Locate each limit
 
 These library defaults come from [host.New](https://github.com/ollupi/ollupi/blob/v0.35.49/host/host.go) and [model connections](https://github.com/ollupi/ollupi/blob/v0.35.49/pkg/llm/connection.go). Check the configuration your host supplies.
@@ -10,7 +12,7 @@ These library defaults come from [host.New](https://github.com/ollupi/ollupi/blo
 |---|---:|---|
 | `Slots` | 32 | Active conversations in the process, including children and scheduled work |
 | `UserSlots` | Same as `Slots` | Conversation slots one user may hold |
-| `RunLimit` | 4 hours | One slot occupancy interval. Re-entry after approval starts a new interval |
+| `RunLimit` | 4 hours | From thread admission, including model and foreground tool waits. Restarts on readmission after approval |
 | `calls` | 4 | Built-in client concurrency, subject to the configured model |
 | `TaskSlots` | 100 | Shared foreground and background tools |
 | `UserTaskSlots` | 100 | Tool slots per user |

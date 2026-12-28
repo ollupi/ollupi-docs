@@ -2,6 +2,8 @@
 
 适合希望退出 Desktop 后任务继续运行的人。只在本机使用时，[Desktop 自带两个服务](/zh/app/install)，无需另装。下面先在一台 Mac 上跑通单机部署，再决定是否需要常驻或远程访问。
 
+网关参数、身份密钥和部署库详见 [ollupi serve 参考](/zh/operate/serve#options)。
+
 ## 1. 准备执行环境
 
 这里假定你已按 [Mac runner 配置示例](https://github.com/ollupi/ollupi-desktop/blob/main/docs/remote-mac-mini.md) 启动独立 runner，开启 `manageWorkspaces`，监听回环地址 59191。让 runner 拒绝读取本例的 `~/.ollupi-server/data`，把工作目录放在数据目录外。不要同时启动占用同一端口的 Desktop 本机服务。

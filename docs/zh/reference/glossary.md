@@ -42,7 +42,7 @@
 - **上下文窗口**（context window）—— 模型一次能接收加生成的 token 上限。代码：`llm.Limits.Context`。见 [上下文管理](/zh/engine/context)
 - **输入预算**（input budget）—— 窗口扣掉回答预留后，留给提示词的 token 数，可再用最大输入压低。代码：`llm.Limits.Input`、`llm.Limits.MaxInput`。见 [上下文管理](/zh/engine/context)
 - **压缩**（compaction）—— 把旧历史换成一份交接摘要，腾出窗口。代码：`prompt.Window.Compaction`、`Compacted`。见 [上下文管理](/zh/engine/context)
-- **精简模式**（compact mode）—— 输入预算不足 16384 token 时，主 agent 换成精简角色：短提示词和更少的核心工具。代码：`agent.CompactMain`、`agent.MainRole`。见 [上下文管理](/zh/engine/context)
+- **精简模式**（compact mode）是历史角色名称。`compact-main-agent` 和 `full-main-agent` 共用主角色规则与核心工具。见[上下文管理](/zh/engine/context#精简模式)。
 - **系统提示词**（system prompt）—— 每次请求开头那段指令，按稳定程度拼接。代码：`prompt.Window.System`。见 [上下文管理](/zh/engine/context)
 - **前缀缓存**（prefix cache）—— 服务商对请求开头相同部分的复用。代码：`conversation.Usage.CachedInputTokens`。见 [上下文管理](/zh/engine/context)
 - **延迟加载**（deferred tools）—— 角色有核心工具和加载器时，按需载入其他工具的定义。代码：`prompt.Window.Offer`、`load_tools`。见 [工具系统](/zh/engine/tools)

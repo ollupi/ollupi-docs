@@ -12,8 +12,18 @@
 | 离开家怎么安全访问 Ollupi？ | [Cloudflare Tunnel 安全接入](docs/zh/operate/cloudflare-tunnel.md) | [Secure remote access](docs/en/operate/cloudflare-tunnel.md) |
 | 怎样让服务持续运行？ | [云服务部署 Ollupi](docs/zh/integrate/index.md) | [Cloud deployment](docs/en/integrate/index.md) |
 | 引擎、宿主和客户端怎样配合？ | [Ollupi 架构设计](docs/zh/architecture/index.md) | [Architecture](docs/en/architecture/index.md) |
+| 一轮对话怎样占用执行槽、模型名额和工具槽？ | [调度粒度](docs/zh/engine/scheduling.md) · [事件流](docs/zh/engine/event-flow.md) | [Scheduling](docs/en/engine/scheduling.md) · [Events](docs/en/engine/event-flow.md) |
+| 父子任务怎样分工和验收？ | [计划与派发](docs/zh/engine/delegation.md) | [Plans and subagents](docs/en/engine/delegation.md) |
+| 如何配置独立网关？ | [服务参数](docs/zh/operate/serve.md) | [Server options](docs/en/operate/serve.md) |
+| 怎样复现和判读压测？ | [评测口径](docs/zh/benchmarks/method.md) | [Measurement methods](docs/en/benchmarks/method.md) |
 | 任务通过率和运行时性能如何？ | [评测总览](docs/zh/eval/index.md) | [Benchmark overview](docs/en/eval/index.md) |
 | 有哪些工程取舍可以验证？ | [开发手记](docs/zh/journal/index.md) | [Journal](docs/en/journal/index.md) |
+
+## 引擎文档维护
+
+[引擎开发地图](https://github.com/ollupi/ollupi/blob/main/docs/README.md)负责指向源码、测试和原始结果。公开的行为说明在本站双语页面维护。调度图与页面同目录，运行 `python3 scripts/figures/scheduling.py zh` 和 `python3 scripts/figures/scheduling.py en` 可重新生成。引擎 README 和基准报告共用的插图仍由 `pnpm sync` 从引擎仓库读取。
+
+[设计评审与实验草案](notes/design/README.md)保留原始讨论背景，放在 VitePress 源目录之外。发布行为说明前先核对代码与版本，再更新对应的双语主题。
 
 ## iPhone 下载与更新
 

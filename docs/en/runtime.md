@@ -39,7 +39,7 @@ The [development build `fc82499`](https://github.com/ollupi/ollupi/commit/fc8249
 
 ## Shared quotas and slow tools on the development build {#cohorts}
 
-A separate suite on December 28, 2026 used the [scheduler in development build `fc82499`](https://github.com/ollupi/ollupi/blob/fc82499da50e036ae22fe8bedcedecf0d7669eae/docs/scheduling.md). Four heavy users started three seconds before eight regular users joined with four sessions each. All users submitted for eight seconds together, then the driver drained the remaining work. Each turn made one simulated request lasting 150 ± 20 ms.
+A separate suite on December 28, 2026 used the [scheduler in development build `fc82499`](/engine/scheduling). Four heavy users started three seconds before eight regular users joined with four sessions each. All users submitted for eight seconds together, then the driver drained the remaining work. Each turn made one simulated request lasting 150 ± 20 ms.
 
 **Regular users’ waits** cover every turn, while completions count only the eight seconds of joint submissions. Separate quotas gave each heavy user eight permits and each regular user four. The shared case pooled 64 permits across all 12 users.
 
