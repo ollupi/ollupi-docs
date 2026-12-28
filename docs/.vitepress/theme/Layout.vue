@@ -70,7 +70,7 @@ onContentUpdated(async () => {
   .crumb { display: none; }
   .chapters { display: flex; gap: 2px; margin: -8px -4px 14px; }
   .chapters a {
-    flex: 1;
+    flex: 1 0 auto;
     text-align: center;
     font-size: 14px;
     font-weight: 650;
@@ -81,6 +81,6 @@ onContentUpdated(async () => {
   .chapters a[aria-current] { background: var(--vp-c-brand-soft); color: var(--vp-c-brand-1); }
 }
 @media (max-width: 359px) {
-  .chapters a { font-size: 13px; }
+  .chapters a { font-size: 12px; }
 }
 </style>

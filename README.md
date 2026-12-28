@@ -2,7 +2,7 @@
 
 [中文站](https://ollupi.app/zh/) · [English](https://ollupi.app/) · [Engine](https://github.com/ollupi/ollupi) · [Desktop](https://github.com/ollupi/ollupi-desktop)
 
-[产品首页](docs/.vitepress/theme/product/Product.vue)介绍 Mac 和 iPhone 上的个人助手。[交互演示](docs/.vitepress/theme/product/Demo.vue)使用本地示例数据，不会连接网关、调用模型或读写用户文件。iPhone 截图来自 [ollupi-ios](https://github.com/ollupi/ollupi-ios/tree/main/docs/screenshots)。[调度实验](docs/zh/runtime.md)归入架构设计。
+[产品首页](docs/.vitepress/theme/product/Product.vue)介绍 Mac 和 iPhone 上的个人助手。[交互演示](docs/.vitepress/theme/product/Demo.vue)使用本地示例数据，不会连接网关、调用模型或读写用户文件。iPhone 截图来自 [ollupi-ios](https://github.com/ollupi/ollupi-ios/tree/main/docs/screenshots)。[评测总览](docs/zh/eval/index.md)汇集 Agent 任务评测与运行时性能，包含[调度实验](docs/zh/runtime.md)。
 
 | 读者的问题 | 中文 | English |
 |---|---|---|
@@ -12,6 +12,7 @@
 | 离开家怎么安全访问 Ollupi？ | [Cloudflare Tunnel 安全接入](docs/zh/operate/cloudflare-tunnel.md) | [Secure remote access](docs/en/operate/cloudflare-tunnel.md) |
 | 怎样让服务持续运行？ | [云服务部署 Ollupi](docs/zh/integrate/index.md) | [Cloud deployment](docs/en/integrate/index.md) |
 | 引擎、宿主和客户端怎样配合？ | [Ollupi 架构设计](docs/zh/architecture/index.md) | [Architecture](docs/en/architecture/index.md) |
+| 任务通过率和运行时性能如何？ | [评测总览](docs/zh/eval/index.md) | [Benchmark overview](docs/en/eval/index.md) |
 | 有哪些工程取舍可以验证？ | [开发手记](docs/zh/journal/index.md) | [Journal](docs/en/journal/index.md) |
 
 ## iPhone 下载与更新
@@ -60,7 +61,7 @@ DOCS_STRICT=1 pnpm build
 pnpm preview
 ```
 
-The build checks matching source paths, rendered internal links and anchors. Each article must belong to one tab. Every sidebar in a section must list the same articles in the same order, with cross-section links kept in the body. Section entries are ordinary articles with the same navigation, search, outline and pagination as their detail pages. The benchmark report and scheduling chart belong to Architecture. Strict mode also fails on version or schema drift. A push to main publishes the site. The scheduled build reports drift without changing the reviewed baseline. See [deployment workflow](.github/workflows/deploy.yml).
+The build checks matching source paths, rendered internal links and anchors. Each article must belong to one tab. Every sidebar in a section must list the same articles in the same order, with cross-section links kept in the body. Section entries are ordinary articles with the same navigation, search, outline and pagination as their detail pages. The Benchmarks tab groups the overview, agent evaluations and runtime performance reports. Strict mode also fails on version or schema drift. A push to main publishes the site. The scheduled build reports drift without changing the reviewed baseline. See [deployment workflow](.github/workflows/deploy.yml).
 
 
 ## 续写开发手记

@@ -75,6 +75,13 @@ const architecture: Group[] = [
       { en: 'Built-in browser', zh: '内置浏览器', link: 'desktop/browser' },
     ],
   },
+]
+
+const evaluations: Group[] = [
+  {
+    en: 'Overview', zh: '总览',
+    items: [{ en: 'Benchmark overview', zh: '评测总览', link: 'eval/' }],
+  },
   {
     en: 'Agent evaluations', zh: 'Agent 任务评测',
     items: [
@@ -242,6 +249,7 @@ export const sections: Section[] = [
   { en: 'iOS', zh: 'iOS', compact: { en: 'iOS', zh: 'iOS' }, groups: iphone },
   { en: 'Deploy', zh: '部署', compact: { en: 'Deploy', zh: '部署' }, groups: cloud },
   { en: 'Architecture', zh: '架构', compact: { en: 'Design', zh: '架构' }, groups: architecture },
+  { en: 'Benchmarks', zh: '评测', compact: { en: 'Evals', zh: '评测' }, groups: evaluations },
   { en: 'Journal', zh: '手记', compact: { en: 'Journal', zh: '手记' }, groups: journal },
 ]
 
@@ -250,11 +258,11 @@ export function navigation(lang: 'en' | 'zh') {
   const nav: DefaultTheme.NavItem[] = []
   const sidebar: DefaultTheme.SidebarMulti = {}
   for (const section of sections) {
-    const groups = section.groups.map(group => ({
-      text: group[lang],
-      collapsed: group.collapsed ?? false,
-      items: group.items.map(item => ({ text: item[lang], link: prefix + item.link })),
-    }))
+    const groups = section.groups.map(group => {
+      const items = group.items.map(item => ({ text: item[lang], link: prefix + item.link }))
+      if (items.length === 1) return items[0]
+      return { text: group[lang], collapsed: group.collapsed ?? false, items }
+    })
     const paths = section.groups.flatMap(group => group.items.map(item => item.link))
     nav.push({
       text: section[lang],

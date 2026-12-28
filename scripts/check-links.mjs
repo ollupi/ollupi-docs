@@ -34,7 +34,7 @@ function checkNavigation(route, html) {
   const chapters = [...mobile.matchAll(/<a [^>]*href="([^"]+)"[^>]*>/g)]
   const selected = chapters.filter(m => m[0].includes('aria-current="location"'))
   const desktop = [...html.matchAll(/<a [^>]*class="[^"]*VPNavBarMenuLink[^"]*"[^>]*href="([^"]+)"/g)]
-  if (chapters.length !== 5 || chapters.map(m => m[1]).join() !== desktop.map(m => m[1]).join()
+  if (chapters.length !== 6 || chapters.map(m => m[1]).join() !== desktop.map(m => m[1]).join()
       || selected.length !== 1 || selected[0][1] !== tab) {
     errors.add(route + ': mobile sections must match the desktop navigation and active section')
   }
@@ -43,7 +43,10 @@ function checkNavigation(route, html) {
   const entry = {
     'app/': 'app/', 'iphone/': 'iphone/', 'app/clients': 'iphone/',
     'integrate/': 'integrate/', 'operate/server': 'integrate/', 'operate/docker': 'integrate/',
-    'runtime': 'architecture/', 'integrate/embed': 'architecture/', 'architecture/': 'architecture/',
+    'eval/': 'eval/', 'runtime': 'eval/', 'app/experiment': 'eval/', 'benchmarks/': 'eval/',
+    'benchmarks/terminal-bench': 'eval/', 'benchmarks/offline': 'eval/',
+    'benchmarks/connections': 'eval/', 'benchmarks/history': 'eval/',
+    'integrate/embed': 'architecture/', 'architecture/': 'architecture/',
     'desktop/architecture': 'architecture/', 'journal/': 'journal/', 'journal/library': 'journal/',
     'app/connection': 'app/', 'app/config': 'app/', 'reference/features': 'app/',
     'iphone/connect': 'iphone/', 'iphone/approvals': 'iphone/', 'engine/architecture': 'architecture/',
@@ -72,8 +75,8 @@ for (const file of await files(dist, '.html')) {
   if (route === '' || route === 'zh/') {
     const mast = html.match(/<nav [^>]*id="main-links"[^>]*>([\s\S]*?)<\/nav>/)?.[1] ?? ''
     const docs = [...mast.matchAll(/href="([^"#]+)"/g)].map(m => m[1])
-    if (docs.length !== 1 || docs[0] !== prefix + route + 'app/') {
-      errors.add(route + ': expected one Docs link in the main menu')
+    if (docs.length !== 2 || !['app/', 'eval/'].every(path => docs.includes(prefix + route + path))) {
+      errors.add(route + ': expected Docs and Benchmarks links in the main menu')
     }
     const local = html.match(/<section [^>]*id="qwen4"[^>]*>([\s\S]*?)<\/section>/)?.[1] ?? ''
     if (!mast.includes('href="#qwen4"') || !local.includes('href="' + prefix + route + 'app/models#qwen4"')) {
@@ -91,7 +94,9 @@ for (const file of await files(dist, '.html')) {
       errors.add(route + ': expected Mac and iOS download buttons')
     }
   }
-  pages.set(route, { ids, links })
+  const main = html.match(/<main [^>]*>([\s\S]*?)<\/main>/)?.[1] ?? ''
+  const reportLinks = [...main.matchAll(/<a\s[^>]*?href="([^"]+)"/g)].map(m => m[1])
+  pages.set(route, { ids, links, reportLinks })
 }
 const articles = [...en].filter(name => name !== 'index.md')
 if (owner.size !== 2 * articles.length) errors.add('Expected one section for every article in both languages')
@@ -124,6 +129,7 @@ for (const locale of ['', 'zh/']) {
   // relevant task directly, even when the next page belongs to another section.
   const handoffs = {
     'app/': ['app/install', 'app/models', 'app/connection#remote', 'app/workspaces'],
+    'eval/': ['benchmarks/terminal-bench', 'benchmarks/offline', 'benchmarks/', 'runtime', 'benchmarks/connections', 'app/experiment', 'benchmarks/history'],
     'runtime': ['app/experiment', 'benchmarks/history#shared-window'],
     'benchmarks/': ['runtime#limits', 'benchmarks/connections', 'benchmarks/history#async', 'benchmarks/terminal-bench'],
     'benchmarks/terminal-bench': ['benchmarks/offline'],
@@ -138,12 +144,13 @@ for (const locale of ['', 'zh/']) {
     'journal/': ['journal/library', 'journal/submission', 'journal/recovery', 'journal/takeover'],
   }
   for (const [from, destinations] of Object.entries(handoffs)) {
-    const links = pages.get(locale + from)?.links ?? []
+    const page = pages.get(locale + from)
+    const links = (from === 'eval/' ? page?.reportLinks : page?.links) ?? []
     for (const to of destinations) {
       if (!links.includes(prefix + locale + to)) errors.add(locale + from + ': missing link to ' + to)
     }
   }
-  for (const path of ['app/', 'iphone/', 'integrate/', 'architecture/', 'journal/']) {
+  for (const path of ['app/', 'iphone/', 'integrate/', 'architecture/', 'eval/', 'journal/']) {
     const entry = prefix + locale + path
     if (menus.get(entry)?.[0] !== entry) errors.add(entry + ': section must open at its first article')
   }

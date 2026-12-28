@@ -98,6 +98,7 @@ const questions = [
         <a href="#qwen4">{{ t('本地 Qwen4', 'Local Qwen4') }}</a>
         <a href="#concurrency">{{ t('并发控制', 'Concurrency') }}</a>
         <a href="#features">{{ t('产品功能', 'Features') }}</a>
+        <a :href="doc('eval/')">{{ t('评测', 'Benchmarks') }}</a>
         <a href="#faq">{{ t('常见问题', 'FAQ') }}</a>
         <a :href="doc('app/')">{{ t('文档', 'Docs') }}</a>
       </nav>
