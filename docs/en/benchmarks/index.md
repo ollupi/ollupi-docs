@@ -1,6 +1,6 @@
 # Throughput and latency
 
-**Ollupi v0.35.57** averaged **100.2 turns/s** in a burst of 10,000 single-request turns. With three model requests and two tool calls per turn, 128 concurrent sessions delivered **38.1 turns/s**. Both tests allowed 32 concurrent requests to a simulated model.
+**Ollupi v0.35.57** averaged **100.2 turns/s** in a burst of 10,000 single-request turns. With three model requests and two tool calls per turn, 128 concurrent sessions delivered **38.1 turns/s** with **P50 latency of 3.1 s and P99 of 3.5 s** per turn. Both tests allowed 32 concurrent requests to a simulated model.
 
 The runs took place serially on December 28, 2026 on an Apple M6 (12 logical cores, 32 GiB) with macOS 27.2.1 and Go 1.27.5 arm64. Each run used a fresh SQLite database, the real scheduler and the HTTP model client. Model and tool delays were simulated and the tests bypassed the gateway. For task completion with a real model, see [Terminal-Bench](/benchmarks/terminal-bench).
 
@@ -23,7 +23,7 @@ The [homepage replay](/#concurrency) uses [samples](/examples/v0.35.57/burst-10k
 
 ## What more sessions cost when turns use tools {#mixed}
 
-**Going from 128 to 512 sessions raised throughput from 38.1 to 39.4 turns/s while turn P99 rose from 3.5 to 13.0 seconds.** For [capacity planning](/integrate/capacity), weigh throughput against the delay users can tolerate.
+**Going from 128 to 512 sessions raised throughput from 38.1 to 39.4 turns/s while turn P50 rose from 3.1 to 12.7 seconds and P99 from 3.5 to 13.0 seconds.** For [capacity planning](/integrate/capacity), weigh throughput against the delay users can tolerate.
 
 One user ran two consecutive turns per session. Each turn made three simulated model requests (250 ± 20 ms each) and two foreground tool calls (100 ms each). The pool had 32 conversation slots and 100 tool slots. Turn latency runs from just before submission to receipt of `TurnEnded`.
 

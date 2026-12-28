@@ -16,6 +16,8 @@ Ollupi used Qwen4 to run commands and edit files in containers. Each task’s ve
 | Latest pass rate | 6.12% | 78.95% | 38.96% |
 | Still ungraded | 0 | 2 | 4 |
 
+**The 2.0 evaluation is incomplete.** The two builds covered 81 of 89 tasks, leaving 8 untested. The latest pass rate of **38.96%** counts only the 77 graded tasks, of which 30 passed.
+
 **Each task counts once in each pass rate.** A rerun replaces the previous result in the latest tally, even if the task regressed or went ungraded. Pass rates exclude ungraded tasks. Passing individual tests may still leave a task short of the verifier’s requirements.
 
 [Download all 294 attempts (CSV)](/examples/terminal-bench-2026-12-27.csv) · [How to run the evaluations](https://github.com/ollupi/ollupi/blob/acc9cdc9249f56b8ba15d5176953b81d26d66977/eval/README.md)
@@ -32,7 +34,9 @@ Of the [78 selected tasks](https://github.com/ollupi/ollupi/blob/acc9cdc9249f56b
 
 The [local queue](https://github.com/ollupi/ollupi/blob/acc9cdc9249f56b8ba15d5176953b81d26d66977/eval/results/terminal-bench-2.1/local/README.md) used an arm64 runner with Ollupi `9d6e482`, running the first 37 tasks with `local/qwen4` and the last 3 with `qwen4-35b-a3b`. [Four GitHub Actions runs](https://github.com/ollupi/ollupi/blob/acc9cdc9249f56b8ba15d5176953b81d26d66977/eval/results/terminal-bench-2.1/ci/README.md) used the latter model on Ubuntu 24.04 (amd64) with the original time limits across three engine builds.
 
-## Why the 2.0 pass rate fell despite two more passes {#tb20}
+## 2.0 stopped after 16 of 54 planned tasks on v0.35.47 {#tb20}
+
+When the [v0.35.47 run paused](https://github.com/ollupi/ollupi/blob/acc9cdc9249f56b8ba15d5176953b81d26d66977/eval/results/terminal-bench-2.0/recovery/status.md), Ollupi had finished **16 of 54 planned tasks** (2 first attempts and 14 reruns). Three tasks were interrupted and 35 had yet to start. The latest tally keeps the v0.35.41 results for those 38 tasks and for 27 tasks that had already passed and were left out of the rerun.
 
 The [local Qwen4 runs](https://github.com/ollupi/ollupi/blob/acc9cdc9249f56b8ba15d5176953b81d26d66977/eval/results/terminal-bench-2.0/README.md) used a Linux arm64 runner and amd64 task images on an Apple M6. Ollupi v0.35.41 and v0.35.47 both included a working directory adjustment for the evaluation and used the original time limits.
 

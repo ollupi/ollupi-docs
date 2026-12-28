@@ -46,7 +46,7 @@ function load() {
       const a = sample.map(run => Number(run[key])).sort((x, y) => x - y)
       return (a[Math.floor((a.length - 1) / 2)] + a[Math.floor(a.length / 2)]) / 2
     }
-    return { sessions, throughput: median('turns_per_s'), delay: median('p99_s') }
+    return { sessions, throughput: median('turns_per_s'), p50: median('p50_s'), p99: median('p99_s') }
   })
   return { release, csv, suites: terminalBench(), steady, burst: { seconds: burst.total_s, failed: burst.failed_turns } }
 }

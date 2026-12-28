@@ -8,7 +8,7 @@ import { useProduct } from './product/site'
 const { t, doc } = useProduct()
 const mode = ref<'first' | 'latest'>('latest')
 const peakRate = Math.max(...data.steady.map(row => row.throughput))
-const peakDelay = Math.max(...data.steady.map(row => row.delay))
+const peakDelay = Math.max(...data.steady.map(row => row.p99))
 </script>
 
 <template>
@@ -35,7 +35,10 @@ const peakDelay = Math.max(...data.steady.map(row => row.delay))
             <div class="bar" aria-hidden="true"><i :style="{ width: (suite[mode].rate ?? 0) + '%' }" /></div>
           </div>
         </div>
-        <p>{{ t('通过率按已判分题目计算。最新成绩含定向复测。2.0 和 2.1 只测部分题目，4.1.0 的作答时限减半。', 'Rates use graded tasks. Latest results include targeted reruns. Versions 2.0 and 2.1 used subsets, and 4.1.0 used half the time limit.') }}</p>
+        <p class="coverage">
+          <a :href="doc('benchmarks/terminal-bench#tb20')">{{ t('2.0 评测未完成', '2.0 is incomplete') }}</a>{{ t('。两版引擎共测了 89 题中的 81 题。v0.35.47 计划测 54 题，只完成了 16 题。', '. The two builds covered 81 of 89 tasks. v0.35.47 finished only 16 of 54 planned tasks.') }}
+        </p>
+        <p>{{ t('通过率只计已判分题目，最新成绩含定向复测。2.1 测了 78/89 题，4.1.0 的作答时限减半。', 'Rates use graded tasks. Latest results include targeted reruns. Version 2.1 covered 78 of 89 tasks. Version 4.1.0 used half the time limit.') }}</p>
         <div class="source">
           <time datetime="2026-12-27">2026-12-27</time>
           <a :href="withBase('/examples/' + data.csv)" download><Download />{{ t('逐题记录', 'Attempts') }} CSV</a>
@@ -58,19 +61,20 @@ const peakDelay = Math.max(...data.steady.map(row => row.delay))
         </div>
         <div class="metrics columns">
           <span>{{ t('并发会话', 'Sessions') }}</span>
-          <span>{{ t('吞吐（轮/秒）', 'Turns/s') }}</span>
-          <span>{{ t('整轮 P99（秒）', 'Turn P99 (s)') }}</span>
+          <span>{{ t('轮/秒', 'Turns/s') }}</span>
+          <span>{{ t('P50（秒）', 'P50 (s)') }}</span>
+          <span>{{ t('P99（秒）', 'P99 (s)') }}</span>
         </div>
         <div v-for="row in data.steady" :key="row.sessions" class="metrics">
           <b>{{ row.sessions }}</b>
           <div>{{ row.throughput.toFixed(1) }}
             <div class="bar" aria-hidden="true"><i :style="{ width: row.throughput / peakRate * 100 + '%' }" /></div>
           </div>
-          <div>{{ row.delay.toFixed(1) }}
-            <div class="bar delay" aria-hidden="true"><i :style="{ width: row.delay / peakDelay * 100 + '%' }" /></div>
+          <div v-for="(delay, index) in [row.p50, row.p99]" :key="index">{{ delay.toFixed(1) }}
+            <div class="bar delay" aria-hidden="true"><i :style="{ width: delay / peakDelay * 100 + '%' }" /></div>
           </div>
         </div>
-        <p>{{ t('模型并发上限为 32。每轮请求模型 3 次，调用工具 2 次。128 个会话时取三次测量的中位数，其余各测一次。', '32 model permits, three requests and two tool calls per turn. The 128-session row shows medians of three runs. Other loads ran once.') }}</p>
+        <p>{{ t('P50 和 P99 分别表示 50% 和 99% 的对话轮次在该时间内完成。模型并发上限为 32，每轮请求模型 3 次，调用工具 2 次。128 个会话时各列取三次测量的中位数，其余各测一次。', '50% of turns finished within the P50 time and 99% within the P99 time. The model allowed 32 concurrent requests. Each turn made three model requests and two tool calls. The 128-session row shows medians of three runs. Other loads ran once.') }}</p>
         <div class="source">
           <time datetime="2026-12-28">2026-12-28</time>
           <a :href="withBase('/examples/' + data.release + '/steady.txt')">{{ t('原始日志', 'Raw log') }} <ArrowRight /></a>
@@ -143,9 +147,12 @@ section { display: flex; flex-direction: column; gap: 12px; }
 .bar { height: 8px; margin-top: 6px; border-radius: 6px; background: var(--track); overflow: hidden; }
 .bar i { display: block; height: 100%; border-radius: inherit; background: var(--accent); }
 .delay i { background: #c77845; }
-.metrics { display: grid; grid-template-columns: .72fr 1fr 1fr; gap: 12px; align-items: center; margin-top: 13px; }
+.metrics { display: grid; grid-template-columns: .8fr 1fr 1fr 1fr; gap: 12px; align-items: center; margin-top: 13px; }
 .metrics:not(.columns) { font-size: 15px; font-weight: 650; line-height: 20px; }
 .panel p { margin: 19px 0 16px; }
+.panel .coverage { margin: 10px 0 0; }
+.coverage a { display: inline; color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
+.coverage + p { margin-top: 8px; }
 .source { border-top: 1px solid var(--vp-c-divider); margin-top: auto; padding-top: 12px; }
 .source a { color: var(--accent); }
 .overview .stat { padding-block: 16px; font-size: 15px; background: color-mix(in srgb, var(--accent) 6%, var(--vp-c-bg)); }
@@ -163,6 +170,7 @@ nav svg:last-child { margin-left: auto; }
   .metrics { gap: 8px; }
   .overview nav { grid-template-columns: 1fr; }
   .line { gap: 5px; }
+  .metrics { grid-template-columns: repeat(4, 1fr); gap: 6px; }
   .line b { min-width: 2.6em; }
   .switch button { padding-inline: 8px; line-height: 32px; }
   .line span, .columns { font-size: 12px; }

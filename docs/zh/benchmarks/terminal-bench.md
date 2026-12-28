@@ -16,6 +16,8 @@ Ollupi 使用 Qwen4 在容器里执行命令、修改文件，由每道题的验
 | 最新通过率 | 6.12% | 78.95% | 38.96% |
 | 仍未判分 | 0 | 2 | 4 |
 
+**2.0 评测尚未完成。** 89 题中，两版引擎共测了 81 题，另有 8 题未测。最新通过率 **38.96%** 只计入已判分的 77 题，其中 30 题通过。
+
 **每题只计一次。** 首次取最早一次作答，最新取最后一次，即使退步或未判分也会覆盖旧结果。通过率只计算已判分的题。部分测试用例通过，整题仍可能未通过。
 
 [下载全部 294 次作答记录（CSV）](/examples/terminal-bench-2026-12-27.csv) · [评测运行方法](https://github.com/ollupi/ollupi/blob/acc9cdc9249f56b8ba15d5176953b81d26d66977/eval/README.md)
@@ -32,7 +34,9 @@ Ollupi 使用 Qwen4 在容器里执行命令、修改文件，由每道题的验
 
 [本地队列](https://github.com/ollupi/ollupi/blob/acc9cdc9249f56b8ba15d5176953b81d26d66977/eval/results/terminal-bench-2.1/local/README.md)使用 arm64 运行器和 Ollupi `9d6e482`，前 37 题用 `local/qwen4`，后 3 题用 `qwen4-35b-a3b`。[四批 GitHub Actions 评测](https://github.com/ollupi/ollupi/blob/acc9cdc9249f56b8ba15d5176953b81d26d66977/eval/results/terminal-bench-2.1/ci/README.md)在 Ubuntu 24.04（amd64）上使用后者，按原题时限运行，涉及三个引擎构建。
 
-## 2.0 为什么多通过两题，通过率却下降 {#tb20}
+## 2.0 新版评测在完成 16 题后暂停 {#tb20}
+
+Ollupi v0.35.47 [暂停评测时](https://github.com/ollupi/ollupi/blob/acc9cdc9249f56b8ba15d5176953b81d26d66977/eval/results/terminal-bench-2.0/recovery/status.md)，计划中的 54 题只完成了 **16 题**（2 题首次作答、14 题重跑）。其余 38 题中，3 题中断，35 题尚未开始。汇总表沿用这 38 题在 v0.35.41 上的结果，另有 27 题在旧版已通过，未安排重跑。
 
 [本地 Qwen4 评测](https://github.com/ollupi/ollupi/blob/acc9cdc9249f56b8ba15d5176953b81d26d66977/eval/results/terminal-bench-2.0/README.md)在 Apple M6 上使用 Linux arm64 运行器和 amd64 任务镜像，先后测试了带评测工作目录适配的 Ollupi v0.35.41 和 v0.35.47，沿用原题时限。
 
