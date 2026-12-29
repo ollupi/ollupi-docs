@@ -47,7 +47,7 @@ const fill = computed(() => {
     <div class="story">
       <h2 id="burst-title">{{ t('1 万个对话，', '10,000 chats.') }}<br>{{ t('忙而不乱。', 'Under control.') }}</h2>
       <p>
-        <strong>{{ t('大量对话同时进入就绪队列。', 'Incoming chats enter a shared ready queue.') }}</strong>{{ t('调度器并行取出对话，按需把 LLM 调用和工具调用送入各自的队列。两组执行器分别取任务，各有并发上限。对话等待结果时会让出执行名额，其他对话可以继续。', ' Schedulers pick up chats in parallel and route LLM and tool calls to separate queues. Each queue has its own workers and concurrency limit. While a chat waits for a result, its slot is free for another chat.') }}
+        <strong>{{ t('大量对话同时进入就绪队列。', 'Incoming chats enter a shared ready queue.') }}</strong>{{ t('runtime 并行取出对话，按需把 LLM 调用和工具调用送入各自的队列。两组执行器分别取任务，各有并发上限。对话等待结果时会让出执行名额，其他对话可以继续。', ' The runtime picks up chats in parallel and routes LLM and tool calls to separate queues. Each queue has its own workers and concurrency limit. While a chat waits for a result, its slot is free for another chat.') }}
       </p>
       <p>{{ t(`我们在一台 Mac 上给 1 万个对话各发了一条消息，等全部提交后才让模拟模型开始回复。${duration} 秒后，1 万轮全部完成。`, `On one Mac, we sent a message to each of 10,000 chats before letting a mock model respond. All 10,000 turns finished in ${duration} seconds after release.`) }}</p>
       <div class="links">

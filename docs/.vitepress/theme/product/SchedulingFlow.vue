@@ -66,7 +66,7 @@ const layouts = [layout(false), layout(true)]
       </button>
     </div>
     <div ref="diagram" class="diagram" role="img"
-      :aria-label="t('图中三个调度器从同一个就绪队列取出对话。每个调度器都能把调用送到 LLM 队列或工具队列，由两组执行器分别处理。', 'Three schedulers draw chats from the same ready queue. Each can send calls to either the LLM queue or the tool queue. Separate workers process each queue.')">
+      :aria-label="t('图中三个 runtime 从同一个就绪队列取出对话。每个 runtime 都能把调用送到 LLM 队列或 Tool 队列，分别由 LLM 执行器和 Tool 执行器处理。', 'Three runtime instances draw chats from the same ready queue. Each can send calls to either the LLM queue or the tool queue. Separate workers process each queue.')">
       <svg v-for="{ vertical, ready, schedulers, routes, lanes } in layouts" :key="String(vertical)"
         :class="vertical ? 'narrow' : 'wide'" :viewBox="vertical ? '0 0 320 470' : '0 0 904 192'"
         aria-hidden="true" text-anchor="middle" fill="currentColor">
@@ -96,7 +96,7 @@ const layouts = [layout(false), layout(true)]
               </g>
             </svg>
           </g>
-          <text :x="vertical ? 45 : 405" :y="vertical ? 202 : 16">{{ t('调度器', 'Schedulers') }}</text>
+          <text :x="vertical ? 45 : 405" :y="vertical ? 202 : 16">runtime</text>
           <g v-for="(point, i) in schedulers" :key="i" :transform="`translate(${point})`">
             <rect class="box active" x="-18" y="-18" width="36" height="36" rx="10" :style="{ animationDelay: (i - 1.2) + 's' }" />
             <GitFork x="-10" y="-10" :size="20" :transform="vertical ? 'rotate(180)' : 'rotate(90)'" />
@@ -116,7 +116,7 @@ const layouts = [layout(false), layout(true)]
           </g>
           <g :transform="`translate(${workers})`">
             <rect class="box" x="-68" y="-25" width="136" height="50" rx="15" />
-            <text :y="vertical ? 51 : -40">{{ j ? t('工具执行器', 'Tool workers') : t('模型执行器', 'LLM workers') }}</text>
+            <text :y="vertical ? 51 : -40">{{ j ? t('Tool 执行器', 'Tool workers') : t('LLM 执行器', 'LLM workers') }}</text>
             <g v-for="i in 3" :key="i" :transform="`translate(${(i - 2) * 42} 0)`">
               <rect class="active worker" x="-18" y="-18" width="36" height="36" rx="10"
                 :style="{ animationDelay: (j + i * 2 - 7.5) + 's' }" />
