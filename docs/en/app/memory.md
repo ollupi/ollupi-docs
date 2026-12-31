@@ -1,13 +1,13 @@
 # Manage memory and review saved notes
 
-Memory has two levels:
+- **Profile** holds lasting preferences and personal facts you share about yourself, such as “I prefer the conclusion first.” Conversations across workspaces under the same identity can use these notes when relevant. Notes previously saved under **All conversations** remain here.
+- **Workspace** memories cover project decisions, facts, procedures and local preferences, such as “Write release notes in English for this repository.”
 
-- **All conversations** applies to the whole profile.
-- Each repository workspace and each environment scratch workspace has its own local memories.
+The learning model treats “Use English this time” as a temporary request and is instructed to avoid inferring personal details from pasted material.
 
 A conversation shown as **Default workspace** uses the selected environment's scratch-memory scope; there is no single cross-environment “general” scope. Repository memories are shared across that project's environment checkouts.
 
-Open **Memory** and select a scope. Search applies within that scope. Clear the search to see the full list again. The first count covers this scope or your search results. The next count covers all active memories in this profile. Global entries show their origin below the text. A local entry can be moved to the profile-wide scope and moved back to its origin. Manual edits and forgotten entries are protected from being silently recreated by later extraction.
+Open **Memory** and select a scope. Search applies within that scope. Clear the search to see the full list again. The first count covers this scope or your search results. The next count covers all active memories across scopes. Profile entries show their original workspace below the text. Choose **Move to Profile** to make a workspace note available across workspaces. You can move it back later. Manual edits and forgotten entries are protected from being silently recreated by later extraction.
 
 Open **Memory settings** at the top right of any scope to control memory, learning and the extraction model for this profile. With no extraction model selected, existing memories can still be used but new ones are not learned. The status view shows active memories, pending turns, failures and the next retry.
 
