@@ -1,6 +1,6 @@
 # Skills and MCP
 
-Skills and MCP bring user-owned capabilities into the model. Skills are validated packages stored per user in SQLite, not directories configured on `host.Config`. A package contains instructions, optional resource files and one or more of the current roles (`full-main-agent`, `compact-main-agent`, `hub-main-agent`, `general-sub-agent`, `explore-sub-agent` and `verify-sub-agent`). Clients manage them with `skill/parse`, `skill/list`, `skill/read`, `skill/set` and `skill/delete`.
+Skills and MCP bring user-owned capabilities into the model. Skills are validated packages stored per user in SQLite, not directories configured on `host.Config`. A package contains instructions, optional resource files and one or more of the current roles (`full-main-agent`, `compact-main-agent`, `hub-main-agent`, `general-sub-agent` and `verify-sub-agent`). Clients manage them with `skill/parse`, `skill/list`, `skill/read`, `skill/set` and `skill/delete`.
 
 `ollupi serve` installs 60 bundled skills for new profiles. Use `--no-starter-skills` to skip them or `--starter-skills <directory>` to supply your own main-agent skills. These options are mutually exclusive and leave existing profiles unchanged.
 

@@ -76,7 +76,7 @@
 | `read_tool_output` | 模型用的工具：按条目 ID 和字符偏移读回被截短的输出或子 agent 报告，只读本会话，见[工具系统](/zh/engine/tools#输出交给模型) |
 
 
-评测时 `eval/main.go` 的 `-out` 把每一轮和它的条目写成 JSON，桌面端能导出 Markdown 或 JSON。
+评测时 `eval/main.go` 的 `-out` 把每一轮和它的条目写成 JSON。
 
 全文搜索只覆盖用户消息和回答，不搜工具调用和思考，见[搜索](/zh/engine/search)。
 

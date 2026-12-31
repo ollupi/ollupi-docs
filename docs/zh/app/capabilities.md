@@ -12,7 +12,7 @@
 
 ### 给哪些 agent
 
-一个技能可以给一个或几个 agent：主 agent、Super Agent、通用子 agent、探索子 agent和验收子 agent。每个 agent 只看得到分给自己的技能；给主 agent 的技能同时分配给完整和紧凑两种主 agent role，会话换模型不会丢。
+一个技能可以给一个或几个 agent：主 agent、Super Agent、通用子 agent和验收子 agent。每个 agent 只看得到分给自己的技能；给主 agent 的技能同时分配给完整和紧凑两种主 agent role，会话换模型不会丢。
 
 技能可以填写一句话的**短描述**。技能目录优先显示短描述，留空时使用完整描述。导入文件夹时可以在 `SKILL.md` 文件头填写 `short_description`。
 
@@ -53,4 +53,4 @@
 
 <span id="可以让哪几种帮手去做事"></span>
 
-[查看三种子 agent 的职责和跨项目分工](/zh/app/delegate#subagents)。
+[查看两种子 agent 的职责和跨项目分工](/zh/app/delegate#subagents)。

@@ -64,17 +64,18 @@
 
 子会话的轮次结束时 `run.End` 向父轮次追加 `ChildReported`，形成 `agentReport` 条目；父轮次写完回答后还有子 agent 没汇报就等汇报、让出槽位，全部汇报完才结束，见[性能基准](/zh/benchmarks/history#混合负载与子-agent)。
 
-[基础角色](https://github.com/ollupi/ollupi/blob/v0.35.57/agent/agent.go)与[应用策略](https://github.com/ollupi/ollupi/blob/v0.35.57/products/roles.go)共同决定工具范围。部署和会话策略还可进一步限制。
+[基础角色](https://github.com/ollupi/ollupi/blob/v0.35.64/agent/agent.go)与[应用策略](https://github.com/ollupi/ollupi/blob/v0.35.64/products/roles.go)共同决定工具范围。部署和会话策略还可进一步限制。
 
 | 角色 | 可用的 provider | `Limits` |
 |---|---|---|
 | `general-sub-agent` | 除 `subagents`、`cron`、`conversations`、`hub` 以外的全部 | `deep` |
-| `explore-sub-agent` | `workspace`、`web`、`browser`、`context`、`skills`、`plan`、`deferred_tools`。拒绝 `edit_file`、`write_file`、`claude` | `deep` |
-| `verify-sub-agent` | `workspace`、`browser`、`context`、`skills`、`plan`、`deferred_tools`。拒绝 `edit_file`、`write_file`、`claude` | `standard` |
+| `verify-sub-agent` | `workspace`、`browser`、`context`、`skills`、`plan`、`deferred_tools`。拒绝 `edit_file`、`write_file` | `standard` |
 
 `standard` 每轮上限为 200 次模型调用和 400 次工具调用，`deep` 为 400 次和 1,200 次。压缩请求不计入模型调用次数。两种配置都在连续 10 次工具错误时停止。
 
-`explore` 和 `verify` 都能调用非交互式 `run_command`，并通过 `load_tools` 发现允许的工具。角色拒绝直接编辑工具，命令的实际写入能力仍由审批规则和沙箱决定。只有 `explore` 的工具范围包含 `web`。
+`verify` 可以通过 `load_tools` 发现允许的工具，也可以调用非交互式 `run_command`。命令的写入能力由审批规则和沙箱决定。该角色不能使用 `web`、`edit_file` 和 `write_file`。
+
+新计划由 `general` 承担调查和实施任务。恢复旧的 `explore-sub-agent` 会话时，引擎仍保留原有权限限制。
 
 子 agent 的角色层没有 `subagents`、`cron`、`hub`，不能再派子 agent；`Role.Kind` 分 `main` 与 `reporting`，`agent.Launchable` 在某角色没有可工作的工具时隐藏对应启动工具。子会话之后和普通会话一样接受 `turn/start`、`turn/steer`，新开一轮沿用会话上的 `Role`；列表与搜索只看顶层会话（`parent_id IS NULL`）。要让工作在别的工作区里发生，用的是中枢的 `start_conversation`，见[中枢（hub）](/zh/engine/hub)。
 

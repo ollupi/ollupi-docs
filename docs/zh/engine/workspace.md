@@ -85,14 +85,14 @@ hub 里的会话以 `hub-main-agent` 运行：`app.queue`（`app/turns.go`）在
 
 ## 工作区工具
 
-两段式的 `run_command`、`claude`、`edit_file`、`write_file` 有 `Content` 和 `Prepare`，判定前冻结执行内容；只读的三个只有 `Content`，按路径过权限、可并行。框架见[工具系统](/zh/engine/tools)。
+两段式的 `run_command`、`edit_file`、`write_file` 有 `Content` 和 `Prepare`，判定前冻结执行内容；只读的三个只有 `Content`，按路径过权限、可并行。框架见[工具系统](/zh/engine/tools)。
 
 `host.New` 自己用 `workspace.New(Options{Config, Boxes, SavePreview})` 建这个提供者，放进每个用户的内置工具，宿主不再往 `host.Config.Tools` 里加它。`SavePreview` 保存图片和 PDF 预览。`Boxes` 是 `environment.Boxes.In`，按会话的环境给 Box；`Config` 来自 `host.Config.Commands`，只管所有环境共用的三项：
 
 | 配置项 | 默认 | 作用 |
 | --- | --- | --- |
 | `command_timeout_sec` | 30 | 命令默认超时 |
-| `max_command_timeout_sec` | `max(600, command_timeout_sec)` | 模型能要的最长超时，也是 `claude` 的默认值 |
+| `max_command_timeout_sec` | `max(600, command_timeout_sec)` | 模型能要的最长超时 |
 | `command_blacklist` | 空 | 命中就在 `Prepare` 阶段拒绝，见[命令解析](/zh/engine/permissions#命令解析) |
 
 命令在哪里跑、受什么限制（网络、禁读路径、输出上限等）是环境 provider 的事。核心只依赖 `pkg/sandbox/contract.go`，不再有 `sandbox.Config` 或内置本机 provider。
@@ -121,13 +121,11 @@ hub 里的会话以 `hub-main-agent` 运行：`app.queue`（`app/turns.go`）在
 
 模式用 `doublestar` 校验和匹配；两个搜索共用一个遍历器（`walk.go`）：跳过 `.git`，不进目录链接，忽略规则从最近的含 `.git` 上层目录逐层读 `.gitignore` 和 `.git/info/exclude`。一次调用最多走 `maxWalkEntries` = 200,000 个条目，超过就停下并把 `truncated` 置真，已经找到的照常返回，不是报错；读不了的目录计入 `skipped`。
 
-### 改文件与 claude
+### 改文件
 
 `edit_file` 收 `path` 和 `edits[]`（`old_text`、`new_text`、`replace_all`），`write_file` 收 `path` 和 `content`。两者都是两段式：路径过 `Box.CheckWrite`，目标已存在时必须是普通文件、不超过 2 MiB、合法 UTF-8，新内容用 `go-udiff` 算 diff（上下文 3 行）作为权限内容的 `Text`；执行时（`runFile`）重算，哈希都对上才经 `Box.WriteFile` 写入。
 
 `edits` 按顺序应用，每一条作用在上一条的结果上；`old_text` 在文件里出现多次又没设 `replace_all` 时整批不写，错误里给出出现的行号，找不到时给出最接近的文本，两者都建议重读文件、逐字复制。`edit_file` 只能改已存在的文件，文件不存在时提示用 `write_file`；结果是 `FileOutput`，带 `created`、`added`、`removed` 和这次的 diff。
-
-`claude` 把自包含的任务交给 Claude Code，在会话的 Box 里、项目目录下运行，参数是 `prompt`、`work_dir`、`timeout_sec`（默认 `max_command_timeout_sec`）。命令行固定带 `--permission-mode acceptEdits`、`--allowedTools "Bash(go test *)"`、`--max-budget-usd 2`；它要网络和主目录里的设置，沙箱不允许，所以 Box 能全权时总以全权准备，结果取 JSON 的 `result`、`is_error` 等字段加 `work_dir`。
 
 ### 审批前冻结的内容
 

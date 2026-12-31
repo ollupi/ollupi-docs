@@ -30,7 +30,7 @@ Ollupi 是一个 Go 库。宿主负责装配存储、模型、调度器和工具
 | | `extract` | 记忆提取：从 feed 得知结束的轮次，提炼成记忆 |
 | | `cron` | 定时任务的日历；到点经 `app.Scheduled` 给会话排一轮 |
 | 核心 | `conversation` | 状态变更（`Entry`）、`Check`、`View` 投影 |
-| | `agent` | 普通主角色、三个子角色和 `Next` 决策。中枢由 `products/hub` 装配 |
+| | `agent` | 普通主角色、两个子角色和 `Next` 决策。中枢由 `products/hub` 装配 |
 | | `prompt` | 上下文窗口、系统提示、压缩、渲染 |
 | | `policy` | 权限判定 |
 | | `account` | 工作区、会话、执行环境、用户设置，权限分层 |

@@ -82,7 +82,7 @@ ID 接回。bridge 已经没有这个沙箱时会新建并更新 ID；删除环�
 
 | 用途 | 用谁的 Box |
 | --- | --- |
-| `run_command`、`claude`、`read_file`、`glob`、`grep`、`edit_file`、`write_file` | 会话的环境 |
+| `run_command`、`read_file`、`glob`、`grep`、`edit_file`、`write_file` | 会话的环境 |
 | `web_fetch` | 会话的环境，请求经它的 `Transport()` 发出 |
 | `activate_skill` 放技能的文件 | 会话的环境，放在环境文件夹（`Roots()[0]`）下的 `.ollupi/skills/<名字>` |
 | 系统提示词的 `# ENVIRONMENT` | 会话的环境，见[系统提示词](/zh/engine/context#系统提示词) |
@@ -211,8 +211,6 @@ Cloudflare 从保存的 `cloudflare` 行加载；独立 `ollupi serve` 不再读
 | `CanEscalate` 为假 | `workspace: this sandbox cannot give a command full access; omit sandbox_permissions` |
 | 没有 `justification` | `workspace: sandbox_permissions %q needs a justification for the user` |
 
-`claude` 不带这两个参数：在既受限又能给全权的 Box 上总是申请全权，理由是 `Claude Code needs the network and its own settings in your home folder`。
-
 通过后 `Prepared.Escalated` 为真、`Sandboxed` 为假，再进入权限判定：allow 规则不算数，`on-request`、`untrusted` 下一律问；escalate 规则命中或 `never` 档下直接以全权运行。`acceptForSession` 只覆盖同样申请全权的调用，选"总是允许"写入 escalate 规则，判定细节见[审批与权限](/zh/engine/permissions#全权)。
 
 批准后（`never` 下不经批准）`Command.FullAccess` 为真，不用普通 Seatbelt 规则、不起代理，环境变量按[有完全访问的命令](#环境变量)给；显式 `DenyRead` 仍可让 Mac runner 使用最小 profile。结果带 `sandbox: "escalated: ran with full access, without the sandbox's limits"`。通用 `Remote` 默认拒绝 `FullAccess`；Cloudflare Box 在远端沙箱边界内实现了自己的全权行为，固定作业的 Mac driver 不能执行任意全权命令。
@@ -243,5 +241,5 @@ Cloudflare 从保存的 `cloudflare` 行加载；独立 `ollupi serve` 不再读
 | ollupi-sandbox-macos | `sandbox/policy.go`、`paths.go`、`seatbelt.go` 与三个 `.sbpl` | macOS 执行策略、路径规范化和 Seatbelt 规则 |
 | ollupi-sandbox-macos | `sandbox/proxy.go`、`domains.go`、`system_proxy.go` | macOS 代理、域名规则和系统代理 |
 | ollupi-sandbox-macos | `sandbox/denials.go`、`process*.go`、`files_*.go`、`env.go` | 拒绝原因、运行与清理、文件操作和环境变量 |
-| ollupi | `tool/builtin/workspace/config.go`、`tool.go`、`dirs.go`、`execution.go`、`claude.go`、`environment.go` | 超时与黑名单、按会话的环境取 Box、冻结命令、全权校验与执行、`claude` 的全权条件、`# ENVIRONMENT` 的文字 |
+| ollupi | `tool/builtin/workspace/config.go`、`tool.go`、`dirs.go`、`execution.go`、`environment.go` | 超时与黑名单、按会话的环境取 Box、冻结命令、全权校验与执行、`# ENVIRONMENT` 的文字 |
 | ollupi | `tool/builtin/web/web.go` | `web_fetch` 用会话环境的 Box、`CheckPublic`、30 秒超时、10 MiB 上限 |

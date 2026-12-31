@@ -18,11 +18,10 @@ Within a project, the main agent can assign work to the following helpers. Selec
 
 | Role | Intended use |
 |---|---|
-| General subagent | Independently completes one task that may make changes, including code, writing, images or browser work |
-| Explore subagent | Read-only investigation of code, files, the web or browser content, with path or URL evidence |
+| General subagent | Investigates files or websites, cites sources and can make changes within its permissions |
 | Verify subagent | Builds, tests and tries finished work, reporting each result without fixing it |
 
-All three share the parent workspace and environment, report back to the parent and cannot delegate further. The [built-in browser](/app/browser) is available subject to tool permissions.
+Both share the parent workspace and environment, report back to the parent and cannot delegate further. The [built-in browser](/app/browser) is available subject to tool permissions.
 
 ## Check the scope first
 

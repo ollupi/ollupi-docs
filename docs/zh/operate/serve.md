@@ -23,7 +23,7 @@
 
 ### 新身份的默认技能
 
-`ollupi serve` 在创建首个管理员和后续新身份时，离线写入[内置目录](https://github.com/ollupi/ollupi/blob/main/internal/starters/README.md)的 60 项技能。完整和紧凑主角色共用全部技能。探索、通用、验收子代理分别分配 13、26、9 项，合计覆盖 28 个不同技能。Super Agent 的设置保持不变。使用 `server.New` 嵌入服务时，`Config.StarterSkills` 仍由调用方指定。
+`ollupi serve` 在创建首个管理员和后续新身份时，离线写入[内置目录](https://github.com/ollupi/ollupi/blob/main/internal/starters/README.md)的 60 项技能。完整和紧凑主角色共用全部技能。通用子 agent 分配 28 项，验收子 agent 分配其中 9 项。Super Agent 的设置保持不变。使用 `server.New` 嵌入服务时，`Config.StarterSkills` 仍由调用方指定。
 
 启动或升级不会覆盖已有身份、补回已删除的技能或修改角色。可在 Desktop 的「能力 → 技能」中导入、修改或删除。默认安装不会运行脚本或配置外部账号。激活后才把资源放到沙箱，脚本所需运行库、网络服务和权限须另行满足。
 

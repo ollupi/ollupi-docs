@@ -23,7 +23,7 @@ For initial setup, see [an always-on Mac](/operate/server) or [Docker and NAS](/
 
 ### Skill provisioning
 
-The [bundled catalog](https://github.com/ollupi/ollupi/blob/main/internal/starters/README.md) seeds new profiles. Startup preserves existing profiles, role assignments and deleted skills. Embedded servers configure `Config.StarterSkills` separately.
+The [bundled catalog](https://github.com/ollupi/ollupi/blob/main/internal/starters/README.md) seeds new profiles. Both main roles have 60 skills. General has 28 and Verify has 9 of those 28. Startup preserves existing profiles, role assignments and deleted skills. Embedded servers configure `Config.StarterSkills` separately.
 
 Only `SKILL.md` must be UTF-8. Directories ignore hidden paths and symlinks. Keep resource paths relative and reserve `.digest` for the sandbox cache. Each skill can include 200 files and 2 MiB of content in total. The body is limited to 32,768 characters and 500 lines.
 

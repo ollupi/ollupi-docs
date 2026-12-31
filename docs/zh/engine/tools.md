@@ -31,7 +31,7 @@
 
 ## 后台调用
 
-`BackgroundOptional` 的工具在 schema 里多一个布尔参数 `background`（`kit.New` 用 `withBackground` 加上）；`tool.Spec.InBackground` 在 `BackgroundAlways` 或它为真时返回真。内置工具里 `run_command`（`tool/builtin/workspace/execution.go`）和 `claude`（`claude.go`）是 `BackgroundOptional`，没有工具用 `BackgroundAlways`。
+`BackgroundOptional` 的工具在 schema 里多一个布尔参数 `background`（`kit.New` 用 `withBackground` 加上）；`tool.Spec.InBackground` 在 `BackgroundAlways` 或它为真时返回真。内置工具里 `run_command`（`tool/builtin/workspace/execution.go`）是 `BackgroundOptional`，没有工具用 `BackgroundAlways`。
 
 启动后台调用时，同一事务提交 `ToolStarted`、`TaskLaunched` 和启动回执。排队信息保存在发起调用的条目上。工具调度器按实际调用给前台与后台分配共享槽位。完成时 `TaskReported` 把结果送回原轮次并清除排队信息。见[事件流](/zh/engine/event-flow)。
 
@@ -57,13 +57,13 @@
 
 | 提供者 | 工具 | 只读 | 说明 |
 | --- | --- | --- | --- |
-| `workspace` | `run_command`、`claude`、`edit_file`、`write_file` | 否 | 两段式；前两个后台可选 |
+| `workspace` | `run_command`、`edit_file`、`write_file` | 否 | 两段式，`run_command` 可选后台运行 |
 | `workspace` | `command_session` | 否 | 串行管理同一对话里的后台命令 |
 | `workspace` | `read_file`、`glob`、`grep` | 是 | 见[读文件和搜索](#读文件和搜索) |
 | `web` | `web_fetch`、`web_search` | 否 | 设置 `OLLUPI_SEARCH_URL=off` 后只保留抓取。见[网页](#网页) |
 | `plan` | `update_plan` | 是 | `explanation`（≤500）、`plan[]`（1 到 24 步），委派步骤须有 `id`、`owner` |
 | `user_input` | `request_user_input` | 是 | 1 到 4 个问题，见[提问的请求与类型](https://github.com/ollupi/ollupi/blob/v0.35.57/gateway/protocol.go) |
-| `subagents` | `general-sub-agent`、`explore-sub-agent`、`verify-sub-agent` | 是 | `step_id`、`description`（1 到 80）、`prompt`（1 到 20000） |
+| `subagents` | `general-sub-agent`、`verify-sub-agent` | 是 | `step_id`、`description`（1 到 80）、`prompt`（1 到 20000） |
 | `context` | `read_tool_output` | 是 | `output_id`、`offset`、`length`（默认 8000，上限 20000） |
 | `deferred_tools` | `load_tools` | 是 | `names[]` 或 `query`，见[延迟加载](#延迟加载) |
 | `memory` | `memory_search` | 是 | 见[记忆](/zh/engine/memory) |
@@ -73,7 +73,7 @@
 | `cron` | `create_scheduled_job`、`pause_scheduled_job`、`delete_scheduled_job`、`list_scheduled_jobs` | `list_scheduled_jobs` | 见[定时任务](/zh/engine/cron) |
 | `tool_registry` | `list_tool_providers`、`list_tools_for_provider` | 是 | 自省 |
 
-[计划与派发](/zh/engine/delegation)给出了完整的调用示例。主 agent 须能使用 `update_plan`，且子角色有可用的工作工具，才会看到对应的派发工具。先写计划，再以 `step_id` 派发给计划中标记的 `general`、`explore` 或 `verify` 角色。两次调用可在同一回复中按顺序提交。委派步骤在主方验收前保持 `pending`。子 agent 都看不到 `subagents`、`cron`、`hub`。
+[计划与派发](/zh/engine/delegation)给出了完整的调用示例。主 agent 须能使用 `update_plan`，且子角色有可用的工作工具，才会看到对应的派发工具。先写计划，再以 `step_id` 派发给计划中标记的 `general` 或 `verify` 角色。两次调用可在同一回复中按顺序提交。委派步骤在主方验收前保持 `pending`。子 agent 都看不到 `subagents`、`cron`、`hub`。
 
 ### 后台命令
 
@@ -133,7 +133,7 @@
 | 明确提及某个 Skill | 提供 `activate_skill`。成功激活后提供 `read_skill_resource` |
 | 长输出、后台命令、搜索命中 | 分别提供 `read_tool_output`、`command_session`、`web_fetch` |
 | 请求子代理 | 追加 `update_plan`，保留原有的步骤和归属校验 |
-| X 与 Claude Code | 按明确的任务线索动态选择。外部 CLI 仍需单独安装和配置 |
+| X | 按明确的任务线索动态选择 |
 
 工具发现先经过角色、工作区、账户策略、模型与设备能力限制。精确加载示例为 `{"names":["web_fetch"]}`，查询示例为 `{"query":"搜索互联网"}`。两种参数选其一。关键词查询只搜索延迟项。加载后等下一次模型请求拿到参数定义再调用。目录最多展示 64 个延迟名称，仍可搜索未展示的候选。每步重新筛选，加载成功不代表获得调用授权。新任务不必继承上一轮加载的全部工具。没有加载器或核心清单时仍能使用获准的工具。
 
@@ -157,7 +157,7 @@
 | --- | --- |
 | ollupi `tool/tool.go` | `Set`、`Spec`、`Background`、`Annotations`、`Caller`、`Call`、`Plan`、`Result`、`Launch` |
 | ollupi `tool/kit/kit.go`、`tool/kit/schema.go`、`tool/mcp/` | `Provider`、`kit.Spec`、注册表、`background` 参数注入、输出上限、panic 保护、`tool_registry`；Schema 生成与校验；每个用户的 MCP 服务器 |
-| ollupi `tool/builtin/workspace/`、`tool/builtin/web/` | 命令、文件、读取工具、`claude`、`web_fetch` 与 HTML 转 Markdown；`patterns.go` 的 `reaches` |
+| ollupi `tool/builtin/workspace/`、`tool/builtin/web/` | 命令、文件、读取工具、`web_fetch` 与 HTML 转 Markdown；`patterns.go` 的 `reaches` |
 | ollupi `tool/builtin/plan/`、`ask/`、`subagent/`、`loader/`、`outputs/`、`hub/`、`cronjobs/` | 计划、提问、子 agent、`load_tools`、`read_tool_output`、中枢、定时任务工具 |
 | ollupi `run/tools.go` | 判定调用、并行执行、`launchTask` 与 `ReportTask`、启动子 agent |
 | ollupi `prompt/tools.go`、`prompt/render.go`、`prompt/observation.go` | `Offer` 与延迟加载、`OutputText`、输出裁剪 |

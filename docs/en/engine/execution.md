@@ -28,9 +28,11 @@ After handoff, a thread awaiting a permit, running a model request or waiting fo
 
 ## Subagent tool access
 
-[Role definitions](https://github.com/ollupi/ollupi/blob/v0.35.57/agent/agent.go) and [application policy](https://github.com/ollupi/ollupi/blob/v0.35.57/products/roles.go) keep subagents from launching more children, scheduling jobs or using the hub and conversation providers. Explore and verify can discover allowed tools through `load_tools`. Both deny `edit_file`, `write_file` and `claude`. Both can run non-interactive commands, whose write access depends on the sandbox and approval policy. Of these two roles, only explore includes `web`.
+[Role definitions](https://github.com/ollupi/ollupi/blob/v0.35.64/agent/agent.go) and [application policy](https://github.com/ollupi/ollupi/blob/v0.35.64/products/roles.go) keep subagents from launching more children, scheduling jobs or using the hub and conversation providers. General handles investigation and implementation. Verify can discover permitted tools through `load_tools` and run non-interactive commands subject to sandbox and approval policy. Its role excludes `web`, `edit_file` and `write_file`.
 
-General and explore use the deep limits of 400 model calls and 1,200 tool calls per turn. Verify uses the standard limits of 200 and 400. Compaction requests are excluded from the model call count. Ten consecutive tool failures stop either configuration.
+New plans use `general` for investigations. Older `explore-sub-agent` threads retain their original permission restrictions when resumed.
+
+General uses the deep limits of 400 model calls and 1,200 tool calls per turn. Verify uses the standard limits of 200 and 400. Compaction requests are excluded from the model call count. Ten consecutive tool failures stop either configuration.
 
 ## First messages and retries {#retry}
 

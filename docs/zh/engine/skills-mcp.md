@@ -21,10 +21,10 @@
 
 支持二进制资源的新版引擎对资源扩展名没有限制。文件路径必须是技能内的相对路径，根目录的 `SKILL.md` 和 `.digest` 分别用于说明和沙箱缓存。保存时按内容计算 digest。目录导入忽略隐藏路径，不跟随符号链接。
 
-可分配的角色只有六个：
+技能可以分配给以下五个角色。
 
 - 主角色：`full-main-agent`、`compact-main-agent`、`hub-main-agent`；
-- 子 agent：`general-sub-agent`、`explore-sub-agent`、`verify-sub-agent`。
+- 子 agent：`general-sub-agent`、`verify-sub-agent`。
 
 保存 package 时，其他角色名会被拒绝。
 
@@ -114,7 +114,7 @@ GitHub 项目可在不同线程环境里运行；技能资源写入当前线程�
 | `app/skills.go`、`store/sqlite/skills.go` | 每用户技能读写 |
 | `tool/builtin/skills/tools.go` | 三个技能工具与资源 materialize |
 | `gateway/owned.go`、`gateway/protocol.go` | `skill/*` 与 `mcpServer/*` |
-| `agent/agent.go` | 六个当前角色及 provider 白名单 |
+| `agent/agent.go`、`products/roles.go` | 当前角色及 provider 白名单 |
 | `tool/mcp/servers.go`、`session.go` | 每用户连接、传输、工具包装与状态 |
 | `tool/kit/kit.go` | provider 合并、延迟加载与输出限制 |
 | `account/account.go`、`app/owned.go` | MCP 配置、工作区 provider 层 |

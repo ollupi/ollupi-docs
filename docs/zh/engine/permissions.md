@@ -26,7 +26,7 @@ agent 的每个工具调用在写入会话时就已经判定：直接运行、�
 
 ## 全权
 
-当策略为 `untrusted` 或 `on-request` 且 `Call.Escalated` 为真时，`needsFullAccess` 为真。`Escalated` 由工具的准备阶段给出（`tool.Plan`，`run/tools.go` 和 `Sandboxed` 一起交给判定），`run_command` 带 `sandbox_permissions: "require_escalated"`、本机沙箱下运行 `claude` 都会置位（`tool/builtin/workspace/claude.go`）。
+当策略为 `untrusted` 或 `on-request` 且 `Call.Escalated` 为真时，`needsFullAccess` 为真。`Escalated` 由工具的准备阶段给出（`tool.Plan`，`run/tools.go` 和 `Sandboxed` 一起交给判定），`run_command` 带 `sandbox_permissions: "require_escalated"` 时会置位。
 
 - allow 规则命中不直接运行，`on-request` 和 `untrusted` 下转为询问；escalate 规则命中就直接运行，申请全权的调用因此以全权跑完，deny 仍然优先。
 - `full-access` 下不问，全权调用直接运行。
@@ -46,11 +46,11 @@ agent 的每个工具调用在写入会话时就已经判定：直接运行、�
 | 只读但没关 `openWorldHint` | 运行 | 运行 | 问 |
 | 在沙箱内执行（`Sandboxed`，没有申请全权） | 运行 | 运行 | 问 |
 | 其他非只读：`web_fetch`、定时任务的增删改、MCP 工具、沙箱关闭时的命令和文件修改 | 运行 | 问 | 问 |
-| 申请全权：带 `require_escalated` 的命令、本机沙箱下的 `claude` | 运行 | 问 | 问 |
+| 申请全权：带 `require_escalated` 的命令 | 运行 | 问 | 问 |
 | 看不清、工具上有带说明符的 deny | 拒绝 | 问 | 问 |
 | 看不清、工具上只有带说明符的 ask | 问 | 问 | 问 |
 
-`on-request` 免问的依据是 `Prepared.Sandboxed`：沙箱已经限制了命令能做什么。`claude` 要网络和主目录里自己的设置，在能给全权的本机沙箱下总是以全权运行，见[工作区工具](/zh/engine/workspace)。
+`on-request` 免问的依据是 `Prepared.Sandboxed`：沙箱已经限制了命令能做什么。
 
 在完全访问模式下，规则之外的调用直接运行。命令无法解析且可能命中禁止规则时，引擎会拒绝执行。
 
@@ -134,6 +134,6 @@ agent 的每个工具调用在写入会话时就已经判定：直接运行、�
 | ollupi `policy/policy.go`、`policy/validate.go` | `Settings`、`Rules`（含 `Escalate`）、权限模式、`Layer`、`Kept`、`Resolve`；`Validate` |
 | ollupi `account/account.go`、`agent/agent.go`、`host/host.go` | 各层、角色层、`Launchable`；部署层的默认策略与校验 |
 | ollupi `run/run.go`、`run/tools.go` | `step.permit`；`decide` 把 `Plan.Sandboxed`、`Plan.Escalated` 交给 `policy` |
-| ollupi `tool/builtin/workspace/command.go`、`prepared.go`、`claude.go` | 命令解析与黑名单、执行前核对、`claude` 的全权条件 |
+| ollupi `tool/builtin/workspace/command.go`、`prepared.go` | 命令解析与黑名单、执行前核对 |
 | ollupi `conversation/entry.go`、`view.go`、`check.go` | `ApprovalAsked.Escalated`、`Approval.Decisions`、追加检查 |
 | ollupi `app/turns.go`、`app/settings.go`、`gateway/protocol.go`、`gateway/wire.go`、`gateway/server.go` | `Decide`、`Requests`、`allowAlways` 的 escalate 分支；`ApprovalRequestParams.escalated` 与请求发送 |

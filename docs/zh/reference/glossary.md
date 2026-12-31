@@ -19,10 +19,10 @@
 - **调度器**（scheduler）—— 订阅 feed，有会话变得可运行就在槽位以内把它交给 runner，轮次结束或会话删除时取消对应的运行。代码：`schedule.Scheduler`。见 [执行模型](/zh/engine/execution)
 - **runner** —— `run.Runner` 根据会话视图决定下一步，执行后提交结果。需要等待时让出执行槽位。见[执行模型](/zh/engine/execution)。
 - **下一步**（next action）—— 从视图和角色算出下一步：调模型、执行工具、跳过工具、结束或等待。代码：`agent.Next`、`agent.Action`。见 [执行模型](/zh/engine/execution)
-- **角色**（role）—— 一轮由哪种 agent 跑：完整主 agent、精简主 agent、hub 主 agent，以及 general、explore、verify 三种子 agent；各有规则、权限层、工具和上限。代码：`agent.Role`、`agent.Name`、`TurnQueued.Role`。见 [执行模型](/zh/engine/execution)
+- **角色**（role）—— 一轮由哪种 agent 跑：完整主 agent、精简主 agent、hub 主 agent，以及 general 和 verify 两种子 agent；各有规则、权限层、工具和上限。代码：`agent.Role`、`agent.Name`、`TurnQueued.Role`。见 [执行模型](/zh/engine/execution)
 - **插话**（steer）—— 向当前轮次追加一条用户消息，不另起一轮；在等的审批和提问随之作废。代码：`app.Steer`、`turn/steer`。见 [执行模型](/zh/engine/execution)
 - **中断**（interrupt）—— 以 `interrupted` 结束会话的当前一轮，排在后面的轮次照常开始。代码：`app.Interrupt`、`run.End`。见 [执行模型](/zh/engine/execution)
-- **子 agent**（subagent）—— 由 `general-sub-agent`、`explore-sub-agent` 或 `verify-sub-agent` 工具启动、替父轮次跑任务的普通会话，结束时把报告写回父轮次。general 可以行动和写文件；explore 只读查证；verify 只读验收。三者都不能再启动子 agent。代码：`threads.parent_id`、`tool/builtin/subagent`、`ChildLaunched`、`ChildReported`。见 [执行模型](/zh/engine/execution)
+- **子 agent**（subagent）—— 由 `general-sub-agent` 或 `verify-sub-agent` 工具启动、替父轮次跑任务的普通会话，结束时把报告写回父轮次。general 负责调查和实施，verify 负责验收。两者都不能再启动子 agent。代码：`threads.parent_id`、`tool/builtin/subagent`、`ChildLaunched`、`ChildReported`。见 [执行模型](/zh/engine/execution)
 - **定时任务**（scheduled job，代码里叫 cron job）—— 按 cron 表达式到点向会话发一条消息的任务，那一轮和用户的轮次一样排队。代码：`cron_jobs` 表、`cron` 包、`tool/builtin/cronjobs`。见 [定时任务](/zh/engine/cron)
 
 ## 会话与内容

@@ -17,7 +17,7 @@ For a trusted task such as a Git pull over SSH, **Full access** lets commands us
 
 **Upgrade notice**　Starting with Desktop v0.8.132 and engine v0.35.59, **Just do it** and **Auto-approve** (`never`) settings now grant **Full access**. This applies to profiles, workspaces and conversations. Ordinary commands can use host files, credentials and the network immediately where supported. Choose **Default** at the relevant level to keep running commands in the sandbox first.
 
-For remote connections, update the server as well. Interactive input still requires confinement. Exploration and verification subagents do not inherit unrestricted command execution by default.
+For remote connections, update the server as well. Interactive input still requires confinement. Verify subagents and resumed legacy investigations do not inherit unrestricted command execution by default.
 
 Set the profile default under **Settings → Permissions**. Workspace settings layer rules over it; a repository workspace's rules cover its checkouts in every environment, while each environment scratch workspace has its own settings. A started conversation can set its own policy and rules from the composer. A running turn uses saved changes from its next batch of calls.
 

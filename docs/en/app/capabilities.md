@@ -10,7 +10,7 @@ A skill is a name, a description that tells an agent when to use it, instruction
 
 The skill directory displays the optional **Short description** when present and falls back to the full description. Imported folders can specify `short_description` in the front matter of `SKILL.md`.
 
-A skill can be assigned to the main agent, Super Agent, general subagent, explore subagent and verify subagent. Assigning it to the main agent covers both the full and compact main-agent roles, so changing models does not drop it.
+A skill can be assigned to the main agent, Super Agent, general subagent and verify subagent. Assigning it to the main agent covers both the full and compact main-agent roles, so changing models does not drop it.
 
 Create a skill in the editor or import a folder whose `SKILL.md` is accompanied by scripts or references. Ollupi validates the whole package before replacing anything.
 

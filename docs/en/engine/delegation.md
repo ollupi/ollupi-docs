@@ -1,12 +1,12 @@
 # Plans and subagent dispatch
 
-The parent agent owns the plan, integrates the work and checks the result. The [runtime](https://github.com/ollupi/ollupi/blob/b1ef71faf3095395f2989deca698c7a7209e0fe1/run/plan.go) validates dispatches and plan changes within a workspace. See [Hub](/engine/hub) for work in other projects.
+The parent agent owns the plan, integrates the work and checks the result. The [runtime](https://github.com/ollupi/ollupi/blob/v0.35.64/run/plan.go) validates dispatches and plan changes within a workspace. See [Hub](/engine/hub) for work in other projects.
 
 ## When to write a plan
 
 A straightforward draft with all the necessary material can go straight to the user. A complex solo task can use only `step` and `status`. To delegate, first submit `update_plan` with a stable `id` and `owner` for each delegated step. Saving the plan creates no child thread.
 
-Suppose the user also needs a job application checked against an employer's original posting. The parent can select experience from the résumé while an explorer looks for the source. These calls can appear in the same response, in this order.
+Suppose the user also needs a job application checked against an employer's original posting. The parent can select experience from the résumé while a general subagent looks for the source. These calls can appear in the same response, in this order.
 
 `update_plan`
 
@@ -14,13 +14,13 @@ Suppose the user also needs a job application checked against an employer's orig
 {
   "plan": [
     {"step":"Select relevant experience","status":"in_progress"},
-    {"id":"jd","owner":"explore","step":"Find the original job listing and its URL","status":"pending"},
+    {"id":"jd","owner":"general","step":"Find the original job listing and its URL","status":"pending"},
     {"step":"Check the requirements and draft the email","status":"pending"}
   ]
 }
 ```
 
-`explore-sub-agent`
+`general-sub-agent`
 
 ```json
 {
@@ -32,7 +32,7 @@ Suppose the user also needs a job application checked against an employer's orig
 
 ## Validation and status
 
-- Each [plan](https://github.com/ollupi/ollupi/blob/v0.35.60/tool/builtin/plan/plan.go) replaces the previous one and contains 1–24 steps. Owners are `main` by default, or `general`, `explore` and `verify`. IDs must be unique. Only one parent step may be `in_progress`. Delegated steps remain `pending` until accepted. Children can make local plans but cannot delegate further.
+- Each [plan](https://github.com/ollupi/ollupi/blob/v0.35.64/tool/builtin/plan/plan.go) replaces the previous one and contains 1–24 steps. Owners are `main` by default, or `general` or `verify`. IDs must be unique. Only one parent step may be `in_progress`. Delegated steps remain `pending` until accepted. Children can make local plans but cannot delegate further.
 - Dispatch requires the plan tool and an available child role. Calls can be prepared in parallel. Results commit in model order. An unknown step ID, mismatched role, duplicate launch or failed prerequisite plan prevents the corresponding launch.
 - While a report is pending, preserve the ID, owner, task and status. Reordering is fine. After user steering, update the plan before a new dispatch. IDs can be reused across turns.
 - Each launch creates one child thread. The launch call ID ties the report to that attempt. Retry a failed attempt explicitly. Give a new investigation after success its own step.

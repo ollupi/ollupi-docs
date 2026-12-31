@@ -98,13 +98,12 @@ A tool call may need the user's approval, and the agent can ask the user structu
 
 A subtask launched by a tool call in the parent session. A subagent is an ordinary session whose turns queue with all the others, at a lower priority than users' own sessions; the user can also send it messages directly, and it cannot launch subagents of its own.
 
-The engine has three subagent roles:
+The engine supports two roles for new subagents.
 
-- **general** acts on a task and may create or modify files; it has the deep limit of 400 model calls and 1,200 tool calls;
-- **explore** gathers facts and cites sources but cannot modify files; and
+- **general** investigates tasks and may create or modify files. Each turn allows 400 model calls and 1,200 tool calls.
 - **verify** checks completed work with builds, tests and observed behavior but fixes nothing.
 
-Explore and verify use the standard limits of 200 model calls and 400 tool calls. No subagent may launch another subagent; every role ends after 10 failures in a row. The main agent still has full and compact roles, and the hub has its own role. Roles change instructions, tools and limits, not the scheduling model.
+Verify uses the standard limits of 200 model calls and 400 tool calls. No subagent may launch another subagent; every role ends after 10 failures in a row. The main agent still has full and compact roles, and the hub has its own role. Roles change instructions, tools and limits, not the scheduling model.
 
 The launch returns at once and the subagent runs beside its parent. When it ends, its report is written as an item into the turn that launched it; once the parent turn has answered, it waits for every subagent it launched to report before answering again. While it waits it holds no slot; if the user steers meanwhile, it replies first and then goes back to waiting.
 
