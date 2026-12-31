@@ -86,8 +86,10 @@ for name in "${BRAND_FILES[@]}"; do
   sync_file "$DESKTOP_BRAND_SRC/$name" "$LOGO_DST/$name" "docs/public/logo/$name"
 done
 
-sync_file "$SOURCES/ollupi-desktop/apps/desktop/src/renderer/src/views/common/wolf/wolfEngine.ts" \
-  "$PRODUCT_DST/wolfEngine.ts" "docs/.vitepress/theme/product/wolfEngine.ts"
+for name in wolfEngine.ts ball.ts; do
+  sync_file "$SOURCES/ollupi-desktop/apps/desktop/src/renderer/src/views/common/wolf/$name" \
+    "$PRODUCT_DST/$name" "docs/.vitepress/theme/product/$name"
+done
 
 for name in "${IOS_SHOT_FILES[@]}"; do
   sync_file "$IOS_SHOTS_SRC/$name" "$IOS_SHOTS_DST/$name" "ollupi-ios/docs/screenshots/$name"

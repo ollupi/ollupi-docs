@@ -22,6 +22,8 @@ Streaming text uses one notification, `item/delta`. Its payload includes `type` 
 
 `groupByTurn` assigns items to turns. `groupReads` combines adjacent file reads, globs and searches, keeping calls that need approval separate. `ItemView` selects a view by type. Commands and edits display the frozen `preparedExecution`. `TurnOutcome` shows failure, interruption or the completed model, duration and usage.
 
+`turnStatus` reads the active turn. The wolf jumps to the process row, where the ball icon and the adjacent step description change as tools run. The process stays collapsed until opened. Approvals and questions appear outside the collapsed steps. The wolf returns to the composer when the turn ends or needs an approval or answer. When tools run in parallel, the most recent call still running determines the icon. Commands use the basename of `preparedExecution.program`. The ball shares the wolf’s projection and contour renderer. Its icon stays upright as the surface rotates.
+
 ### Approvals and questions
 
 The requests store indexes pending responses by item ID. A changed item clears the request when it stops waiting. Child requests appear under the parent call. Full access requires explicit confirmation. Enter cannot approve it and temporary conversation approval is unavailable. Suggested permanent rules apply to the escalation layer.

@@ -6,7 +6,8 @@ Open a waiting conversation at the top of **对话**. Check the project name and
 
 Tap **查看审批** and check the **action, arguments and destination**. One repository can have several checkouts. Confirm the target path before approving a change.
 
-- If the scope is correct, approve and wait for the result. Approval only authorizes the action.
+- Expand **查看改动** to review a file diff. For a command, check the program, arguments and working directory. **操作参数** shows the original arguments.
+- Choose **允许一次** for a single action. **本次会话允许** covers matching actions in this conversation. Check the proposed rules before choosing **始终允许**.
 - If the target or scope is wrong, decline and clarify the request in the conversation. Ask for a diff first if necessary.
 - If the card disappears after refreshing, read the latest messages. Someone may have handled it on Mac, or the task may have stopped.
 

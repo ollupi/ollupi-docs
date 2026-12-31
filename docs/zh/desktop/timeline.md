@@ -24,7 +24,6 @@
 | 加载更早 | `thread/read` 带 `beforeSeq`，`prependPage` 合并去重 |
 | 重连后 | `refreshFromPage`：新页替换活动尾部，更早的已加载条目保留 |
 | 定位到某条 | `openThreadAt` 循环读更早的页，进入范围后设 `focus` |
-| 导出 | `readWhole` |
 
 ### 从时间线到屏幕
 
@@ -32,11 +31,13 @@
 
 `run_command`、`edit_file`、`write_file` 读的是 `preparedExecution`（审批前冻结的内容），那才是实际执行的。每轮结果由 `TurnOutcome` 画：失败红字，停止灰字，完成时一行写模型、耗时和用量。
 
+`turnStatus` 只读取当前轮次。小狼跳到对话里玩球，工具切换时更新球心图标和旁边的步骤说明。过程默认折叠，点击小狼才展开。审批和提问在折叠区域外显示。等待用户操作或本轮结束时，小狼回到输入框。并行调用中，最近开始且仍在执行的调用决定球心图标。命令按 `preparedExecution.program` 的文件名识别。球与小狼共用投影和轮廓渲染，球面旋转时图标保持正向。
+
 ### 审批和提问
 
 `requests` 域按条目 ID 存待处理请求，每项持有 JSON-RPC 请求的 `resolve`；工具调用的行用 `usePendingRequest(item.id)` 找到它，卡片画在行下面，`item/changed` 带来的条目不再等审批或回答时把它移除。子 agent 的请求画在父会话的 `Agent` 调用下面，子 agent 的会话只读。
 
-需要全权（full access）的调用是危险级别（`fullAccess` 取自冻结执行里的 `escalated`）：不提供临时的“这件事里都可以”，一次性主按钮是“允许完全访问”，回车也不会替人确认这一下。若请求带 `suggestedRules`，展开细节还能选 `acceptAlways`；引擎会把这些规则写进工作区或父会话的 `escalate` 层。
+需要全权（full access）的调用是危险级别（`fullAccess` 取自冻结执行里的 `escalated`）：不提供临时的“本次会话允许”，一次性主按钮是“允许完全访问”，回车也不会替人确认这一下。若请求带 `suggestedRules`，展开细节还能选 `acceptAlways`；引擎会把这些规则写进工作区或父会话的 `escalate` 层。
 
 ### 发送消息
 

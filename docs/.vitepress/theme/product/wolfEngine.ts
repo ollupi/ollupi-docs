@@ -7,7 +7,9 @@
 //   4. Pose-relative silver highlight along the back
 //   5. True 3D eye foreshortening & rear-eye occlusion along head yaw/pitch
 
-export type WolfState = 'sleep' | 'stretch' | 'wake' | 'sit' | 'think' | 'trot' | 'alert' | 'happy' | 'turn'
+import { ballPlay, ballRadius, drawBallFace, playPeriod, type BallSymbol } from './ball'
+
+export type WolfState = 'play' | 'sleep' | 'stretch' | 'wake' | 'sit' | 'think' | 'trot' | 'alert' | 'happy' | 'turn'
 
 interface Vec3 {
   x: number
@@ -26,10 +28,11 @@ interface Blob2D {
   rx: number
   ry: number
   depth: number
-  part: 'body' | 'ear' | 'tail' | 'leg' | 'head'
+  part: 'body' | 'ear' | 'tail' | 'leg' | 'head' | 'ball'
 }
 
 interface WolfPose {
+  ball?: ReturnType<typeof ballPlay>['ball']
   pelvis: Vec3
   chest: Vec3
   head: Vec3
@@ -90,6 +93,9 @@ function solve2BoneIK(hip: Vec3, paw: Vec3, L1: number, L2: number, bendDir: num
 
 function poseLerp(a: WolfPose, b: WolfPose, t: number): WolfPose {
   return {
+    ball: b.ball
+      ? { ...b.ball, opacity: lerp(a.ball?.opacity ?? 0, 1, t) }
+      : a.ball && { ...a.ball, opacity: a.ball.opacity * (1 - t) },
     pelvis: lerpV(a.pelvis, b.pelvis, t),
     chest: lerpV(a.chest, b.chest, t),
     head: lerpV(a.head, b.head, t),
@@ -181,6 +187,37 @@ export function evaluateWolfPose(state: WolfState, time: number, gazeX: number, 
         zzAlpha: 0,
         shadowScale: 1.02,
         shadowAlpha: 0.23,
+      }
+    }
+    case 'play': {
+      const { ball, bow, flick, nudge, catchBall, lift } = ballPlay(time)
+      const phase = (time / playPeriod) * Math.PI * 2
+      const lean = bow + catchBall * 0.48
+      const head = { x: 0.085 + lean * 0.075 + nudge * 0.045, y: 0.9 - lean * 0.29 + lift * 0.1 + nudge * 0.06, z: 0 }
+      return {
+        ball,
+        pelvis: { x: -0.26, y: 0.35 + bow * 0.15, z: 0 },
+        chest: { x: 0.04 + lean * 0.12, y: 0.62 - lean * 0.2 + nudge * 0.08, z: 0 },
+        head,
+        headYaw: -0.08 + Math.cos(phase) * 0.04,
+        headPitch: Math.atan2(ball.center.y - head.y, ball.center.x - head.x) * 0.68 + nudge * 0.28,
+        earPerk: 0.88 + lift * 0.18 - bow * 0.24,
+        pawFL: { x: 0.26 + lean * 0.09, y: 0.06, z: 0.18 },
+        pawFR: {
+          x: 0.34 + bow * 0.24 + flick * 0.14 + catchBall * 0.32,
+          y: 0.06 + bow * 0.07 + flick * 0.31 + catchBall * 0.56,
+          z: -0.17,
+        },
+        pawBL: { x: -0.38, y: 0.05, z: 0.22 },
+        pawBR: { x: -0.40, y: 0.05, z: -0.22 },
+        tailLift: 1.06 + Math.sin(phase * 6) * 0.17 + bow * 0.26,
+        tailCurl: 0.33,
+        tailWag: Math.sin(phase * 7) * 0.43,
+        eyeOpen: catchBall > 0.91 ? 0 : 0.96 + lift * 0.1,
+        eyeSmile: catchBall,
+        zzAlpha: 0,
+        shadowScale: 1.04,
+        shadowAlpha: 0.22,
       }
     }
     case 'think': {
@@ -331,8 +368,8 @@ export class WolfAnimator {
 
   step(dt: number, gazeX: number, gazeY: number): WolfPose {
     this.time += Math.min(0.05, Math.max(0, dt))
-    const target = evaluateWolfPose(this.state, this.time, gazeX, gazeY)
     const elapsed = this.time - this.blendStart
+    const target = evaluateWolfPose(this.state, this.state === 'play' ? elapsed : this.time, gazeX, gazeY)
     if (elapsed < this.blendDur) {
       this.current = poseLerp(this.from, target, smoothstep(elapsed / this.blendDur))
     } else {
@@ -722,7 +759,34 @@ function drawBackHighlight(
   ctx.restore()
 }
 
-export interface RenderOptions {
+// A separate SDF keeps the toy from merging into the paw at contact.
+// A sphere has the same silhouette at every angle, so sample it just once.
+let sphereLoops: Pt2[][] | undefined
+export function renderBall(ctx: CanvasRenderingContext2D, x: number, y: number, radius: number,
+  symbol: BallSymbol, spin: number, squash = 0) {
+  if (!sphereLoops) {
+    const sphere: Blob2D[] = [{ x: 17, y: 17, rx: 16, ry: 16, depth: 0, part: 'ball' }]
+    const grid = Float32Array.from({ length: 35 * 35 }, (_, i) => fieldDistance(sphere, i % 35, Math.floor(i / 35), 1))
+    sphereLoops = extractSmoothLoops(grid, 35, 35, 1, 0, 2)
+      .map(loop => loop.map(p => ({ x: (p.x - 17) / 16, y: (p.y - 17) / 16 })))
+  }
+  ctx.save()
+  ctx.translate(x, y)
+  ctx.scale(radius * (1 + squash * 0.6), radius * (1 - squash))
+  const coat = ctx.createRadialGradient(-0.34, -0.46, 0, 0, 0, 1)
+  coat.addColorStop(0, '#63588F')
+  coat.addColorStop(0.7, '#302849')
+  coat.addColorStop(1, '#171328')
+  drawSmoothLoops(ctx, sphereLoops, coat)
+  ctx.strokeStyle = '#F6F3EC'
+  ctx.lineWidth = 0.13
+  ctx.stroke()
+  drawBallFace(ctx, symbol, spin)
+  ctx.restore()
+}
+
+interface RenderOptions {
+  symbol?: BallSymbol
   furColor?: string
   outlineColor?: string
   rimColor?: string
@@ -749,8 +813,8 @@ export function renderWolf(
 
   ctx.clearRect(0, 0, width, height)
 
-  const scale = Math.min(width, height) * 0.43
-  const cx = width * 0.50
+  const scale = Math.min(width, height) * (0.43 - 0.026 * (pose.ball?.opacity ?? 0))
+  const cx = width * 0.50 - scale * 0.2 * Math.cos(opts.bodyYaw ?? 0) * (pose.ball?.opacity ?? 0)
   const baseY = height * 0.80
 
   // 1. Soft layered ground shadow
@@ -860,6 +924,31 @@ export function renderWolf(
     ctx.beginPath()
     ctx.ellipse(snoutTip.x, snoutTip.y, scale * 0.044, scale * 0.029, 0, 0, Math.PI * 2)
     ctx.fill()
+    ctx.restore()
+  }
+
+  if (pose.ball && pose.ball.opacity > 0) {
+    const { center, squash, spin, opacity } = pose.ball
+    const ball = project(center, scale, cx, baseY, bodyYaw)
+    const ground = project({ ...center, y: 0 }, scale, cx, baseY, bodyYaw)
+    const r = scale * ballRadius
+    ctx.save()
+    ctx.globalAlpha *= opacity
+    ctx.fillStyle = `rgba(14, 11, 26, ${0.24 / (1 + center.y * 2)})`
+    ctx.beginPath()
+    ctx.ellipse(ground.x, ground.y + r * 0.14, r * (0.78 + center.y * 0.21), r * 0.23, 0, 0, Math.PI * 2)
+    ctx.fill()
+    renderBall(ctx, ball.x, ball.y, r, opts.symbol ?? 'think', spin, squash)
+    // The near paw curls over the rim when batting or pinning the toy.
+    const paw = project(pose.pawFR, scale, cx, baseY, bodyYaw)
+    const reach = Math.hypot(paw.x - ball.x, paw.y - ball.y) / r
+    if (reach < 1.2 && paw.depth > ball.depth - 0.1) {
+      ctx.globalAlpha *= smoothstep((1.2 - reach) / 0.32)
+      ctx.beginPath()
+      ctx.ellipse(paw.x, paw.y, r * 0.31, r * 0.24, -0.45, 0, Math.PI * 2)
+      ctx.fillStyle = fur
+      ctx.fill()
+    }
     ctx.restore()
   }
 
