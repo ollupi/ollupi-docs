@@ -14,6 +14,8 @@ Menus and buttons update immediately. Existing conversations keep their original
 
 Open **Settings → Notifications**. All four options start on. The footer shows how many are enabled.
 
+The companion peeks over the ledge on the right when a switch is on and sleeps under a blanket on the left when it’s off. Hover over an off switch and the companion opens one eye briefly. The setting stays off.
+
 - **Needs your attention** covers approval requests and questions.
 - **Turn results** covers completed and failed turns. To hear only about things that might need your help, turn off **Turn completed** and leave the other three on.
 
