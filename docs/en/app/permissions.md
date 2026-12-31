@@ -27,7 +27,7 @@ Review **Allow with full access too** before choosing **Save permissions**. If y
 
 ## Redaction before model calls
 
-Open **Settings → Redaction** and check the profile and switch. Changes apply to all conversations for that profile from the next model call. While reconnecting or loading settings, wait for **On** or **Off** to appear.
+New profiles start with redaction off. Existing profiles keep their saved setting. Open **Settings → Redaction** and check the profile and switch. Changes apply to all conversations for that profile from the next model call. While reconnecting or loading settings, wait for **On** or **Off** to appear.
 
 With redaction on, Ollupi replaces detected phone numbers, ID and card numbers, email addresses and keys in text with placeholders. With it off, the model may receive those values in plain text. Tools can still receive original values and conversation history retains the original text. Use permission rules to restrict tool actions. See [how redaction works](/engine/redaction).
 

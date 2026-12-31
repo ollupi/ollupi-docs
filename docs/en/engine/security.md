@@ -14,7 +14,7 @@ The host supplies authentication, providers and deployment policy. The user sets
 
 - [Permissions](/engine/permissions) decide whether a proposed call may run, needs approval or is rejected.
 - [Sandbox policy](/engine/sandbox) limits the files, commands and network resources a permitted action can reach.
-- [Redaction](/engine/redaction) replaces recognized sensitive values before a model request.
+- [Redaction](/engine/redaction) is off by default for new profiles. When enabled, it replaces recognized sensitive values before a model request.
 
 ## Approval and execution
 
