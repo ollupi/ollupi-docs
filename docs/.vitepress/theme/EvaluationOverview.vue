@@ -15,7 +15,7 @@ const peakDelay = Math.max(...data.steady.map(row => row.p99))
   <div class="overview">
     <section class="tasks" aria-labelledby="agent">
       <h2 id="agent"><SquareTerminal />{{ t('Agent 任务评测', 'Agent evaluations') }}</h2>
-      <p>{{ t('真实模型 · Qwen4', 'Live model · Qwen4') }}</p>
+      <p>{{ t('真实模型 · Qwen4', 'Live model · Qwen4') }} · <a :href="doc('benchmarks/agent-method')">{{ t('任务评测方法', 'Task methods') }}</a></p>
       <div class="panel">
         <div class="heading">
           <a :href="doc('benchmarks/terminal-bench')">Terminal-Bench <ArrowRight /></a>
@@ -58,6 +58,7 @@ const peakDelay = Math.max(...data.steady.map(row => row.p99))
       <div class="panel">
         <div class="heading">
           <a :href="doc('benchmarks/')">{{ t('并发、吞吐与延迟', 'Throughput and latency') }} <ArrowRight /></a>
+          <a :href="doc('benchmarks/method')">{{ t('测量方法', 'Methods') }}</a>
         </div>
         <div class="metrics columns">
           <span>{{ t('并发会话', 'Sessions') }}</span>
@@ -129,6 +130,7 @@ section { display: flex; flex-direction: column; gap: 12px; }
 .overview :is(a,button):focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 .overview p, .source, .columns, .line span { margin: 0; font-size: 13px; line-height: 1.65; color: var(--vp-c-text-2); }
 .overview section > p { margin-top: -9px; }
+.overview section > p a { display: inline; color: var(--accent); }
 .panel, .stat {
   border-radius: 18px;
   border: 1px solid var(--vp-c-divider);

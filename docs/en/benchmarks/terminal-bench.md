@@ -45,3 +45,5 @@ The [14 reruns](https://github.com/ollupi/ollupi/blob/acc9cdc9249f56b8ba15d51769
 ## Other measurements {#other}
 
 The [offline Qwen4 report](/benchmarks/offline) covers verdicts, timing and repeated attempts for 10 in-house tasks. See [runtime performance](/benchmarks/) for throughput and latency.
+
+For grading coverage, reruns and token costs, see [agent evaluation methods](/benchmarks/agent-method).

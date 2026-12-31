@@ -1,6 +1,6 @@
 # 安全总览
 
-agent 代替用户读写文件、运行命令、访问网络，它犯的错和被提示注入（prompt injection，藏在网页、文件里的指令）操纵的后果都落在用户身上。Ollupi 用三套互相独立的机制约束它：权限决定一次工具调用做不做，沙箱决定放行之后能碰到什么，脱敏决定模型服务商能看到什么。这一页讲信任边界、每道防线挡什么、多用户时隔离靠什么，以及已知的口子。机制细节在[审批与权限](/zh/engine/permissions)、[沙箱](/zh/engine/sandbox)、[脱敏](/zh/engine/redaction)和[分片与租约](/zh/engine/sharding)。
+agent 代替用户读写文件、运行命令、访问网络，它犯的错和被提示注入（prompt injection，藏在网页、文件里的指令）操纵的后果都落在用户身上。Ollupi 用三套互相独立的机制约束它：权限决定一次工具调用做不做，沙箱决定放行之后能碰到什么，脱敏决定模型服务商能看到什么。这一页讲信任边界、每道防线挡什么、多用户时隔离靠什么，以及已知的口子。机制细节在[审批与权限](/zh/engine/permissions)、[沙箱](/zh/engine/sandbox)、[脱敏](/zh/engine/redaction)和[多用户隔离](/zh/engine/isolation)。
 
 ## 为什么这样设计
 
@@ -66,10 +66,10 @@ flowchart LR
 
 | 层 | 做法 | 细节 |
 |---|---|---|
-| 数据 | 每张表经 `user_id` 归属用户，`app` 的每个操作按调用方查（`thread`、`view`），别人的东西一律当作不存在 | [多用户隔离](/zh/engine/sharding#多用户隔离) |
-| 连接和事件 | 令牌经 `Authenticate` 换成用户，连接只订阅自己用户的事件（`Feed.Subscribe`） | [令牌认证](/zh/engine/sharding#令牌认证) |
-| 执行环境与模型 | 每个执行环境是提供者的一个沙箱，属于一个用户；命令和文件工具用会话所在环境的 Box，MCP 服务器在用户的第一个环境里启动。模型目录与默认客户端在部署级共享，用户只从中选择 `model`、`learnModel`；嵌入宿主可选用 `ClientFor` 改走每用户客户端 | [提供者与执行环境](/zh/engine/sandbox#提供者与执行环境)、[每用户资源](/zh/engine/sharding#每用户资源) |
-| 故障 | 工具 panic 只让这次调用失败（`tool/kit`）；MCP 调用有超时；一轮最多占槽位 `RunLimit`（默认 4 小时）；`UserSlots` 限制一个用户的槽位数 | [单用户槽位限额](/zh/engine/sharding#单用户槽位限额) |
+| 数据 | 每张表经 `user_id` 归属用户，`app` 的每个操作按调用方查（`thread`、`view`），别人的东西一律当作不存在 | [多用户隔离](/zh/engine/isolation#ownership) |
+| 连接和事件 | 令牌经 `Authenticate` 换成用户，连接只订阅自己用户的事件（`Feed.Subscribe`） | [令牌认证](/zh/engine/isolation#authentication) |
+| 执行环境与模型 | 每个执行环境是提供者的一个沙箱，属于一个用户；命令和文件工具用会话所在环境的 Box，MCP 服务器在用户的第一个环境里启动。模型目录与默认客户端在部署级共享，用户只从中选择 `model`、`learnModel`；嵌入宿主可选用 `ClientFor` 改走每用户客户端 | [提供者与执行环境](/zh/engine/sandbox#提供者与执行环境)、[每用户资源](/zh/engine/isolation#resources) |
+| 故障 | 工具 panic 只让这次调用失败（`tool/kit`）；MCP 调用有超时；一轮最多占槽位 `RunLimit`（默认 4 小时）；`UserSlots` 限制一个用户的槽位数 | [单用户槽位限额](/zh/engine/scheduling#user-limits) |
 
 脱敏密钥也是每用户一个，同一个值在不同用户下得到不同的占位符。
 

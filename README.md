@@ -6,16 +6,18 @@
 
 | 读者的问题 | 中文 | English |
 |---|---|---|
+| 第一次使用，从哪里开始？ | [使用指南](docs/zh/guide/index.md) | [Get started](docs/en/guide/index.md) |
 | 怎样在 Mac 上安装和使用？ | [macOS 桌面端](docs/zh/app/index.md) | [macOS](docs/en/app/index.md) |
 | 怎样在 iPhone 上安装、续签和跟进任务？ | [下载 IPA 与自签](docs/zh/iphone/index.md) · [连接服务器](docs/zh/iphone/connect.md) | [Install and renew](docs/en/iphone/index.md) · [Connect](docs/en/iphone/connect.md) |
 | 怎样在家部署 Ollupi？ | [家庭局域网部署](docs/zh/operate/access.md) | [Home network deployment](docs/en/operate/access.md) |
 | 离开家怎么安全访问 Ollupi？ | [Cloudflare Tunnel 安全接入](docs/zh/operate/cloudflare-tunnel.md) | [Secure remote access](docs/en/operate/cloudflare-tunnel.md) |
-| 怎样让服务持续运行？ | [云服务部署 Ollupi](docs/zh/integrate/index.md) | [Cloud deployment](docs/en/integrate/index.md) |
+| 怎样让服务持续运行？ | [选择部署方案](docs/zh/integrate/index.md) | [Deployment options](docs/en/integrate/index.md) |
+| 怎样接入 Go 服务或修改桌面端？ | [开发指南](docs/zh/develop/index.md) | [Developer guide](docs/en/develop/index.md) |
 | 引擎、宿主和客户端怎样配合？ | [Ollupi 架构设计](docs/zh/architecture/index.md) | [Architecture](docs/en/architecture/index.md) |
 | 一轮对话怎样占用执行槽、模型名额和工具槽？ | [调度粒度](docs/zh/engine/scheduling.md) · [事件流](docs/zh/engine/event-flow.md) | [Scheduling](docs/en/engine/scheduling.md) · [Events](docs/en/engine/event-flow.md) |
 | 父子任务怎样分工和验收？ | [计划与派发](docs/zh/engine/delegation.md) | [Plans and subagents](docs/en/engine/delegation.md) |
 | 如何配置独立网关？ | [服务参数](docs/zh/operate/serve.md) | [Server options](docs/en/operate/serve.md) |
-| 怎样复现和判读压测？ | [评测口径](docs/zh/benchmarks/method.md) | [Measurement methods](docs/en/benchmarks/method.md) |
+| 怎样复现和判读压测？ | [任务评测](docs/zh/benchmarks/agent-method.md) · [运行时测量](docs/zh/benchmarks/method.md) | [Agent tasks](docs/en/benchmarks/agent-method.md) · [Runtime measurements](docs/en/benchmarks/method.md) |
 | 任务通过率和运行时性能如何？ | [评测总览](docs/zh/eval/index.md) | [Benchmark overview](docs/en/eval/index.md) |
 | 有哪些工程取舍可以验证？ | [开发手记](docs/zh/journal/index.md) | [Journal](docs/en/journal/index.md) |
 
@@ -78,7 +80,7 @@ DOCS_STRICT=1 pnpm build
 pnpm preview
 ```
 
-The build checks matching source paths, rendered internal links and anchors. Each article must belong to one tab. Every sidebar in a section must list the same articles in the same order, with cross-section links kept in the body. Section entries are ordinary articles with the same navigation, search, outline and pagination as their detail pages. The Benchmarks tab groups the overview, agent evaluations and runtime performance reports. Strict mode also fails on version or schema drift. A push to main publishes the site. The scheduled build reports drift without changing the reviewed baseline. See [deployment workflow](.github/workflows/deploy.yml).
+The build checks matching source paths, rendered internal links and anchors. Each article must belong to one tab. Every sidebar in a section must list the same articles in the same order, with cross-section links kept in the body. Section entries are ordinary articles with the same navigation, search, outline and pagination as their detail pages. Use `reading: 'start'` for a group that starts a new reading path and `reading: 'choices'` for mutually exclusive options. Link directly to the alternatives in the article that introduces them. Strict mode also fails on version or schema drift. A push to main publishes the site. The scheduled build reports drift without changing the reviewed baseline. See [deployment workflow](.github/workflows/deploy.yml).
 
 
 ## 续写开发手记

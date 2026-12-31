@@ -1,4 +1,4 @@
-# Review files and changes
+# Files, terminal and task panels {#review-files-and-changes}
 
 In a project conversation, choose **More** (…) → **Files** in the upper right to inspect the result alongside the instructions. Check the [workspace and environment](/app/workspaces) first. Each checkout can have different edits.
 
@@ -49,7 +49,7 @@ One terminal is shared by a workspace and environment. It keeps running on the s
 
 **Restart shell** asks for confirmation because ending the shared shell can interrupt commands started from other conversations. Archiving the workspace, removing its environment, or stopping the server that owns it ends it.
 
-## Tasks, context and todos
+## Tasks and context {#tasks-context-and-todos}
 
 **Tasks** shows this turn's plan, completed steps and update time. The plan identifies who owns each step before work is assigned. Once a subagent starts, select its step to open its conversation. **Reported** means the result arrived. **Accepted** means the main agent marked the step complete after review. When the turn ends, its record stays visible until the next turn starts.
 
@@ -58,6 +58,10 @@ If you sent additional instructions after the plan was last updated, the panel m
 **Context** shows the last conversation prompt’s share of the input budget and the tokens used, available and remaining. The mark on the bar shows the automatic compaction threshold. For example, at 82% of a 128k window with an 80% threshold, about 23k tokens remain. Ollupi summarizes earlier messages automatically when possible. **Window full** appears only at or above the window limit.
 
 Expand **Prompt and call details** to see what went into the prompt, cache usage for the latest call and the call history. Select **Memory** to inspect the memories included in that request by scope.
+
+To change this thread’s policy, see [approval settings](/app/permissions).
+
+## Todos
 
 **Todos** belongs to Super Agent. Select **Needs you** to filter for todos whose conversations are waiting for approval or an answer. The count is by todo. Use the arrow to open the conversation or **Show all** to return to the list.
 

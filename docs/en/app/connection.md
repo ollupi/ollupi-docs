@@ -8,7 +8,7 @@ Choose where to keep your conversations when you first open Ollupi. Use **Start 
 2. A new local installation has no models. In **Models → Add provider**, [connect local Qwen4](/app/models#qwen4) or [add a cloud model](/app/models#cloud).
 3. Choose **Add workspace → Local folder** to work on original files. Changes go straight into that folder. To discuss an attachment, simply start a conversation.
 
-Closing the window lets tasks continue. **⌘Q** stops the local services. Before closing your laptop, check [which files and tools depend on it](/intro/overview).
+Closing the window lets tasks continue. **⌘Q** stops the local services. Before closing your laptop, check [which files and tools depend on it](/integrate/#dependencies).
 
 ## Connect to an existing server {#remote}
 

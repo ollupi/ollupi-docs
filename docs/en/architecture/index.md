@@ -41,9 +41,16 @@ One project can have several execution environments. Start with [threads, turns 
 
 ## Explore an engineering question
 
-- **Which terminal tasks can Ollupi complete?** Compare first attempts, targeted reruns and individual verdicts in the [Terminal-Bench results](/benchmarks/terminal-bench). For files and follow-up questions see [local Qwen4 tasks](/benchmarks/offline).
-- **How much work can a server handle?** Check [idle sockets and reconnections](/benchmarks/connections) separately from [active session throughput and latency](/benchmarks/#mixed).
-- **One user delays another.** Inspect [scheduler experiments](/runtime), [run the local lab](/app/experiment) and compare [benchmark conditions](/benchmarks/).
-- **Embed Ollupi.** Begin with a [minimal Go host](/integrate/embed), replace [models, tools or providers](/integrate/extend) and consult the [configuration reference](/integrate/config).
-- **Modify Desktop.** Follow the [local service lifecycle](/desktop/sidecar), then trace events through the [main process](/desktop/main-process) and [renderer](/desktop/renderer).
-- **Test the limits.** The [journal](/journal/) covers disconnects, failover and slow tools. Use the [glossary](/reference/glossary) to look up terms.
+| Question | Reading path |
+|---|---|
+| How does a new message affect the next answer? | Check [what enters the context](/engine/context), then compare what [memory retrieval](/engine/memory) and [search](/engine/search) can find. |
+| Who can approve a tool call? | Start with [security boundaries](/engine/security), follow the [permission check](/engine/permissions) and see what the [sandbox](/engine/sandbox) allows. |
+| How does work move between conversations? | See the [hub](/engine/hub) for cross-project work and [delegation](/engine/delegation) within one workspace. |
+| Who resumes work after a crash? | Check [what survived the crash](/engine/persistence), then see how [shards and leases](/engine/sharding) govern failover. |
+
+## Build and test
+
+- The [developer guide](/develop/) covers [embedding the engine in Go](/integrate/embed) and [changing the Mac app](/desktop/architecture).
+- The [benchmark overview](/eval/) separates [task completion](/benchmarks/terminal-bench) from [runtime performance](/benchmarks/). To investigate delays between users, [run the local queueing experiment](/app/experiment).
+- The [engineering journal](/journal/) covers disconnects, failover and slow tools. Use the [glossary](/reference/glossary) to look up terms.
+- [User isolation](/engine/isolation) covers data access. [Scheduling quotas](/engine/scheduling#user-limits) govern resource use. [Execution traces](/engine/traces) show what reached the model.

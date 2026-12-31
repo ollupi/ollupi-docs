@@ -34,3 +34,5 @@ Ollupi 连接本机 Qwen4，完成代码检索、表格计算、日志排查和�
 销售数据汇总的三次作答分别用文件工具读取 30、20 和 2,000 行。最后一次还重试了命令，耗时最长。仅凭这三次记录无法区分读取行数和重试各占多少时间。
 
 [重复作答数据](https://github.com/ollupi/ollupi/blob/acc9cdc9249f56b8ba15d5176953b81d26d66977/eval/results/offline-qwen4/repeat.json) · [完整实验记录](https://github.com/ollupi/ollupi/blob/acc9cdc9249f56b8ba15d5176953b81d26d66977/eval/results/offline-qwen4/README.md) · [独立统计的 Terminal-Bench 结果](/zh/benchmarks/terminal-bench)
+
+解读通过率、复测和 token 消耗，见 [Agent 任务评测方法](/zh/benchmarks/agent-method)。

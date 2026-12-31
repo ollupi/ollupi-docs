@@ -1,4 +1,4 @@
-# Desktop appearance
+# Appearance, language and notifications {#desktop-appearance}
 
 In **Settings**, search for “Appearance” or a theme name. Choose **System**, **Light** or **Dark**. With **System** selected, the current light or dark setting appears beside **Color mode**. Each preview shows the workspace colors, conversation and send button in that mode. Choose Dusk (default), Stone and moss, Blueprint, Paper and ink or Cedar and cream. With a theme focused, use Left and Right to cycle through themes. In a two-row grid, Up and Down move within a column. Home and End select the first and last themes. This Mac remembers both choices. If an update removes a theme, Desktop falls back to Dusk and keeps your light or dark preference.
 

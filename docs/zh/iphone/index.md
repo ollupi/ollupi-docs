@@ -6,6 +6,8 @@ import { tag, repo, ipa, simulator, checksums, source } from '../../.vitepress/t
 
 在 **iOS 27 或更高版本**的 iPhone 上继续对话、查看进度、处理审批。准备一台 Mac 或 Windows 电脑和自己的 Apple 账户。免费账户签名有效期为 **7 天**。
 
+先准备好手机能访问的服务器地址和用户令牌。如果 Mac 上用的是「这台 Mac」，先[选择部署方案](/zh/integrate/)。要[接着 Mac 上的对话](/zh/app/clients)，两端需要连接同一台服务器并使用同一身份。
+
 <a class="ios-source" :href="ipa">下载未签名 IPA · {{ tag }}</a>
 <a :href="checksums">SHA256SUMS</a> · [最新发布页](https://github.com/ollupi/ollupi-ios/releases/latest)
 

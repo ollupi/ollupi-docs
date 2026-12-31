@@ -1,6 +1,11 @@
-# Measurement and reproduction
+# Runtime measurement {#measurement-and-reproduction}
 
-Use [bench](https://github.com/ollupi/ollupi/tree/b1ef71faf3095395f2989deca698c7a7209e0fe1/bench) to measure the runtime with a controlled provider. Use [eval](https://github.com/ollupi/ollupi/tree/b1ef71faf3095395f2989deca698c7a7209e0fe1/eval) to test a real model against verified tasks. Changes to the scheduler, SQLite or resource limits usually need the former. Tool disclosure, prompt, context and delegation changes need the latter. Report both when a change affects both paths.
+Use [bench](https://github.com/ollupi/ollupi/tree/b1ef71faf3095395f2989deca698c7a7209e0fe1/bench) with controlled model and tool delays to compare scheduling, storage and limits. For pass rates, tokens or tool disclosure, see [agent evaluation methods](/benchmarks/agent-method).
+
+| Question | Hold constant | Check first | Then compare |
+|---|---|---|---|
+| Connection capacity | Placement, routes, ports, admission and duration | Both live counts, drops, rejected handshakes and failed reconnects | Heartbeats, close codes, memory and file descriptors |
+| Runtime performance | Hardware, delays, quotas, workload and starting database | Completions, errors, 429 responses, starvation and lost tasks | Throughput, waits, P95/P99, CPU, memory and writes |
 
 ## What the clock measures
 
@@ -14,25 +19,15 @@ In the [fc82499 workload](https://github.com/ollupi/ollupi/blob/b1ef71faf3095395
 
 ## Reproduce
 
-From the [engine repository](https://github.com/ollupi/ollupi), run the small regression suite and inspect two archived sets of measurements.
+Run the small regression suite from the [engine repository](https://github.com/ollupi/ollupi). See [bench experiments](https://github.com/ollupi/ollupi/blob/b1ef71faf3095395f2989deca698c7a7209e0fe1/bench/README.md) for the full workload parameters.
 
 ```sh
 go test -tags sqlite_fts5 ./bench
-python3 eval/efficiency.py eval/results/offline-qwen4/offline.json
-python3 eval/efficiency.py eval/results/terminal-bench-2.0/baseline/progress.json
 ```
 
-For a new job, export `python3 eval/report.py --job JOB_NAME --export metrics.json` and run `python3 eval/efficiency.py metrics.json`. Confirm task sets and attempt counts before comparing files.
+<span id="cost-per-pass"></span><span id="tool-disclosure-and-caching"></span>
 
-## Cost per pass
-
-Divide the input and output tokens of **all verified attempts**, including failures, by the number of passes. Input includes cache hits. Report uncached input and output separately. Missing cost, mixed scopes or zero passes yield `n/a`. Keep unverified attempts separate. Response counts exclude network retries that produced no recorded response. Summed agent seconds cannot establish concurrent throughput.
-
-New exports can include `cost.tree` for the root and its descendants, including compression. Open children, failed reads and missing input usage make the tree incomplete. Legacy `cost` covers the root only. In the [December 13 snapshot](https://github.com/ollupi/ollupi/blob/b1ef71faf3095395f2989deca698c7a7209e0fe1/eval/results/terminal-bench-2.0/baseline/progress.json), 27 of 68 verified attempts passed. Failures accounted for 19,249,432 of 26,879,876 recorded root tokens. Eleven attempts lacked verification. Inspect traces before treating failure costs as avoidable.
-
-## Tool disclosure and caching
-
-Hold the model, window and tasks fixed. Compare [on-demand tools](/engine/tools) against `OLLUPI_TOOL_MODE=all`. Count initial schema and directory tokens, extra loading calls, prefix changes, provider cache hits, total usage and pass rate. The skill directory budget is the larger of 256 tokens and 4% of available input. A stable prefix permits reuse but only the provider can report a hit.
+For a queueing experiment, vary `UserSlots` in the [local lab](/app/experiment). Use task records for [cost per pass](/benchmarks/agent-method#cost) and [tool disclosure and caching](/benchmarks/agent-method#tools).
 
 ## SQLite turn writes
 

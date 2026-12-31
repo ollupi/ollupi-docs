@@ -8,6 +8,7 @@ Create an `ollupi.env` file readable and writable only by you. Set `OLLUPI_GATEW
 
 - **Independent Mac runner**. Add the [runner URL, token and mode](/operate/providers#independent-mac-runner) to the file. Use an HTTPS endpoint reachable from the container and add any private CA to its trust store. Use a separate always-on Mac if you plan to close your laptop.
 - **Cloudflare sandbox**. Follow the [Cloudflare bridge setup](/operate/providers#cloudflare-bridge). Before starting, make sure the container can read the saved connection at `/var/lib/ollupi/data/deployment.sqlite`. You can mount a prepared data directory instead of the named volume below.
+- **Dedicated Linux runner.** Set the process variables from [Linux workspaces](/operate/providers#linux). Loopback in a container refers to the container itself. For a remote runner use an HTTPS endpoint reachable from the container.
 
 ## Start the container
 

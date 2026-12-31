@@ -1,22 +1,33 @@
 # Security overview
 
-The agent reads and writes files, runs commands and reaches the network on the user's behalf, so the consequences of its mistakes, and of being steered by prompt injection (instructions hidden in web pages or files), land on the user. Ollupi constrains it with three independent mechanisms: permissions decide whether a tool call happens, the sandbox decides what it can reach once allowed, and redaction decides what the model provider can see. This page covers the trust boundaries, what each line of defence stops, what isolation between users relies on, and the known gaps. The mechanisms themselves are described in [Approvals and permissions](/engine/permissions), [Sandbox](/engine/sandbox), [Redaction](/engine/redaction) and [Shards and leases](/engine/sharding).
+A web page, file or tool result can contain instructions that steer the model toward an unwanted action. Follow a proposed call from the permission decision through execution and the next model request.
 
-[Full guide in Chinese](/zh/engine/security)
+## Design
 
-The full page covers:
+Authorization, execution boundaries and data disclosure address separate risks. A permitted call can still encounter a sandbox restriction, and its result can contain sensitive values.
 
-- Why it is designed this way
-- Whom to trust, and whom not to
-- Three lines of defence
-- Approvals bound to what runs
-- Isolating users
-- Known gaps
+## Trust boundaries
 
-The deployment model catalog and its API credentials are shared configuration
-in `deployment.sqlite`; users select `settings.model` and
-`settings.learnModel` from it. Per-user model clients or keys are not a default
-isolation boundary. An embedding host may opt into `ClientFor` to route a
-user's calls elsewhere, while the catalog still defines selectable models and
-limits. User isolation otherwise relies on owned-data checks, per-user event
-delivery, environment Boxes and slot limits.
+The host supplies authentication, providers and deployment policy. The user sets rules and makes approval decisions. Treat model output and content read from tools as untrusted. Installed skills and MCP servers run with the capabilities made available to them. Other users may share a process while owning separate data.
+
+## Three layers
+
+- [Permissions](/engine/permissions) decide whether a proposed call may run, needs approval or is rejected.
+- [Sandbox policy](/engine/sandbox) limits the files, commands and network resources a permitted action can reach.
+- [Redaction](/engine/redaction) replaces recognized sensitive values before a model request.
+
+## Approval and execution
+
+Inspect the prepared command or file change. Approval applies to the prepared action. Review the actual arguments and scope before making a rule permanent. Check pending requests separately when changing policy.
+
+## User isolation
+
+[Ownership checks](/engine/isolation#ownership) scope reads and writes and filter events by user. The environment’s Box controls execution. The deployment shares its [model catalog and default clients](/engine/isolation#resources). A host can supply `ClientFor` for per-user routing. [Scheduling limits](/engine/scheduling#user-limits) constrain resource contention.
+
+## Known gaps
+
+Workspace membership alone does not define every readable path. Check runner restrictions and the transport used by each tool. Domain controls on commands and the public-address checks on web fetch cover different routes. Redaction recognizes configured text patterns and cannot guarantee coverage of names, passwords or images.
+
+## Source locations
+
+See `policy/` for authorization, `pkg/sandbox/` for execution contracts, `pkg/redact/` for text matching, and `app/` and `gateway/` for user-scoped actions and events.

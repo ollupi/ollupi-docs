@@ -22,14 +22,6 @@ Desktop's managed local server does not inject a built-in illustration skill; a 
 
 Built-in tools are grouped by provider, including workspace files and commands, web fetch, the Desktop browser device, plans, questions, subagents, memory, skills and scheduled tasks. Select a group to see tool names and the agents that can use each tool. Badges show whether the tool is read-only, potentially destructive or reaches outside the workspace. The displayed tool name is the name used in permission rules.
 
-## Subagent roles
+<span id="subagent-roles"></span>
 
-| Role | Intended use |
-|---|---|
-| General subagent | Independently completes one task that may make changes, including code, writing, images or browser work |
-| Explore subagent | Read-only investigation of code, files, the web or browser content, with path or URL evidence |
-| Verify subagent | Builds, tests and tries finished work, reporting each result without fixing it |
-
-All three use the parent conversation's workspace and environment, cannot launch more subagents, and report back to the parent. The built-in browser is a Desktop device tool, not a separate browser-subagent role. Super Agent instead coordinates work across project conversations; see [Hub](/engine/hub).
-
-Starting with Desktop 0.8.52, you can describe each project's responsibilities in its root `README.md`. This helps distinguish projects with similar names. Before assigning new work, Super Agent is prompted to read the current files of candidate projects. Saved edits are available on the next read without refreshing a summary. If a README is missing, Super Agent can still use project names, folders and conversation context. Remote connections require Ollupi 0.35.39 or later for this feature.
+See [subagent roles and cross-project delegation](/app/delegate#subagents).

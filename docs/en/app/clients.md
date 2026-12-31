@@ -6,7 +6,7 @@ Each device keeps its own copies of messages and media. Before going offline, op
 
 ## Check where you started on Mac
 
-Open **Settings → Servers** and confirm the server and profile. Note the workspace, conversation title and most recent message. Before closing the laptop, check [where the files and execution environment live](/intro/overview).
+Open **Settings → Servers** and confirm the server and profile. Note the workspace, conversation title and most recent message. Before closing the laptop, check [where the files and execution environment live](/integrate/#dependencies).
 
 ## Continue on your phone
 

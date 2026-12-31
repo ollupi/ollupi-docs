@@ -1,6 +1,6 @@
 # Run a gateway on an always-on Mac
 
-Use this setup to keep tasks running after Desktop exits. For local use, [Desktop bundles both services](/app/install). First verify a single Mac, then add remote access or supervision.
+Use this setup to keep tasks running after Desktop exits. For local use, [Desktop bundles both services](/app/#install). First verify a single Mac, then add remote access or supervision.
 
 See [ollupi serve options](/operate/serve#options) for flags, profile tokens and deployment storage.
 

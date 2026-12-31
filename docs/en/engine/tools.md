@@ -16,7 +16,7 @@ New main threads use `full-main-agent`. Existing records with `compact-main-agen
 
 - With a core set and a loader, the engine adds tools suggested by the request and recent results. A specific skill can make `activate_skill` available, followed by `read_skill_resource`. Long output, a background command or a search result can surface `read_tool_output`, `command_session` or `web_fetch` respectively.
 - `load_tools` takes either `{"names":["web_fetch"]}` or `{"query":"search the web"}`. A query searches deferred tools by name, description, provider and aliases and returns up to four matches. It can find tools beyond the 64 names shown in the prompt. On development builds supporting mixed names, already visible names are accepted and deduplicated. An unknown or unauthorized name rejects the batch.
-- Wait for the next request to carry the definitions. Authorization is rechecked at each step. Without a core or loader, the engine can supply all visible tools. `OLLUPI_TOOL_MODE=all` selects full disclosure for controlled [measurements](/benchmarks/method).
+- Wait for the next request to carry the definitions. Authorization is rechecked at each step. Without a core or loader, the engine can supply all visible tools. `OLLUPI_TOOL_MODE=all` selects full disclosure for controlled [measurements](/benchmarks/agent-method#tools).
 
 ## Calls, batches and jobs
 

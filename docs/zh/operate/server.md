@@ -1,6 +1,6 @@
 # 在常开的 Mac 上启动网关
 
-适合希望退出 Desktop 后任务继续运行的人。只在本机使用时，[Desktop 自带两个服务](/zh/app/install)，无需另装。下面先在一台 Mac 上跑通单机部署，再决定是否需要常驻或远程访问。
+适合希望退出 Desktop 后任务继续运行的人。只在本机使用时，[Desktop 自带两个服务](/zh/app/#install)，无需另装。下面先在一台 Mac 上跑通单机部署，再决定是否需要常驻或远程访问。
 
 网关参数、身份密钥和部署库详见 [ollupi serve 参考](/zh/operate/serve#options)。
 

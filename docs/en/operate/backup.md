@@ -16,4 +16,11 @@ Restore to a separate directory. Avoid running the same schedules on both copies
 
 Keep a full pre-upgrade copy. [Database migrations](/engine/persistence#migration) move forward. Restoring an older binary also requires restoring its matching data. Upgrade a shard’s standby and holder together to avoid letting an old binary open newer data.
 
-For a custom host, cancel the context shared by the runtime and gateway, wait for both to exit, release the shard lease and close storage last. See the [detailed shutdown sequence](/zh/operate/backup).
+## Custom hosts and shard shutdown
+
+Follow the [embedded host](/integrate/embed) or [multi-process example](/integrate/shard-example).
+
+1. Cancel the context shared by `h.Run` and `h.Gateway.Serve`. The gateway closes existing connections with code 1001. Schedulers cancel active work and wait for it to stop.
+2. Wait for both calls to return. Canceled turns stay in the database so the scheduler can resume them.
+3. For a shard, let `member.Run` release the lease before returning. A standby can acquire it on its next poll. Exiting early can delay takeover until expiry.
+4. Call `h.Close()` to close MCP servers, environment boxes and the store. The host closes resources owned by custom tool providers. Closing storage before workers stop can lose their final writes.

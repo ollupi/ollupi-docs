@@ -25,7 +25,7 @@ const questions = [
     '只在 Mac 上用，需要部署服务器吗？', 'Do I need a separate server to use Ollupi?',
     '不需要。用搭载 Apple 芯片、运行 macOS 12 或更新版本的 Mac 安装 Ollupi，选择「在这台 Mac 上开始」，应用会自动启动本机服务。',
     'No. Install Ollupi on an Apple silicon Mac running macOS 12 or later and choose “Start on this Mac.” Ollupi starts the local services for you.',
-    'app/install', '查看安装步骤', 'Installation steps',
+    'app/#install', '查看安装步骤', 'Installation steps',
   ],
   [
     '本地运行 Qwen4 要买 Token 吗？', 'Do I pay per token if I run Qwen4 locally?',
@@ -73,7 +73,7 @@ const questions = [
     '关掉窗口后，任务还会继续吗？', 'Can I close the window while it works?',
     '可以。本机模式下，关掉窗口后请让 Mac 保持唤醒。完全退出应用会停止本机服务。需要合盖后继续运行时，可以连接常开的独立服务器。用到内置浏览器的步骤仍需要桌面端在线。',
     'Yes. In local mode, keep your Mac awake and Ollupi running. Quitting the app stops its local service. For work that needs to continue with your laptop closed, connect to an always-on server. Steps that use the built-in browser still need Desktop online.',
-    'intro/overview', '查看合盖后的运行条件', 'Check always-on requirements',
+    'integrate/#dependencies', '查看合盖后的运行条件', 'Check always-on requirements',
   ],
   [
     '我的文件和对话存在哪里？', 'Where do my files and conversations live?',
@@ -100,7 +100,7 @@ const questions = [
         <a href="#features">{{ t('产品功能', 'Features') }}</a>
         <a :href="doc('eval/')">{{ t('评测', 'Benchmarks') }}</a>
         <a href="#faq">{{ t('常见问题', 'FAQ') }}</a>
-        <a :href="doc('app/')">{{ t('文档', 'Docs') }}</a>
+        <a :href="doc('guide/')">{{ t('文档', 'Docs') }}</a>
       </nav>
       <div class="tools">
         <a class="locale" :href="withBase(t('/', '/zh/'))" :lang="t('en', 'zh-CN')" :aria-label="t('English', '简体中文')">
@@ -147,7 +147,7 @@ const questions = [
             {{ t('下载 Mac 版', 'Download for Mac') }}
           </a>
           <a class="pill light-button" :href="doc('iphone/')"><Smartphone :size="20" />{{ t('下载 iOS App', 'Get the iOS app') }}</a>
-          <a class="requirements" :href="doc('app/install')">{{ t('Apple 芯片 · macOS 12+', 'Apple silicon · macOS 12+') }}</a>
+          <a class="requirements" :href="doc('app/#install')">{{ t('Apple 芯片 · macOS 12+', 'Apple silicon · macOS 12+') }}</a>
           <a class="requirements" :href="doc('iphone/')">{{ t('iOS 27+ · 电脑自签安装', 'iOS 27+ · Self-sign on a computer') }}</a>
         </div>
       </section>
@@ -165,7 +165,7 @@ const questions = [
           </ol>
           <div class="connect-links">
             <a :href="doc('app/clients')">{{ t('跨设备继续对话', 'Continue on iPhone') }} <ArrowRight /></a>
-            <a :href="doc('integrate/')">{{ t('云端部署', 'Cloud deployment') }} <ArrowRight /></a>
+            <a :href="doc('integrate/')">{{ t('选择部署方案', 'Deployment options') }} <ArrowRight /></a>
             <a :href="doc('iphone/connect')">{{ t('连接 iPhone', 'Connect iPhone') }} <ArrowRight /></a>
           </div>
           <small>{{ t('合盖后，文件和执行环境需在常开的机器上。使用 Mac 内置浏览器时，桌面端仍需在线。可在 Mac 或 Windows 上用免费 Apple 账户为 iPhone 签名安装。', 'Keep files and execution on the always-on machine. The built-in browser still needs Desktop online. Sign the iPhone app on Mac or Windows with a free Apple Account.') }}</small>
@@ -218,7 +218,7 @@ const questions = [
           <h2>{{ t('用 Ollupi 构建', 'Build on the Ollupi runtime') }}<wbr>{{ t('你的 Agent 服务', '') }}</h2>
           <p>{{ t('把开源运行时嵌入 Go 服务，或独立部署。用本机实验看看多个用户怎样共享执行资源。', 'Embed the open-source Go runtime or run it as a service. Try a local experiment to see how users share execution slots.') }}</p>
         </div>
-        <a class="pill dark-button" :href="doc('architecture/')">{{ t('查看架构设计', 'Explore the architecture') }} <ArrowRight /></a>
+        <a class="pill dark-button" :href="doc('develop/')">{{ t('查看开发指南', 'Developer guide') }} <ArrowRight /></a>
       </section>
     </main>
     <footer class="wrap">
@@ -228,6 +228,7 @@ const questions = [
       </a>
       <span>{{ t('读作「欧噜比」', 'oh-LOO-pee') }}</span>
       <a :href="doc('app/')">{{ t('macOS 桌面端', 'macOS') }}</a>
+      <a :href="doc('architecture/')">{{ t('架构设计', 'Architecture') }}</a>
       <a :href="doc('journal/')">{{ t('开发手记', 'Journal') }}</a>
       <a :href="releases">{{ t('版本更新', 'Releases') }}</a>
       <a :href="desktopRepo">GitHub</a>

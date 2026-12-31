@@ -45,3 +45,5 @@ Ollupi v0.35.47 [暂停评测时](https://github.com/ollupi/ollupi/blob/acc9cdc9
 ## 其他测量 {#other}
 
 [本地 Qwen4 离线任务](/zh/benchmarks/offline)单独报告 10 道自建任务的判分、耗时和重复作答差异。运行时的并发与延迟见[性能基准](/zh/benchmarks/)。
+
+解读通过率、复测和 token 消耗，见 [Agent 任务评测方法](/zh/benchmarks/agent-method)。

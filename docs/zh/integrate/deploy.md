@@ -1,4 +1,4 @@
-# 多用户与分片部署
+# 分片拓扑与故障接管 {#多用户与分片部署}
 
 只需一台长期运行的服务？先[选择部署方案](/zh/integrate/)。本页适合要接入自有路由、目录和故障转移的宿主。
 
@@ -30,205 +30,9 @@
 - <span id="独立-mac-runner"></span>[独立 Mac runner](/zh/operate/providers#独立-mac-runner) 需要两端都能访问相同的地址，并信任它的证书。
 - <span id="linux-容器镜像"></span>[使用 Docker 运行网关](/zh/operate/docker)时，先确认每个实例实际挂载的数据目录。
 
-## 最小的多进程部署
+<span id="最小的多进程部署"></span>
 
-下面是一个二进制和三种角色。`-role router` 启动路由器，`-role callout` 启动负载均衡器回调，`-role shard` 启动分片。同一个分片启动两次时，一个持有租约，另一个等待接管。
-
-```go
-package main
-
-import (
-	"context"
-	"errors"
-	"flag"
-	"log"
-	"net"
-	"net/http"
-	"net/url"
-	"os"
-	"os/signal"
-	"strings"
-	"syscall"
-	"time"
-
-	"github.com/ollupi/ollupi/account"
-	"github.com/ollupi/ollupi/auth"
-	"github.com/ollupi/ollupi/catalog"
-	"github.com/ollupi/ollupi/gateway"
-	"github.com/ollupi/ollupi/host"
-	"github.com/ollupi/ollupi/pkg/llm"
-	"github.com/ollupi/ollupi/pkg/sandbox"
-	"github.com/ollupi/ollupi/policy"
-	"github.com/ollupi/ollupi/sandbox/cloudflare"
-	"github.com/ollupi/ollupi/router"
-	"github.com/ollupi/ollupi/router/extproc"
-	"github.com/ollupi/ollupi/shard"
-	extprocv3 "github.com/envoyproxy/go-control-plane/envoy/service/ext_proc/v3"
-	"golang.org/x/sync/errgroup"
-	"google.golang.org/grpc"
-)
-
-func main() {
-	role := flag.String("role", "", "shard, router or callout")
-	catalogPath := flag.String("catalog", "", "目录库文件，所有进程打开同一个；绝对路径")
-	listen := flag.String("listen", "", "监听地址，如 :9001")
-	id := flag.String("shard", "", "分片 ID（shard）")
-	home := flag.String("home", "", "分片的 home 目录，绝对路径（shard）")
-	advertise := flag.String("advertise", "", "路由器连这个进程用的地址，如 http://10.0.0.1:9001（shard）")
-	flag.Parse()
-
-	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
-	defer stop()
-
-	cat, err := catalog.OpenSQL(*catalogPath)
-	if err != nil {
-		log.Fatal(err)
-	}
-	defer cat.Close()
-
-	switch *role {
-	case "router":
-		err = runRouter(ctx, *listen, cat)
-	case "callout":
-		err = runCallout(ctx, *listen, cat)
-	case "shard":
-		err = runShard(ctx, *id, *home, *listen, *advertise, cat)
-	default:
-		err = errors.New("-role must be shard, router or callout")
-	}
-	if err != nil {
-		log.Fatal(err)
-	}
-}
-
-// authenticate 只核对令牌属于谁；登录在 Ollupi 之外。示例从环境变量读 "令牌=用户,令牌=用户"。
-func authenticate(_ context.Context, token string) (auth.Identity, error) {
-	for pair := range strings.SplitSeq(os.Getenv("OLLUPI_TOKENS"), ",") {
-		t, user, ok := strings.Cut(pair, "=")
-		if ok && t != "" && t == token {
-			return auth.Identity{User: user}, nil
-		}
-	}
-	return auth.Identity{}, auth.ErrUnknownToken
-}
-
-func runRouter(ctx context.Context, listen string, cat catalog.Catalog) error {
-	locator, err := router.NewLocator(authenticate, cat)
-	if err != nil {
-		return err
-	}
-	server := &http.Server{Addr: listen, Handler: router.NewRouter(locator), ReadHeaderTimeout: 5 * time.Second}
-	go func() {
-		<-ctx.Done()
-		shutdown, cancel := context.WithTimeout(context.Background(), 5*time.Second)
-		defer cancel()
-		server.Shutdown(shutdown)
-	}()
-	if err := server.ListenAndServe(); !errors.Is(err, http.ErrServerClosed) {
-		return err
-	}
-	return nil
-}
-
-func runCallout(ctx context.Context, listen string, cat catalog.Catalog) error {
-	locator, err := router.NewLocator(authenticate, cat)
-	if err != nil {
-		return err
-	}
-	ln, err := net.Listen("tcp", listen)
-	if err != nil {
-		return err
-	}
-	server := grpc.NewServer()
-	extprocv3.RegisterExternalProcessorServer(server, extproc.New(locator))
-	go func() {
-		<-ctx.Done()
-		server.GracefulStop()
-	}()
-	return server.Serve(ln)
-}
-
-func runShard(ctx context.Context, id, home, listen, advertise string, cat catalog.Catalog) error {
-	public, err := url.Parse(advertise)
-	if err != nil || public.Hostname() == "" {
-		return errors.New("-advertise must be a URL such as http://10.0.0.1:9001")
-	}
-	member := &shard.Member{ID: id, Address: advertise, Accepting: true, Catalog: cat, TTL: 15 * time.Second}
-
-	bridge, err := cloudflare.New(cloudflare.Config{
-		BaseURL: os.Getenv("SANDBOX_API_URL"),
-		APIKey:  os.Getenv("SANDBOX_API_KEY"),
-	})
-	if err != nil {
-		return err
-	}
-
-	h, err := host.New(ctx, host.Config{
-		Home:   home,
-		Name:   "shard-" + id,
-		Permissions: policy.Settings{ApprovalPolicy: string(policy.OnRequest)},
-		Sandboxes: map[string]sandbox.Provider{"cloudflare": bridge},
-		Sandbox: "cloudflare",
-		Gateway: &gateway.Options{
-			Authenticate: authenticate,
-			Admit:        member.Admit,
-			AllowedHosts: []string{public.Hostname()},
-		},
-	})
-	if err != nil {
-		return err
-	}
-	defer h.Close()
-
-	// 备用进程停在 Run 里，直到持有者退出或租约过期；拿到之后才监听。
-	return member.Run(ctx, h.Store, func(ctx context.Context) error {
-		if err := h.App.SetCatalog(ctx, []account.ModelProvider{{
-			ID: "openai", API: account.OpenAI, APIKey: os.Getenv("OPENAI_API_KEY"),
-			Models: []account.ProviderModel{{
-				Name: "gpt-5.2", Calls: 4, Limits: llm.Limits{Context: 400_000, Output: 128_000},
-			}},
-		}}); err != nil {
-			return err
-		}
-		ln, err := net.Listen("tcp", listen)
-		if err != nil {
-			return err
-		}
-		g, ctx := errgroup.WithContext(ctx)
-		g.Go(func() error { return h.Run(ctx) })
-		g.Go(func() error { return h.Gateway.Serve(ctx, ln) })
-		return g.Wait()
-	})
-}
-```
-
-在一台机器上起一个路由器、两个分片、分片 `s1` 的一个备用（构建要带 `-tags sqlite_fts5`）。环境变量由这段嵌入程序自行读取。独立运行 `ollupi serve` 时，Cloudflare 连接来自数据目录的 `data/deployment.sqlite`。
-
-```sh
-export OLLUPI_TOKENS="tok-a=alice,tok-b=bob" OPENAI_API_KEY=...
-export SANDBOX_API_URL='https://<bridge>' SANDBOX_API_KEY='<bridge-token>'
-D=/srv/ollupi
-
-./ollupi -role router -listen :8080 -catalog $D/catalog.sqlite &
-./ollupi -role shard -shard s1 -home $D/s1 -listen :9001 -advertise http://127.0.0.1:9001 -catalog $D/catalog.sqlite &
-./ollupi -role shard -shard s1 -home $D/s1 -listen :9011 -advertise http://127.0.0.1:9011 -catalog $D/catalog.sqlite &
-./ollupi -role shard -shard s2 -home $D/s2 -listen :9002 -advertise http://127.0.0.1:9002 -catalog $D/catalog.sqlite &
-```
-
-客户端连 `ws://<路由器>:8080/`，带 `Authorization: Bearer tok-a`，之后照[网关协议](https://github.com/ollupi/ollupi/blob/v0.35.49/gateway/protocol.go)握手。有负载均衡器时，把 callout 配成它的外部处理服务，按请求头 `x-ollupi-shard` 把连接路由到对应分片的后端组，默认后端指向路由器。
-
-这段代码里几处不能省：
-
-| 地方 | 为什么 |
-|---|---|
-| `member.Run` 包住 `Listen`、`h.Run` 和 `Serve` | 备用进程在 `Run` 里等租约。先监听就会有连接直接打到它上面，而它还没在运行这个分片；只在持有时监听，健康检查也就只认持有者 |
-| `Admit: member.Admit` | 用户放在别的分片时回 503 加 `Retry-After`，绕过路由层直连错分片的连接不会在这里建出第二份用户数据 |
-| `AllowedHosts` | `router.Router` 转发时把 `Host` 改成分片地址的主机名；不在名单里时分片回 403 `host not allowed`。浏览器客户端还要在 `AllowedOrigins` 里写前端来源 |
-| `Address` 用路由层连得到的地址 | 它随租约写进目录库，`router.Router` 照它转发 |
-| 绝对路径 | `Home` 和目录库路径都拼成 SQLite 的 `file:` URI，相对路径会失败：`storage: open run/catalog.sqlite: invalid uri authority: run` |
-| 进程守护 | 失去租约时 `member.Run` 取消 `serve` 的 ctx，等它返回，然后返回 `shard s1: store: a later holder of the shard writes to it now`，进程以错误退出。要靠 systemd 之类的守护把它重新拉起来，它重启后就成了新的备用 |
-
-示例使用 Cloudflare 提供者。持有者和备用进程使用同一份分片数据和 bridge 配置，接管后按库里的环境状态找回沙箱。
+要在单机上验证路由和接管，按[多进程 Go 示例](/zh/integrate/shard-example)启动两个分片和一个备用进程。
 
 ## 目录库
 
@@ -260,7 +64,7 @@ D=/srv/ollupi
 | L 调小 | 接管更快；但续约写更频繁，目录库稍有阻塞（续约失败超过 0.9 L）就失去分片，正在跑的轮次被取消，交给下一个持有者接着跑 |
 | 正常退出 | 与 L 的关系只在轮询：持有者退出时 `Release` 放掉了租约，备用最多等一次轮询，约 L/3 |
 
-用上面的示例在一台机器上测过一次（v0.17.1，L = 15 秒，没有负载）：`kill -9` 持有者后约 10 秒备用拿到租约；`SIGTERM` 持有者后约 4 秒。都在上表的上限之内。这只说明时序和上表一致，不是接管耗时的基准。引擎自己的接管实验是 `bench crash -lease 1500ms`：负载下 kill 8 次，480 个轮次全部完成，没有工具执行两次，备用接管 p50 1.3 秒（[恢复](/zh/benchmarks/history#恢复)）。
+用单机示例在一台机器上测过一次（v0.17.1，L = 15 秒，没有负载）：`kill -9` 持有者后约 10 秒备用拿到租约；`SIGTERM` 持有者后约 4 秒。都在上表的上限之内。这只说明时序和上表一致，不是接管耗时的基准。引擎自己的接管实验是 `bench crash -lease 1500ms`：负载下 kill 8 次，480 个轮次全部完成，没有工具执行两次，备用接管 p50 1.3 秒（[恢复](/zh/benchmarks/history#恢复)）。
 
 租约是否过期由目录库判断：`catalog.SQL` 在 SQL 里用 `julianday('now')` 取时间，也就是执行这条语句的进程所在机器的时钟。由此推断：所有进程在一台机器上时只有一个时钟；进程分在几台机器上、共用一个 SQLite 文件时，各机器的时钟偏差会加减到接管时间上，这时更该换成协调服务上的目录库。旧持有者在租约过期后还没停下时，它的写入被 epoch 围栏挡住（`store.ErrShardLost`），见[分片与租约](/zh/engine/sharding)。
 
@@ -284,7 +88,7 @@ D=/srv/ollupi
 仓库已经有 Linux 容器镜像、Mac runner、Cloudflare provider，以及分片、
 租约、路由和目录库组件；但还没有发布一套开箱即用的多主机
 Compose/Kubernetes 拓扑，自动把一个网关、一个路由、多个分片和备用
-进程连起来。上面的例子只在单机验证过路由和接管，没有验证多机部署、
+进程连起来。单机示例只在单机验证过路由和接管，没有验证多机部署、
 负载下接管和多分片容量。`bench` 的 `conns`（连接与重连风暴，含经
 路由器）和 `users`（一个分片上的多用户）测的也都是单分片；真正部署的
 provider 配置、共享存储、CA 信任和容量仍要在目标拓扑中验证，见

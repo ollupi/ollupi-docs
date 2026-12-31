@@ -30,7 +30,7 @@ v0.16.0 把引擎重建为以对话日志为中心，库换成 `data/store.sqlit
 
 ## 自定义宿主与多分片的停机顺序
 
-关闭顺序：先让 `Run` 和 `Serve` 停下，再放掉分片租约，最后关库。用 [最小宿主](/zh/integrate/embed#最小宿主程序)和[分片部署](/zh/integrate/deploy#最小的多进程部署)的写法，取消一个 ctx 就按这个顺序走完：
+关闭顺序：先让 `Run` 和 `Serve` 停下，再放掉分片租约，最后关库。用 [最小宿主](/zh/integrate/embed#最小宿主程序)和[分片示例](/zh/integrate/shard-example)的写法，取消一个 ctx 就按这个顺序走完：
 
 | 顺序 | 动作 | 原因 |
 |---|---|---|

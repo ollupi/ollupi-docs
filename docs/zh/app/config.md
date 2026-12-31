@@ -1,4 +1,6 @@
-# 备份 Ollupi 或更换 Mac
+# 更新、备份与换机 {#备份-ollupi-或更换-mac}
+
+只想安装新版？查看[检查更新与重启安装](/zh/app/#updates)。换机或回退版本前，先确认需要备份哪些数据。
 
 Desktop 可以使用自己启动的本机 Ollupi，也可以连接远端 Ollupi。先分清数据属于哪一边：会话、模型与 Sandbox 配置属于当前 Ollupi 部署；服务器列表、这台 Mac 的浏览器和界面偏好属于 Desktop 设备。
 

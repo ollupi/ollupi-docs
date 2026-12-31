@@ -6,6 +6,8 @@ import { tag, repo, ipa, simulator, checksums, source } from '../../.vitepress/t
 
 Continue conversations, check progress and review approvals on **iOS 27 or later**. You need a Mac or Windows PC and your own Apple Account. Free signing lasts **seven days**.
 
+Have a server address your phone can reach and a user token ready. If the Mac app uses **This Mac**, [choose a deployment](/integrate/) first. To [continue a Mac conversation](/app/clients), use the same server and identity on both devices.
+
 <a class="ios-source" :href="ipa">Download unsigned IPA · {{ tag }}</a>
 <a :href="checksums">SHA256SUMS</a> · [Latest release](https://github.com/ollupi/ollupi-ios/releases/latest)
 

@@ -8,6 +8,7 @@
 
 - **独立 Mac runner**。在同一个文件中按 [Mac runner 配置](/zh/operate/providers#独立-mac-runner)填写服务地址、令牌和工作区模式。使用容器能访问的 HTTPS 地址，私有 CA 也要加入容器的信任库。合盖后仍要运行时，请用另一台常开的 Mac。
 - **Cloudflare 沙箱**。按 [Cloudflare bridge 配置](/zh/operate/providers#cloudflare-bridge)准备部署库。首次启动前，确保容器内的 `/var/lib/ollupi/data/deployment.sqlite` 已包含该连接。可把下方的命名卷替换为已准备好的数据目录挂载。
+- **独立 Linux runner**。按 [Linux 工作区](/zh/operate/providers#linux)设置进程变量。容器内的回环地址只指向容器本身，跨主机时使用容器可达的 HTTPS 地址。
 
 ## 启动容器
 

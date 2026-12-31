@@ -141,7 +141,7 @@ go func() { running <- h.Run(ctx) }()
 客户端用 WebSocket 连到网关（`GET /`）。`Server.ServeHTTP` 依次做：
 
 1. `/healthz` 直接回 200。
-2. `authorize`：`r.Host` 不在允许名单时回 403；`auth.Authenticate` 认不出令牌时回 401，暂时查不了时回 503 带 `Retry-After`。查询最多等 10 秒。令牌怎么读见[分片与租约](/zh/engine/sharding#令牌认证)。
+2. `authorize`：`r.Host` 不在允许名单时回 403；`auth.Authenticate` 认不出令牌时回 401，暂时查不了时回 503 带 `Retry-After`。查询最多等 10 秒。令牌怎么读见[令牌认证](/zh/engine/isolation#authentication)。
 3. `hub.Admit`：连接按速率准入，超过时回 503 带 `Retry-After`。
 4. 这个用户在本进程第一次连上时，先问 `Options.Admit`（分片部署里是 `shard.Member.Admit`）这个用户是否归这里，再 `app.EnsureUser` 建好用户的行。
 5. `websocket.Accept`，`Origin` 按 `localhost:*`、`127.0.0.1:*`、`[::1]:*` 和 `AllowedOrigins` 校验；单条消息上限 4 MiB。

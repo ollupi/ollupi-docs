@@ -1,4 +1,6 @@
-# Back up Ollupi or move to a new Mac
+# Updates, backups and migration {#back-up-ollupi-or-move-to-a-new-mac}
+
+For a routine update, see [download and restart](/app/#updates). Before moving to another Mac or rolling back, check which data you need to keep.
 
 ## Before switching Macs
 
@@ -7,26 +9,30 @@
 3. With Ollupi closed on the new Mac, restore the files to the corresponding directories. Keep the original backup. Reopen Ollupi and check a recent message, an attachment and an uncommitted file.
 4. Check the next scheduled send. Avoid running both copies of the same schedule at once.
 
+## Local service data {#local-and-device-data}
+
+The local service defaults to `~/.ollupi`. Set `OLLUPI_HOME` before launch to change it.
+
+| Location | Contents |
+|---|---|
+| `data/store.sqlite` | Profiles, conversations, memory, tasks, skills, MCP and settings |
+| `data/deployment.sqlite` | Shared models, API keys and sandbox endpoints |
+| `attachments/` | Message attachments |
+| `users/` | Managed environments and repository checkouts |
+
+Stop the service before copying `data/` and `attachments/` together. A live SQLite database can have pending writes in the WAL. Back up managed checkouts and local folders separately, especially uncommitted changes. Keep the data directory private and outside workspaces. Model keys and sandbox tokens are plaintext in `deployment.sqlite`, which requires mode `0600`.
+
 ## Check the connection and local data
 
 Open **Settings → General**. Check update progress under the version and the server name beside **Connection**. While Ollupi is reconnecting, wait for it to finish or choose **Reconnect**.
 
 **Local cache** counts [offline copies](/app/sessions) for the current profile and server. **Browser history** is shared by all profiles on this Mac. Clearing history removes visited pages from address suggestions and keeps [bookmarks](/app/browser).
 
-## Local and device data
-
-Local runtime data defaults to `~/.ollupi` (`OLLUPI_HOME` changes it):
-
-- `data/store.sqlite`: identities and user/runtime data;
-- `data/deployment.sqlite`: shared models, API keys and Sandbox endpoints;
-- `attachments/`: message attachments;
-- `users/`: managed environment directories and repository checkouts.
+## Desktop device data
 
 Electron device data is separate under `~/Library/Application Support/Ollupi`, including `settings.sqlite` for the server list and credentials, browser permissions/history/bookmarks, the persistent browser partition, and update staging. These files do not move when `OLLUPI_HOME` changes.
 
-Model API keys and Sandbox tokens are plaintext in the private deployment database. Desktop's managed runner denies reads of the Ollupi `data` directory, but filesystem permissions and trusted operator access remain part of the security boundary. Back up both SQLite databases and attachments with Ollupi stopped. Save managed checkouts and local folders separately.
-
-When connected to a remote Ollupi, its databases and Sandbox providers are authoritative. Desktop still keeps only its connection credentials and local browser/device state.
+Theme, language, notifications, panel widths and some drafts also stay in local renderer storage. The remote gateway token and Access secret in `settings.sqlite` are private to the Mac. The remote provider keys and sandbox tokens remain on the server.
 
 ## Before upgrading
 

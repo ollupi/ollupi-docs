@@ -34,3 +34,5 @@ Three selected tasks ran three more times each. **All nine attempts passed.** Th
 The file tool read 30, 20 and 2,000 lines across the three sales runs. The last run also retried a command and took the longest. Three observations cannot isolate how much time either change added.
 
 [Repeat data](https://github.com/ollupi/ollupi/blob/acc9cdc9249f56b8ba15d5176953b81d26d66977/eval/results/offline-qwen4/repeat.json) · [Full report](https://github.com/ollupi/ollupi/blob/acc9cdc9249f56b8ba15d5176953b81d26d66977/eval/results/offline-qwen4/README.md) · [Separate Terminal-Bench results](/benchmarks/terminal-bench)
+
+For grading coverage, reruns and token costs, see [agent evaluation methods](/benchmarks/agent-method).

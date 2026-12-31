@@ -1,4 +1,4 @@
-# Scheduling and user isolation
+# Scheduling and user quotas {#scheduling-and-user-isolation}
 
 Ollupi divides capacity among users, keeps ownership of individual threads and assigns slots to individual steps, model requests and tool calls. Turns in one thread run in order. Two tools in one turn can run at the same time.
 
@@ -69,6 +69,10 @@ In a pool of 16, a first short call may still wait for a long call to finish. Du
 [Host defaults](/integrate/capacity) allow 32 agent steps and 100 tool calls. `UserSlots` follows `Slots` by default. `UserTaskSlots` defaults to 100. Built-in clients use their connection limiter. Clients without one use the catalog's `Calls` value, falling back to four.
 
 `RunLimit` starts at thread admission and includes model and foreground tool waits and execution. It defaults to four hours. `TaskLimit` starts when a background job gets a slot and defaults to one hour. Each scheduler's ready and ownership limits are respectively `max(1024, slots)` and `max(1280, slots)`. Pending foreground batches also occupy memory.
+
+### Per-user slots {#user-limits}
+
+`UserSlots` counts both parent and child conversations for a user. Work remains ready when this limit is reached and resumes as slots become available. Foreground and background tools share `TaskSlots` and also obey `UserTaskSlots`. Identify whether a delay is in agent execution, the model connection or tools before lowering the limit. See [user isolation](/engine/isolation) for data access.
 
 ## Finding the queue {#diagnostics}
 

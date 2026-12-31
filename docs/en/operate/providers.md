@@ -8,16 +8,11 @@ least one provider before it starts:
 | --- | --- | --- |
 | `cloudflare` | Saved `cloudflare` row in `<home>/data/deployment.sqlite` | One remote sandbox per Ollupi environment |
 | `mac` | Saved `mac` row, or an explicit Mac runner URL and token | Independent `ollupi-sandbox-macos` process |
+| `linux` | Linux runner address and token for this process | One private directory for one profile and environment |
 
-With one provider, `ollupi serve` selects it automatically. With both, pass
-`--default-sandbox cloudflare` or `--default-sandbox mac`; otherwise startup
-fails rather than silently assigning new profiles to the wrong service.
+With a single provider the server selects it automatically. With several, set `--default-sandbox` to `cloudflare`, `mac` or `linux`. You can choose the host and runner separately. A Docker gateway on Linux can use a Mac runner.
 
-The `sandbox_endpoints` table stores each driver, URL, token and optional root
-path. Tokens are plaintext. The data directory must remain private (`0700`)
-and `deployment.sqlite` must remain a regular file with mode `0600`. The same
-database also stores the deployment-wide model catalog and API keys, so it is
-part of the deployment backup, not a public config file.
+Before saving a connection, check [deployment database permissions](/operate/storage#catalog). Linux runner connections last for the current process only.
 
 ## Cloudflare bridge
 
@@ -30,8 +25,7 @@ preserved. The default sandbox root is `/workspace`; a saved `root_path` or
 
 The standalone command does not read the obsolete `SANDBOX_API_URL` or
 `SANDBOX_API_KEY` variables. An application that embeds Ollupi may still read
-its own variables and construct `cloudflare.Provider` directly, as the shard
-example on the Chinese page does.
+its own variables and construct `cloudflare.Provider` directly, as the [multi-process Go example](/integrate/shard-example) does.
 
 The provider creates one bridge sandbox for each Ollupi environment and keeps
 its ID in environment state. Restarting a shard reconnects to that ID; deleting
@@ -66,7 +60,21 @@ mode without a URL does not partially override saved settings. Set
 `OLLUPI_MAC_SANDBOX_EPHEMERAL=1` only when the endpoint should not replace the
 saved row; Desktop uses it for the loopback runner it owns.
 
+## Linux workspace {#linux}
+
+Use a build that includes the Linux provider. Run [ollupi-sandbox-linux](https://github.com/ollupi/ollupi-sandbox-linux) with its own private task directory, identity and resource limits. Start `ollupi-sandbox-linux -root /app -port 59192` with a random runner token. In the same network namespace, set separate `OLLUPI_GATEWAY_TOKEN` and `OLLUPI_OPERATOR_TOKEN` values before configuring the runner.
+
+```bash
+export OLLUPI_LINUX_SANDBOX_URL=http://127.0.0.1:59192
+export OLLUPI_LINUX_SANDBOX_TOKEN="${OLLUPI_SANDBOX_TOKEN:?Set the runner token}"
+export OLLUPI_LINUX_SANDBOX_USER=admin
+ollupi serve --default-sandbox linux --home "$HOME/.ollupi-linux" --listen 127.0.0.1:7777
+```
+
+The connection lasts for this process. Remote endpoints require HTTPS. The runner binds to the first environment ID. Keep its directory private to that identity and environment. Files survive the conversation. This mode supports neither automatic cloning nor interactive terminals. Use strict mode. Reserve disposable Harbor containers for isolated evaluations.
 
 ## Start the gateway
 
 For a runner and gateway on one Mac, [verify the runner and launch the server](/operate/server). For a Linux host or NAS, [mount the data volume in Docker](/operate/docker). After connecting, check that the workspace can list files.
+
+If the Linux example already started the gateway, [verify the deployment](/integrate/#bring-the-service-online) without launching another instance.

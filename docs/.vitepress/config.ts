@@ -1,11 +1,31 @@
 import { mkdir, writeFile } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
 import { defineConfig, type MarkdownRenderer } from 'vitepress'
-import { navigation } from './navigation'
+import { navigation, sections } from './navigation'
 import { site as siteUrl } from '../../scripts/site.mjs'
 
 const base = siteUrl.pathname
 const repository = 'https://github.com/ollupi/ollupi'
+
+// VitePress flattens each sidebar for pagination. Break the chain between
+// independent tasks and on both sides of each alternative setup guide.
+const stopBefore = new Set<string>()
+const stopAfter = new Set<string>()
+for (const { groups } of sections) {
+  const pages = groups.flatMap(({ items, reading }) => items.map(({ link }, index) => ({
+    link,
+    start: reading === 'start' && index === 0,
+    choice: reading === 'choices',
+  })))
+  for (let i = 1; i < pages.length; i++) {
+    const previous = pages[i - 1]
+    const current = pages[i]
+    if (previous.choice || current.choice || current.start) {
+      stopAfter.add(previous.link)
+      stopBefore.add(current.link)
+    }
+  }
+}
 
 // Runs in the build and in the browser, so it must not use anything from this
 // module. The default tokenizer splits on spaces and cannot index Chinese.
@@ -29,6 +49,11 @@ export default defineConfig({
   base,
   title: 'Ollupi',
   cleanUrls: true,
+  transformPageData({ relativePath, frontmatter }) {
+    const route = relativePath.replace(/^zh\//, '').replace(/(\/|^)index\.md$/, '$1').replace(/\.md$/, '')
+    if (stopBefore.has(route)) frontmatter.prev = false
+    if (stopAfter.has(route)) frontmatter.next = false
+  },
   lastUpdated: true,
   sitemap: { hostname: siteUrl.href },
   head: [['link', { rel: 'icon', href: `${base}logo/favicon.svg` }]],
@@ -81,8 +106,10 @@ export default defineConfig({
     for (const lang of ['en', 'zh']) {
       const prefix = lang === 'en' ? '' : 'zh/'
       const redirects: Record<string, string> = {
-        'app/desktop': base + prefix + 'app/install',
-        'app/review': base + prefix + 'app/install',
+        'app/desktop': base + prefix + 'app/#install',
+        'app/review': base + prefix + 'app/#install',
+        'app/install': base + prefix + 'app/#install',
+        'intro/overview': base + prefix + 'integrate/#dependencies',
         'desktop/release': 'https://github.com/ollupi/ollupi-desktop/blob/main/docs/releases.md',
         'desktop/brand': 'https://github.com/ollupi/ollupi-desktop/tree/v0.8.52/assets/brand',
         'desktop/design': 'https://github.com/ollupi/ollupi-desktop/blob/v0.8.52/packages/ui/DESIGN.md',
@@ -95,7 +122,11 @@ export default defineConfig({
         const file = join(outDir, prefix, route + '.html')
         await mkdir(dirname(file), { recursive: true })
         const label = lang === 'zh' ? '查看文档' : 'View documentation'
-        await writeFile(file, `<!doctype html><html lang="${lang}"><meta charset="utf-8"><title>${label}</title><link rel="icon" href="${base}logo/favicon.svg"><meta name="robots" content="noindex"><meta http-equiv="refresh" content="0;url=${target}"><a href="${target}">${label}</a></html>\n`)
+        // Preserve bookmarks to subsections of merged articles.
+        const fragment = route === 'app/install' || route === 'intro/overview'
+          ? `<script>if(location.hash)location.replace(${JSON.stringify(target.split('#')[0])}+location.hash)</script>`
+          : ''
+        await writeFile(file, `<!doctype html><html lang="${lang}"><meta charset="utf-8"><title>${label}</title><link rel="icon" href="${base}logo/favicon.svg"><meta name="robots" content="noindex">${fragment}<meta http-equiv="refresh" content="0;url=${target}"><a href="${target}">${label}</a></html>\n`)
       }
     }
   },

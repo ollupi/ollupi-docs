@@ -41,9 +41,16 @@ Ollupi 把会话历史和待办状态保存在数据库里，分别控制三种�
 
 ## 按工程问题深入
 
-- **Ollupi 能完成哪些终端任务？** 查看 [Terminal-Bench 任务评测](/zh/benchmarks/terminal-bench)，对照首次作答与复测。文件处理和连续追问见[本地 Qwen4 离线任务](/zh/benchmarks/offline)。
-- **服务器能承载多少工作？** 分开看[空闲连接与重连](/zh/benchmarks/connections)和[活跃会话的吞吐与延迟](/zh/benchmarks/#mixed)。
-- **多个用户互相影响**。从[调度实验](/zh/runtime)查看等待时间，结合[本机实验](/zh/app/experiment)和[测量条件](/zh/benchmarks/)判断瓶颈。
-- **接入自己的产品**。从[最小 Go 宿主](/zh/integrate/embed)开始，按需替换[模型、工具或沙箱](/zh/integrate/extend)。现有服务的运行参数见[配置参考](/zh/integrate/config)。
-- **改桌面端**。先看[本机服务生命周期](/zh/desktop/sidecar)，再跟踪[主进程](/zh/desktop/main-process)和[渲染进程](/zh/desktop/renderer)怎样接收和展示事件。
-- **验证设计的边界**。阅读[开发手记](/zh/journal/)里的断线、接管和慢工具实验。查缩写与字段可以用[术语表](/zh/reference/glossary)。
+| 问题 | 阅读顺序 |
+|---|---|
+| 新消息怎样影响下一轮回答？ | 从[上下文管理](/zh/engine/context)看模型收到什么，再看[记忆召回](/zh/engine/memory)与[搜索](/zh/engine/search)各自能找到什么。 |
+| 谁能批准工具调用？ | 从[安全边界](/zh/engine/security)读到[权限判定](/zh/engine/permissions)，再检查[执行环境](/zh/engine/sandbox)允许的操作。 |
+| 任务怎样分给其他会话？ | 跨项目时看[中枢](/zh/engine/hub)，同一工作区内看[子任务派发](/zh/engine/delegation)。 |
+| 进程中断后谁继续工作？ | 先看[哪些状态已持久化](/zh/engine/persistence)，再看[分片与租约](/zh/engine/sharding)如何控制接管。 |
+
+## 动手开发与验证
+
+- [开发指南](/zh/develop/)分别说明如何[把引擎嵌入 Go 服务](/zh/integrate/embed)和[修改桌面端](/zh/desktop/architecture)。
+- [评测总览](/zh/eval/)分别列出[任务完成情况](/zh/benchmarks/terminal-bench)和[运行时性能](/zh/benchmarks/)。排查用户间的相互影响，还可以[在本机复现排队实验](/zh/app/experiment)。
+- [开发手记](/zh/journal/)记录了断线、接管和慢工具实验。查缩写与字段可以用[术语表](/zh/reference/glossary)。
+- [用户隔离](/zh/engine/isolation)说明谁能读写数据，[调度限额](/zh/engine/scheduling#user-limits)说明谁能占用执行资源。[执行轨迹](/zh/engine/traces)可以帮助核对实际发给模型的内容。

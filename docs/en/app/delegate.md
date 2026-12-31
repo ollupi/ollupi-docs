@@ -1,8 +1,28 @@
-# Coordinate projects with Super Agent
+# Super Agent and subagents {#coordinate-projects-with-super-agent}
 
 Use **+ beside a project** to start a separate conversation when you know which files to work on. For work that spans projects, choose **Super Agent** in the sidebar.
 
 Use the same gateway and profile to [pick up on iPhone](/app/clients). After archiving the current Super Agent conversation, your next message starts a new one. Search with **⌘K** to find earlier messages.
+
+## Choose the right mechanism
+
+| Need | Use |
+|---|---|
+| Track results across projects | Super Agent and todos linked to project conversations |
+| Split an investigation inside one project | Subagents share the parent workspace and environment and report back |
+| Repeat the check weekly | [Schedule a message](/app/automation). A todo alone has no timer |
+
+## Roles within one workspace {#subagents}
+
+Within a project, the main agent can assign work to the following helpers. Select a subagent under [skills and built-in tools](/app/capabilities) to inspect its skills.
+
+| Role | Intended use |
+|---|---|
+| General subagent | Independently completes one task that may make changes, including code, writing, images or browser work |
+| Explore subagent | Read-only investigation of code, files, the web or browser content, with path or URL evidence |
+| Verify subagent | Builds, tests and tries finished work, reporting each result without fixing it |
+
+All three share the parent workspace and environment, report back to the parent and cannot delegate further. The [built-in browser](/app/browser) is available subject to tool permissions.
 
 ## Check the scope first
 
@@ -11,6 +31,8 @@ Suppose you maintain two workspaces, Product Notes and Support Handbook. Start a
 > Read the candidate projects’ READMEs. Tell me what each covers and which files you would check. Ask if anything is ambiguous. Do not delegate or edit yet.
 
 Super Agent can read the current README at each candidate project’s root. If it is missing, names, folders and conversations provide context. Correct mistakes by naming the workspace and exclusions. Document ownership, entry points and exclusions in the README for future assignments.
+
+Project README routing requires Desktop 0.8.52 or later and, for remote use, Ollupi 0.35.39 or later.
 
 ## Delegate and verify
 
@@ -31,13 +53,5 @@ Ask Super Agent to list available models with their providers. If the list inclu
 - **Switch only** “Set the Support Handbook review conversation to main/review without sending a message.”
 
 Check the model beside the composer in the target conversation on Desktop or iOS. Running and queued turns keep their original models. New turns use the selected model until you change it again. A manual selection at send time takes precedence. Other conversations and the account default stay the same.
-
-## Choose the right mechanism
-
-| Need | Use |
-|---|---|
-| Track results across projects | Super Agent and todos linked to project conversations |
-| Split an investigation inside one project | Subagents share the parent workspace and environment and report back |
-| Repeat the check weekly | [Schedule a message](/app/automation). A todo alone has no timer |
 
 [Inspect changes](/app/panels) · [Review approvals](/app/permissions) · [Delegation internals](/engine/hub)
